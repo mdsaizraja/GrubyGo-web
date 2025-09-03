@@ -4,7 +4,7 @@
 import { useEasterEgg } from '@/context/easter-egg-context';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Store, Bike, X } from 'lucide-react';
+import { Store, Bike, X, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 
@@ -26,21 +26,23 @@ export function PartnerPrompt() {
             <span className="sr-only">Close prompt</span>
         </Button>
         <Link href="/auth/sign-up?role=seller" onClick={hidePrompt}>
-            <Card className="group relative bg-card text-card-foreground p-8 md:p-12 text-center hover:bg-primary/90 hover:text-primary-foreground transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-                <Store className="h-20 w-20 mx-auto mb-6 text-primary group-hover:text-primary-foreground transition-colors" />
+            <Card className="group relative bg-card text-card-foreground p-8 md:p-12 text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+                <Store className="h-20 w-20 mx-auto mb-6 text-primary" />
                 <CardTitle className="text-3xl font-headline mb-2">Become a Seller</CardTitle>
-                <CardDescription className="text-lg text-muted-foreground group-hover:text-primary-foreground/80 transition-colors">
+                <CardDescription className="text-lg text-muted-foreground">
                     Reach new customers and grow your business with our platform.
                 </CardDescription>
+                <ArrowRight className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </Card>
         </Link>
         <Link href="/auth/sign-up?role=delivery" onClick={hidePrompt}>
-             <Card className="group relative bg-card text-card-foreground p-8 md:p-12 text-center hover:bg-primary/90 hover:text-primary-foreground transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-                <Bike className="h-20 w-20 mx-auto mb-6 text-primary group-hover:text-primary-foreground transition-colors" />
+             <Card className="group relative bg-card text-card-foreground p-8 md:p-12 text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+                <Bike className="h-20 w-20 mx-auto mb-6 text-primary" />
                 <CardTitle className="text-3xl font-headline mb-2">Become a Delivery Partner</CardTitle>
-                <CardDescription className="text-lg text-muted-foreground group-hover:text-primary-foreground/80 transition-colors">
+                <CardDescription className="text-lg text-muted-foreground">
                     Earn flexibly on your own schedule. All you need is a vehicle.
                 </CardDescription>
+                 <ArrowRight className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </Card>
         </Link>
       </div>
