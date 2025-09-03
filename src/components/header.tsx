@@ -32,7 +32,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 flex-col justify-center px-4 sm:px-8">
+      <div className="container flex h-auto flex-col justify-center px-4 sm:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-6">
             <Logo />
@@ -99,6 +99,12 @@ export default function Header() {
               </>
             )}
           </div>
+        </div>
+        <div className="flex md:hidden items-center pb-4">
+            <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search products..." className="pl-10" />
+            </div>
         </div>
       </div>
     </header>
