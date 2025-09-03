@@ -32,70 +32,73 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between px-4 sm:px-8">
-        <div className="flex items-center gap-6">
-          <Logo />
-        </div>
-
-        <div className="hidden md:flex flex-1 items-center justify-center gap-4">
-          <div className="relative w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
+      <div className="container flex h-16 flex-col justify-center px-4 sm:px-8">
+        <div className="flex h-16 items-center justify-between">
+          <div className="flex items-center gap-6">
+            <Logo />
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {loggedIn ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="secondary" size="icon" className="rounded-full">
-                  <Avatar>
-                    <AvatarImage src="https://picsum.photos/100/100?random=50" alt="User Avatar" />
-                    <AvatarFallback>
-                      <User />
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="sr-only">Toggle user menu</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile">Profile</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/orders">Orders</Link>
-                </DropdownMenuItem>
-                {isSeller && (
+          <div className="hidden md:flex flex-1 items-center justify-center gap-4">
+            <div className="relative w-full max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {loggedIn ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" size="icon" className="rounded-full">
+                    <Avatar>
+                      <AvatarImage src="https://picsum.photos/100/100?random=50" alt="User Avatar" />
+                      <AvatarFallback>
+                        <User />
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="sr-only">Toggle user menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/seller/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Seller Dashboard</span>
+                    <Link href="/profile">Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/orders">Orders</Link>
+                  </DropdownMenuItem>
+                  {isSeller && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/seller/dashboard">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span>Seller Dashboard</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem asChild>
+                    <Link href="/cart" className="flex items-center justify-between w-full">
+                      <span>Cart</span>
+                      <Badge variant="secondary" className="ml-2">{itemCount}</Badge>
                     </Link>
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                  <Link href="/cart" className="flex items-center justify-between w-full">
-                    <span>Cart</span>
-                    <Badge variant="secondary" className="ml-2">{itemCount}</Badge>
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Sign Out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-             <Dialog>
-                <DialogTrigger asChild>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>Sign Out</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Dialog>
+                  <DialogTrigger asChild>
                     <Button variant="outline">Login</Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
-                   <SignInForm />
-                </DialogContent>
-            </Dialog>
-          )}
-          
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <SignInForm />
+                  </DialogContent>
+                </Dialog>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </header>

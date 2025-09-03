@@ -1,3 +1,4 @@
+
 'use client';
 
 import { products, categoryDetails } from '@/lib/data';
@@ -21,6 +22,15 @@ export default function DashboardPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         <div className="lg:col-span-3">
+           <div className="relative w-full max-w-sm mb-6 md:hidden">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search products..."
+                className="pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+          </div>
           <div className="mb-8">
             <h2 className="text-xl font-bold font-headline mb-4">Categories</h2>
             <ScrollArea className="w-full">
@@ -43,7 +53,7 @@ export default function DashboardPage() {
               <ScrollBar orientation="horizontal" />
             </ScrollArea>
           </div>
-          <div className="sticky top-20 bg-background z-10 py-4 -mx-4 px-4 mb-6">
+          <div className="sticky top-20 bg-background z-10 py-4 -mx-4 px-4 mb-6 hidden md:block">
             <div className="relative w-full max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
