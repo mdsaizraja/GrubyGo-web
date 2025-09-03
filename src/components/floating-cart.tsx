@@ -45,8 +45,8 @@ export function FloatingCart() {
   }, []);
 
   const shouldBeVisible = itemCount > 0 && isVisible;
-
-  if (pathname === '/cart') {
+  
+  if (pathname === '/' || pathname === '/cart') {
     return null;
   }
 
