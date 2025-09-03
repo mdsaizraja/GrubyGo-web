@@ -29,12 +29,12 @@ export default function RootLayout({
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <CartProvider>
-          <div className="relative flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="relative flex-1">{children}</main>
             <Footer />
-            <FloatingCart />
           </div>
+          <FloatingCart />
           <Toaster />
         </CartProvider>
       </body>
