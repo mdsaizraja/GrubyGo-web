@@ -2,6 +2,14 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { CategoryCard } from '@/components/category-card';
 import { ShoppingBasket, UtensilsCrossed, Pill, Cog, Printer } from 'lucide-react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import Image from 'next/image';
 
 const categories = [
   {
@@ -46,18 +54,65 @@ const categories = [
   },
 ];
 
+const heroSlides = [
+  {
+    title: 'Groceries in a flash.',
+    description: 'Fresh ingredients and household essentials delivered in minutes.',
+    image: 'https://picsum.photos/1200/600?random=13',
+    'data-ai-hint': 'grocery store',
+  },
+  {
+    title: 'Your cravings, delivered.',
+    description: 'Explore local restaurants and get your favorite food delivered warm.',
+    image: 'https://picsum.photos/1200/600?random=14',
+    'data-ai-hint': 'restaurant food',
+  },
+  {
+    title: 'Pharmacy at your doorstep.',
+    description: 'Over-the-counter medicines and wellness products when you need them.',
+    image: 'https://picsum.photos/1200/600?random=15',
+    'data-ai-hint': 'pharmacy shelf',
+  },
+];
+
 export default function Home() {
   return (
     <>
-      <section className="container mx-auto px-4 py-20 text-center">
-        <div className="animate-text-reveal [animation-fill-mode:backwards]">
-          <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-4">
-            Delivered in 10 minutes.
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
-           Lightning-fast delivery, right to your door. Get what you need, when you need it, from groceries to prepared food, to medicine.
-          </p>
-        </div>
+      <section className="relative w-full h-[50vh] md:h-[70vh] flex items-center justify-center text-center text-white overflow-hidden">
+        <Carousel
+          className="w-full h-full"
+          opts={{ loop: true }}
+          
+        >
+          <CarouselContent className="h-full">
+            {heroSlides.map((slide, index) => (
+              <CarouselItem key={index} className="h-full">
+                <div className="relative w-full h-full">
+                  <Image
+                    src={slide.image}
+                    alt={slide.title}
+                    fill
+                    className="object-cover"
+                    data-ai-hint={slide['data-ai-hint']}
+                  />
+                  <div className="absolute inset-0 bg-black/50" />
+                  <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
+                     <div className="animate-text-reveal [animation-fill-mode:backwards]">
+                      <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-4 text-shadow-lg">
+                        {slide.title}
+                      </h1>
+                      <p className="text-lg md:text-xl text-white/90 max-w-3xl mx-auto mb-8 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
+                        {slide.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-20 hidden md:flex" />
+          <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20 hidden md:flex" />
+        </Carousel>
       </section>
 
       <section className="bg-muted/50 w-full py-16">
