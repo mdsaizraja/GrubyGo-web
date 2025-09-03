@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -96,7 +97,7 @@ export default function Header() {
           )}
           {!loggedIn && (
             <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild className={cn("md:hidden", { 'hidden': loggedIn })}>
+              <SheetTrigger asChild className="md:hidden">
                 <Button variant="ghost" size="icon">
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Open menu</span>
@@ -107,14 +108,6 @@ export default function Header() {
                   <div className="mb-6">
                     <Logo />
                   </div>
-                   <Dialog>
-                      <DialogTrigger asChild>
-                          <Button className="w-full">Login</Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-md">
-                        <SignInForm />
-                      </DialogContent>
-                  </Dialog>
                 </div>
               </SheetContent>
             </Sheet>
