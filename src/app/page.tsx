@@ -12,7 +12,7 @@ export default function Home() {
           Your daily essentials, delivered.
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-          From fresh groceries and delicious meals to pharmacy needs, GrubGrab brings everything you need right to your doorstep, fast.
+          From fresh groceries and delicious meals to pharmacy needs, GrubyGo brings everything you need right to your doorstep, fast.
         </p>
         <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
           <Link href="#products">Start Shopping</Link>

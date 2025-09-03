@@ -58,7 +58,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t pt-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} GrubGrab, Inc. All rights reserved.
+          © {new Date().getFullYear()} GrubyGo, Inc. All rights reserved.
         </div>
       </div>
     </footer>

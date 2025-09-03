@@ -66,7 +66,7 @@ export function SignUpForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
-        <CardDescription>Join GrubGrab to get your essentials delivered.</CardDescription>
+        <CardDescription>Join GrubyGo to get your essentials delivered.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

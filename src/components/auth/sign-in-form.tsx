@@ -49,7 +49,7 @@ export function SignInForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
-        <CardDescription>Sign in to your GrubGrab account using your phone.</CardDescription>
+        <CardDescription>Sign in to your GrubyGo account using your phone.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

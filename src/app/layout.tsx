@@ -6,7 +6,7 @@ import Footer from '@/components/footer';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'GrubGrab',
+  title: 'GrubyGo',
   description: 'Your daily essentials, delivered.',
 };
 
