@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearchParams } from 'next/navigation';
@@ -46,6 +45,22 @@ const formSchema = z.object({
   path: ['shopCategory'],
 });
 
+const accountTypeHeadlines = {
+  customer: {
+    title: 'Create an Account',
+    description: 'Join GrubyGo to get your essentials delivered.',
+  },
+  seller: {
+    title: 'Become a Seller',
+    description: 'Reach new customers and grow your business with our platform.',
+  },
+  delivery: {
+    title: 'Become a Delivery Partner',
+    description: 'Earn flexibly on your own schedule. All you need is a vehicle.',
+  },
+};
+
+
 export function SignUpForm() {
   const searchParams = useSearchParams();
   const role = searchParams.get('role') || 'customer';
@@ -68,6 +83,8 @@ export function SignUpForm() {
 
   const accountType = form.watch('accountType');
 
+  const { title, description } = accountTypeHeadlines[accountType as keyof typeof accountTypeHeadlines] || accountTypeHeadlines.customer;
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real app, you would handle registration and OTP verification here.
     console.log(values);
@@ -77,43 +94,20 @@ export function SignUpForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
-        <CardDescription>Join GrubyGo to get your essentials delivered.</CardDescription>
+        <CardTitle className="text-2xl font-headline">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
+             <FormField
               control={form.control}
               name="accountType"
               render={({ field }) => (
-                <FormItem className="space-y-3">
+                <FormItem className="hidden">
                   <FormLabel>I am a...</FormLabel>
                   <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      value={field.value}
-                      className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4"
-                    >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="customer" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Customer</FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="seller" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Seller</FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="delivery" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Delivery Partner</FormLabel>
-                      </FormItem>
-                    </RadioGroup>
+                    <Input {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

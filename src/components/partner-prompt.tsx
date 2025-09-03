@@ -32,7 +32,7 @@ export function PartnerPrompt() {
                 <CardDescription className="text-lg text-muted-foreground">
                     Reach new customers and grow your business with our platform.
                 </CardDescription>
-                <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-30 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-1" />
             </Card>
         </Link>
         <Link href="/auth/sign-up?role=delivery" onClick={hidePrompt}>
@@ -42,7 +42,7 @@ export function PartnerPrompt() {
                 <CardDescription className="text-lg text-muted-foreground">
                     Earn flexibly on your own schedule. All you need is a vehicle.
                 </CardDescription>
-                 <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                 <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-30 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-1" />
             </Card>
         </Link>
       </div>
