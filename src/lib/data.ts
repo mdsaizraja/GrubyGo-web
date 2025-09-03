@@ -2,20 +2,20 @@ export type Product = {
   id: number;
   name: string;
   price: number;
-  category: 'Food' | 'Grocery' | 'Pharmacy';
+  category: 'Fresh Produce' | 'Bakery' | 'Food' | 'Pharmacy' | 'Dairy' | 'Meat & Seafood' | 'Frozen Foods' | 'Packaged Foods' | 'Beverages' | 'Non-food & Pharmacy';
   shop: string;
   image: string;
   'data-ai-hint': string;
 };
 
-export const categories = ['All', 'Food', 'Grocery', 'Pharmacy'] as const;
+export const categories = ['All', 'Fresh Produce', 'Meat & Seafood', 'Dairy', 'Bakery', 'Deli', 'Frozen Foods', 'Packaged Foods', 'Beverages', 'Non-food & Pharmacy'] as const;
 
 export const products: Product[] = [
   {
     id: 1,
     name: 'Organic Bananas',
     price: 1.29,
-    category: 'Grocery',
+    category: 'Fresh Produce',
     shop: 'FreshMart',
     image: 'https://picsum.photos/400/300?random=1',
     'data-ai-hint': 'fruit banana',
@@ -42,7 +42,7 @@ export const products: Product[] = [
     id: 4,
     name: 'Whole Wheat Bread',
     price: 3.99,
-    category: 'Grocery',
+    category: 'Bakery',
     shop: 'Bakery Bliss',
     image: 'https://picsum.photos/400/300?random=4',
     'data-ai-hint': 'bread bakery',
@@ -69,7 +69,7 @@ export const products: Product[] = [
     id: 7,
     name: 'Fresh Orange Juice',
     price: 4.5,
-    category: 'Grocery',
+    category: 'Beverages',
     shop: 'FreshMart',
     image: 'https://picsum.photos/400/300?random=7',
     'data-ai-hint': 'juice orange',
@@ -96,7 +96,7 @@ export const products: Product[] = [
     id: 10,
     name: 'Greek Yogurt',
     price: 2.79,
-    category: 'Grocery',
+    category: 'Dairy',
     shop: 'Dairy Delights',
     image: 'https://picsum.photos/400/300?random=10',
     'data-ai-hint': 'yogurt dairy',
