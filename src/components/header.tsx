@@ -44,7 +44,7 @@ export default function Header() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
           </div>
-          {!loggedIn && <div className="hidden lg:flex items-center gap-2">{navLinks}</div>}
+          <div className="hidden lg:flex items-center gap-2">{navLinks}</div>
         </div>
 
         <div className="flex items-center gap-2">
