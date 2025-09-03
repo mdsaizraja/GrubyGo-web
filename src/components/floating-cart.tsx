@@ -5,10 +5,16 @@ import { useCart } from '@/context/cart-context';
 import { ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 
 export function FloatingCart() {
   const { cart } = useCart();
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const pathname = usePathname();
+
+  if (pathname === '/cart') {
+    return null;
+  }
 
   return (
     <div
