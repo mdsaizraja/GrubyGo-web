@@ -2,14 +2,24 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search } from 'lucide-react';
+import { Menu, Search, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/logo';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const loggedIn = true; // Simulating a logged-in user
 
   const navLinks = (
     <>
@@ -38,14 +48,42 @@ export default function Header() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/auth/sign-in">Sign In</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/auth/sign-up">Sign Up</Link>
-            </Button>
-          </div>
+          {loggedIn ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" size="icon" className="rounded-full">
+                  <Avatar>
+                    <AvatarImage src="https://picsum.photos/100/100?random=50" alt="User Avatar" />
+                    <AvatarFallback>
+                      <User />
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="sr-only">Toggle user menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/orders">Orders</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Sign Out</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="hidden sm:flex items-center gap-2">
+              <Button variant="outline" asChild>
+                <Link href="/auth/sign-in">Sign In</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/auth/sign-up">Sign Up</Link>
+              </Button>
+            </div>
+          )}
           <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon">
@@ -60,14 +98,16 @@ export default function Header() {
                 </div>
                 <div className="flex flex-col gap-4">
                   {navLinks}
-                  <div className="sm:hidden flex flex-col gap-4">
-                     <Button variant="outline" asChild>
-                        <Link href="/auth/sign-in">Sign In</Link>
-                      </Button>
-                      <Button asChild>
-                        <Link href="/auth/sign-up">Sign Up</Link>
-                      </Button>
-                  </div>
+                  {!loggedIn && (
+                    <div className="sm:hidden flex flex-col gap-4">
+                       <Button variant="outline" asChild>
+                          <Link href="/auth/sign-in">Sign In</Link>
+                        </Button>
+                        <Button asChild>
+                          <Link href="/auth/sign-up">Sign Up</Link>
+                        </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </SheetContent>
