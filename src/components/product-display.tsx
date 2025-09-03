@@ -18,7 +18,7 @@ export function ProductDisplay({ products }: { products: Product[] }) {
       </TabsList>
       {displayCategories.map((cat) => (
         <TabsContent key={cat} value={cat}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in-50">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in-50">
             {(cat === 'All'
               ? products
               : products.filter((p) => {
