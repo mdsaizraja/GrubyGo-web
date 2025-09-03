@@ -37,6 +37,10 @@ export default function Header() {
             <Logo />
           </div>
 
+          <div className="hidden md:flex flex-grow justify-center">
+            <DeliveryInfo />
+          </div>
+
           <div className="flex items-center gap-2">
             {loggedIn ? (
               <DropdownMenu>
@@ -93,7 +97,9 @@ export default function Header() {
           </div>
         </div>
         <div className="flex flex-col gap-2 pb-4">
-          <DeliveryInfo />
+          <div className="md:hidden">
+            <DeliveryInfo />
+          </div>
            <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
