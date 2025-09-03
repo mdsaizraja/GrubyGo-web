@@ -17,18 +17,18 @@ export function ProductCard({ product }: ProductCardProps) {
           alt={product.name}
           width={400}
           height={300}
-          className="object-cover w-full h-48"
+          className="object-cover w-full h-24 md:h-32"
           data-ai-hint={product['data-ai-hint']}
         />
       </CardHeader>
-      <CardContent className="p-4">
-        <CardTitle className="text-lg font-headline truncate mb-1">{product.name}</CardTitle>
-        <p className="text-sm text-muted-foreground">{product.shop}</p>
+      <CardContent className="p-2 md:p-4">
+        <CardTitle className="text-xs md:text-base font-headline truncate mb-1">{product.name}</CardTitle>
+        <p className="text-xs text-muted-foreground">{product.shop}</p>
       </CardContent>
-      <CardFooter className="flex justify-between items-center p-4 pt-0">
-        <p className="text-lg font-semibold">${product.price.toFixed(2)}</p>
-        <Button size="sm" variant="outline">
-          <Plus className="mr-2 h-4 w-4" /> Add
+      <CardFooter className="flex justify-between items-center p-2 md:p-4 pt-0">
+        <p className="text-sm md:text-lg font-semibold">${product.price.toFixed(2)}</p>
+        <Button size="xs" variant="outline" className="text-xs p-1 md:p-2">
+          <Plus className="mr-1 h-3 w-3" /> Add
         </Button>
       </CardFooter>
     </Card>
