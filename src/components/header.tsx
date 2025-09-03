@@ -1,0 +1,82 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Menu, Search, ShoppingCart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Logo } from '@/components/logo';
+
+export default function Header() {
+  const [isMenuOpen, setMenuOpen] = useState(false);
+
+  const navLinks = (
+    <>
+      <Button variant="ghost" asChild>
+        <Link href="/seller-onboarding">Become a Seller</Link>
+      </Button>
+      <Button variant="ghost" asChild>
+        <Link href="/delivery-partner">Join for Delivery</Link>
+      </Button>
+    </>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Logo />
+        </div>
+
+        <div className="hidden md:flex flex-1 items-center justify-center gap-4">
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
+          </div>
+          <div className="hidden lg:flex items-center gap-2">{navLinks}</div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+            <ShoppingCart className="h-5 w-5" />
+          </Button>
+          <div className="hidden sm:flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/auth/sign-in">Sign In</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/auth/sign-up">Sign Up</Link>
+            </Button>
+          </div>
+          <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px]">
+              <div className="p-4">
+                <div className="mb-6">
+                  <Logo />
+                </div>
+                <div className="flex flex-col gap-4">
+                  {navLinks}
+                  <div className="sm:hidden flex flex-col gap-4">
+                     <Button variant="outline" asChild>
+                        <Link href="/auth/sign-in">Sign In</Link>
+                      </Button>
+                      <Button asChild>
+                        <Link href="/auth/sign-up">Sign Up</Link>
+                      </Button>
+                  </div>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
