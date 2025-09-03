@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User, LayoutDashboard, MapPin, Clock } from 'lucide-react';
+import { Menu, Search, User, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -18,13 +18,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCart } from '@/context/cart-context';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { SignInForm } from './auth/sign-in-form';
+import { DeliveryInfo } from './delivery-info';
 
 export default function Header() {
-  const [isMenuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
   const loggedIn = false; // Simulating a logged-out user
   const isSeller = false; // Simulating a seller user
@@ -94,16 +93,7 @@ export default function Header() {
           </div>
         </div>
         <div className="flex flex-col gap-2 pb-4">
-           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <div className='flex items-center gap-1'>
-                <MapPin className="h-4 w-4 text-primary" />
-                <span className="font-medium text-foreground">Deliver to: Home</span>
-              </div>
-               <div className='flex items-center gap-1'>
-                <Clock className="h-4 w-4 text-primary" />
-                 <span className="font-medium text-foreground">15-20 mins</span>
-              </div>
-           </div>
+          <DeliveryInfo />
            <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
