@@ -95,23 +95,7 @@ export default function Header() {
                 </DialogContent>
             </Dialog>
           )}
-          {!loggedIn && (
-            <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild className="md:hidden">
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-6 w-6" />
-                  <span className="sr-only">Open menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[300px]">
-                <div className="p-4">
-                  <div className="mb-6">
-                    <Logo />
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
-          )}
+          
         </div>
       </div>
     </header>
