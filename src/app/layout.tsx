@@ -4,6 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
 import { cn } from '@/lib/utils';
+import { CartProvider } from '@/context/cart-context';
+import { FloatingCart } from '@/components/floating-cart';
 
 export const metadata: Metadata = {
   title: 'GrubyGo',
@@ -26,12 +28,15 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <div className="relative flex min-h-dvh flex-col">
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
-        <Toaster />
+        <CartProvider>
+          <div className="relative flex min-h-dvh flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+          <FloatingCart />
+          <Toaster />
+        </CartProvider>
       </body>
     </html>
   );
