@@ -1,20 +1,68 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { CategoryCard } from '@/components/category-card';
+import { ShoppingBasket, UtensilsCrossed, Pill } from 'lucide-react';
+
+const categories = [
+  {
+    title: 'Groceries',
+    description: 'Fresh produce, pantry staples, and more.',
+    icon: <ShoppingBasket className="h-12 w-12" />,
+    href: '/dashboard',
+    color: 'from-green-100 to-green-200',
+    textColor: 'text-green-900',
+  },
+  {
+    title: 'Food',
+    description: 'Order from your favorite local restaurants.',
+    icon: <UtensilsCrossed className="h-12 w-12" />,
+    href: '/dashboard',
+    color: 'from-orange-100 to-orange-200',
+    textColor: 'text-orange-900',
+  },
+  {
+    title: 'Pharmacy',
+    description: 'Over-the-counter essentials delivered.',
+    icon: <Pill className="h-12 w-12" />,
+    href: '/dashboard',
+    color: 'from-blue-100 to-blue-200',
+    textColor: 'text-blue-900',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <section className="mb-12 text-center">
-        <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-4">
-          Your daily essentials, delivered.
-        </h1>
-        <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-          From fresh groceries and delicious meals to pharmacy needs, GrubyGo brings everything you need right to your doorstep, fast.
-        </p>
-        <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-          <Link href="/dashboard">Start Shopping</Link>
-        </Button>
+    <>
+      <section className="container mx-auto px-4 py-16 text-center">
+        <div className="animate-fade-in-down">
+          <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-4">
+            Your daily essentials, delivered.
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            From fresh groceries and delicious meals to pharmacy needs, GrubyGo brings everything you need right to your doorstep, fast.
+          </p>
+          <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Link href="/dashboard">Start Shopping</Link>
+          </Button>
+        </div>
       </section>
-    </div>
+
+      <section className="bg-muted/50 w-full py-16">
+        <div className="container mx-auto px-4">
+           <h2 className="text-3xl font-bold text-center mb-10 font-headline">What are you looking for?</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {categories.map((category, index) => (
+               <div
+                key={category.title}
+                className="animate-fade-in-up"
+                style={{ animationDelay: `${index * 200}ms` }}
+              >
+                <CategoryCard {...category} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
