@@ -1,11 +1,22 @@
+'use client';
+
 import { products, categoryDetails } from '@/lib/data';
 import { ProductDisplay } from '@/components/product-display';
 import { AiSuggestions } from '@/components/ai-suggestions';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 
 export default function DashboardPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
@@ -32,7 +43,16 @@ export default function DashboardPage() {
               <ScrollBar orientation="horizontal" />
             </ScrollArea>
           </div>
-          <ProductDisplay products={products} />
+          <div className="relative w-full max-w-sm mb-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search products..."
+              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <ProductDisplay products={filteredProducts} />
         </div>
 
         <aside className="lg:col-span-1 lg:sticky top-24">
