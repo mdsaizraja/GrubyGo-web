@@ -22,12 +22,12 @@ export function ProductDisplay({ products }: { products: Product[] }) {
         if (cat.name === 'All' || categoryProducts.length === 0) return null;
 
         return (
-          <section key={cat.name} id={cat.name.toLowerCase().replace(/ & /g, '-')} className="w-full scroll-mt-20">
+          <section key={cat.name} id={cat.name.toLowerCase().replace(/ & /g, '-')} className="w-full scroll-mt-40">
              <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-3">
               <cat.icon className="h-8 w-8 text-primary" />
               {cat.name}
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-50">
+            <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 animate-in fade-in-50">
               {categoryProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
