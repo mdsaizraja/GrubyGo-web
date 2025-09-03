@@ -26,7 +26,7 @@ export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
   const loggedIn = true; // Simulating a logged-in user
-  const isSeller = true; // Simulating a seller user
+  const isSeller = false; // Simulating a seller user
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const navLinks = (
