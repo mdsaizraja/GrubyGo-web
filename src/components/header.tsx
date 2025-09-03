@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User, LayoutDashboard } from 'lucide-react';
+import { Menu, Search, User, LayoutDashboard, MapPin, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -36,13 +36,6 @@ export default function Header() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-6">
             <Logo />
-          </div>
-
-          <div className="hidden md:flex flex-1 items-center justify-center gap-4">
-            <div className="relative w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
-            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -100,11 +93,21 @@ export default function Header() {
             )}
           </div>
         </div>
-        <div className="flex md:hidden items-center pb-4">
-            <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search products..." className="pl-10" />
-            </div>
+        <div className="flex flex-col gap-2 pb-4">
+           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <div className='flex items-center gap-1'>
+                <MapPin className="h-4 w-4 text-primary" />
+                <span className="font-medium text-foreground">Deliver to: Home</span>
+              </div>
+               <div className='flex items-center gap-1'>
+                <Clock className="h-4 w-4 text-primary" />
+                 <span className="font-medium text-foreground">15-20 mins</span>
+              </div>
+           </div>
+           <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
+          </div>
         </div>
       </div>
     </header>
