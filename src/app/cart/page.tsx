@@ -36,35 +36,48 @@ export default function CartPage() {
         <div className="lg:col-span-2">
           <Card>
             <CardContent className="p-0">
-              <div className="space-y-4">
+              <div className="divide-y divide-border">
                 {cart.map((item) => (
-                  <div key={item.product.id} className="flex items-center gap-4 p-4">
-                    <Image
-                      src={item.product.image}
-                      alt={item.product.name}
-                      width={80}
-                      height={80}
-                      className="rounded-md object-cover"
-                    />
-                    <div className="flex-grow">
-                      <p className="font-medium">{item.product.name}</p>
-                      <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                  <div key={item.product.id} className="p-4">
+                    <div className="flex items-start gap-4">
+                      <Image
+                        src={item.product.image}
+                        alt={item.product.name}
+                        width={80}
+                        height={80}
+                        className="rounded-md object-cover"
+                      />
+                      <div className="flex-grow">
+                        <p className="font-medium">{item.product.name}</p>
+                        <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                         <div className="flex sm:hidden items-center gap-2 border rounded-md p-1 mt-2 w-fit">
+                            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => decreaseQuantity(item.product.id)}>
+                              <Minus className="h-4 w-4" />
+                            </Button>
+                            <span className="text-md font-bold w-6 text-center">{item.quantity}</span>
+                            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => addToCart(item.product)}>
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
+                      </div>
+                      <div className="hidden sm:flex items-center gap-2 border rounded-md p-1">
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => decreaseQuantity(item.product.id)}>
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <span className="text-md font-bold w-6 text-center">{item.quantity}</span>
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => addToCart(item.product)}>
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <div className="flex flex-col items-end gap-2">
+                         <p className="font-semibold w-20 text-right">
+                          ${(item.product.price * item.quantity).toFixed(2)}
+                        </p>
+                        <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive h-6 w-6" onClick={() => removeFromCart(item.product.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 border rounded-md p-1">
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => decreaseQuantity(item.product.id)}>
-                        <Minus className="h-4 w-4" />
-                      </Button>
-                      <span className="text-md font-bold w-6 text-center">{item.quantity}</span>
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => addToCart(item.product)}>
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <p className="font-semibold w-20 text-right">
-                      ${(item.product.price * item.quantity).toFixed(2)}
-                    </p>
-                    <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 ))}
               </div>
