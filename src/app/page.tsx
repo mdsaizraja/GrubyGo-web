@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { CategoryCard } from '@/components/category-card';
-import { ShoppingBasket, UtensilsCrossed, Pill } from 'lucide-react';
+import { ShoppingBasket, UtensilsCrossed, Pill, Cog, Printer } from 'lucide-react';
 
 const categories = [
   {
@@ -28,6 +28,22 @@ const categories = [
     color: 'from-blue-100 to-blue-200',
     textColor: 'text-blue-900',
   },
+  {
+    title: 'Services',
+    description: 'Book appointments for various home services.',
+    icon: <Cog className="h-12 w-12" />,
+    href: '/dashboard',
+    color: 'from-purple-100 to-purple-200',
+    textColor: 'text-purple-900',
+  },
+  {
+    title: 'Print',
+    description: 'Get documents and photos printed on demand.',
+    icon: <Printer className="h-12 w-12" />,
+    href: '/dashboard',
+    color: 'from-yellow-100 to-yellow-200',
+    textColor: 'text-yellow-900',
+  },
 ];
 
 export default function Home() {
@@ -50,12 +66,12 @@ export default function Home() {
       <section className="bg-muted/50 w-full py-16">
         <div className="container mx-auto px-4">
            <h2 className="text-3xl font-bold text-center mb-10 font-headline">What are you looking for?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
             {categories.map((category, index) => (
                <div
                 key={category.title}
                 className="animate-fade-in-up"
-                style={{ animationDelay: `${index * 200}ms` }}
+                style={{ animationDelay: `${index * 150}ms` }}
               >
                 <CategoryCard {...category} />
               </div>
