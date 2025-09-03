@@ -3,19 +3,27 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
 import type { Product } from '@/lib/data';
 import { useCart } from '@/context/cart-context';
+import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addToCart } = useCart();
+  const { cart, addToCart, decreaseQuantity } = useCart();
+  const cartItem = cart.find((item) => item.product.id === product.id);
+  const quantity = cartItem?.quantity || 0;
 
   return (
-    <Card className="overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-105">
+    <Card
+      className={cn(
+        'overflow-hidden transition-all duration-300',
+        quantity > 0 ? 'shadow-lg scale-105' : 'hover:shadow-lg hover:scale-105'
+      )}
+    >
       <CardHeader className="p-0">
         <Image
           src={product.image}
@@ -32,9 +40,21 @@ export function ProductCard({ product }: ProductCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center p-2 md:p-4 pt-0">
         <p className="text-sm md:text-lg font-semibold">${product.price.toFixed(2)}</p>
-        <Button size="xs" variant="outline" className="text-xs p-1 md:p-2" onClick={() => addToCart(product)}>
-          <Plus className="mr-1 h-3 w-3" /> Add
-        </Button>
+        {quantity === 0 ? (
+          <Button size="xs" variant="outline" className="text-xs p-1 md:p-2" onClick={() => addToCart(product)}>
+            <Plus className="mr-1 h-3 w-3" /> Add
+          </Button>
+        ) : (
+          <div className="flex items-center gap-1">
+            <Button size="icon" variant="ghost" className="h-6 w-6 text-primary" onClick={() => decreaseQuantity(product.id)}>
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="text-sm font-bold w-4 text-center">{quantity}</span>
+            <Button size="icon" variant="ghost" className="h-6 w-6 text-primary" onClick={() => addToCart(product)}>
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </CardFooter>
     </Card>
   );
