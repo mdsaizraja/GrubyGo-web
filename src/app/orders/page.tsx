@@ -4,11 +4,10 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Package, Star, ChevronDown } from 'lucide-react';
+import { Package, Star } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const orders = [
@@ -62,25 +61,23 @@ const StarRating = ({ rating, onRatingChange }: { rating: number, onRatingChange
 }
 
 const OrderItem = ({order}: {order: (typeof orders)[0]}) => (
-  <div className="w-full border-b">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4">
-        <div className="mb-2 sm:mb-0 text-left">
-          <h3 className="text-lg font-bold">{order.id}</h3>
-          <p className="text-sm text-muted-foreground">{order.date}</p>
-        </div>
-        <div className="flex items-center gap-4">
-            <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
-          <Badge
-            variant={order.status === 'Delivered' ? 'default' : 'secondary'}
-            className={cn(
-              'transition-colors',
-              order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
-            )}
-          >
-            {order.status}
-          </Badge>
-        </div>
-      </div>
+  <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4 border-b">
+    <div className="mb-2 sm:mb-0 text-left">
+      <h3 className="text-lg font-bold">{order.id}</h3>
+      <p className="text-sm text-muted-foreground">{order.date}</p>
+    </div>
+    <div className="flex items-center gap-4">
+        <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
+      <Badge
+        variant={order.status === 'Delivered' ? 'default' : 'secondary'}
+        className={cn(
+          'transition-colors',
+          order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+        )}
+      >
+        {order.status}
+      </Badge>
+    </div>
   </div>
 );
 
