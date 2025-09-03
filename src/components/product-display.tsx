@@ -4,18 +4,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProductCard } from '@/components/product-card';
 import { categories } from '@/lib/data';
 import type { Product } from '@/lib/data';
+import { ScrollArea } from './ui/scroll-area';
 
 export function ProductDisplay({ products }: { products: Product[] }) {
   const displayCategories = categories.filter(c => c !== 'Deli');
   return (
     <Tabs defaultValue="All" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-5 mb-4">
-        {displayCategories.map((cat) => (
-          <TabsTrigger key={cat} value={cat}>
-            {cat}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      <ScrollArea className="w-full">
+        <TabsList className="grid w-max grid-cols-10 mb-4">
+          {displayCategories.map((cat) => (
+            <TabsTrigger key={cat} value={cat}>
+              {cat}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </ScrollArea>
       {displayCategories.map((cat) => (
         <TabsContent key={cat} value={cat}>
           <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-50">
