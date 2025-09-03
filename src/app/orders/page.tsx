@@ -64,8 +64,7 @@ const StarRating = ({ rating, onRatingChange }: { rating: number, onRatingChange
 
 export default function OrdersPage() {
   const [ratings, setRatings] = useState<Record<string, number>>({});
-  const [activeAccordion, setActiveAccordion] = useState<string | undefined>();
-
+  
   const handleRatingChange = (orderId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [orderId]: rating }));
   };
@@ -85,20 +84,14 @@ export default function OrdersPage() {
             type="single" 
             collapsible 
             className="w-full"
-            value={activeAccordion}
-            onValueChange={setActiveAccordion}
           >
             {orders.map((order) => (
-              <AccordionItem key={order.id} value={order.id}>
-                 <AccordionTrigger 
-                  className="hover:no-underline"
-                  onClick={(e) => {
-                    if (order.status !== 'Delivered') {
-                      e.preventDefault();
-                      setActiveAccordion(undefined);
-                    }
-                  }}
-                 >
+              <AccordionItem 
+                key={order.id} 
+                value={order.id}
+                disabled={order.status !== 'Delivered'}
+               >
+                 <AccordionTrigger className="hover:no-underline disabled:opacity-50 disabled:cursor-not-allowed">
                   <div className="w-full">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center">
                       <div className="mb-2 sm:mb-0 text-left">
