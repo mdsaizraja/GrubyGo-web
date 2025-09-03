@@ -89,9 +89,9 @@ export default function OrdersPage() {
               <AccordionItem 
                 key={order.id} 
                 value={order.id}
+                disabled={order.status !== 'Delivered'}
                >
                  <AccordionTrigger 
-                  disabled={order.status !== 'Delivered'}
                   className="hover:no-underline disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                   <div className="w-full">
