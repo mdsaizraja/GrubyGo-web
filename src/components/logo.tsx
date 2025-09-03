@@ -11,9 +11,7 @@ export function Logo() {
   const [clickCount, setClickCount] = useState(0);
   const lastClickTime = useRef(0);
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault(); 
-    
+  const handleClick = () => {
     const now = Date.now();
     
     if (now - lastClickTime.current < 500) { // 500ms between clicks
