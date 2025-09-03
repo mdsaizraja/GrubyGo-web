@@ -37,11 +37,11 @@ export function BackToTop() {
         size="icon"
         onClick={scrollToTop}
         className={cn(
-          'rounded-full h-16 w-16 bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-opacity duration-300',
+          'rounded-full h-12 w-12 bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-opacity duration-300',
           isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
       >
-        <ArrowUp className="h-7 w-7" />
+        <ArrowUp className="h-6 w-6" />
         <span className="sr-only">Go to top</span>
       </Button>
     </div>
