@@ -12,6 +12,16 @@ import { cn } from '@/lib/utils';
 
 const orders = [
   {
+    id: 'ORDER-8919',
+    date: 'June 20, 2024',
+    status: 'Processing',
+    total: 32.50,
+    items: [
+      { name: 'Chicken Burger', image: 'https://picsum.photos/400/300?random=5', quantity: 2, 'data-ai-hint': 'burger sandwich' },
+      { name: 'Fresh Orange Juice', image: 'https://picsum.photos/400/300?random=7', quantity: 1, 'data-ai-hint': 'juice orange' },
+    ],
+  },
+  {
     id: 'ORDER-8921',
     date: 'June 23, 2024',
     status: 'Delivered',
@@ -29,16 +39,6 @@ const orders = [
     items: [
       { name: 'Pain Reliever (Aspirin)', image: 'https://picsum.photos/400/300?random=3', quantity: 1, 'data-ai-hint': 'medicine pharmacy' },
       { name: 'Whole Wheat Bread', image: 'https://picsum.photos/400/300?random=4', quantity: 1, 'data-ai-hint': 'bread bakery' },
-    ],
-  },
-    {
-    id: 'ORDER-8919',
-    date: 'June 20, 2024',
-    status: 'Processing',
-    total: 32.50,
-    items: [
-      { name: 'Chicken Burger', image: 'https://picsum.photos/400/300?random=5', quantity: 2, 'data-ai-hint': 'burger sandwich' },
-      { name: 'Fresh Orange Juice', image: 'https://picsum.photos/400/300?random=7', quantity: 1, 'data-ai-hint': 'juice orange' },
     ],
   },
 ];
