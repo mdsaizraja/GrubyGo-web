@@ -25,7 +25,7 @@ import { Badge } from '@/components/ui/badge';
 export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
-  const loggedIn = true; // Simulating a logged-in user
+  const loggedIn = false; // Simulating a logged-out user
   const isSeller = false; // Simulating a seller user
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
