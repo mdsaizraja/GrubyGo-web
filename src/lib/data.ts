@@ -9,19 +9,20 @@ import {
   CupSoda,
   Pill,
   LayoutGrid,
+  Printer,
 } from 'lucide-react';
 
 export type Product = {
   id: number;
   name: string;
   price: number;
-  category: 'Fresh Produce' | 'Bakery' | 'Food' | 'Pharmacy' | 'Dairy' | 'Meat & Seafood' | 'Frozen Foods' | 'Packaged Foods' | 'Beverages' | 'Non-food & Pharmacy';
+  category: 'Fresh Produce' | 'Bakery' | 'Food' | 'Pharmacy' | 'Dairy' | 'Meat & Seafood' | 'Frozen Foods' | 'Packaged Foods' | 'Beverages' | 'Non-food & Pharmacy' | 'Print';
   shop: string;
   image: string;
   'data-ai-hint': string;
 };
 
-export const categories = ['All', 'Fresh Produce', 'Meat & Seafood', 'Dairy', 'Bakery', 'Deli', 'Frozen Foods', 'Packaged Foods', 'Beverages', 'Non-food & Pharmacy'] as const;
+export const categories = ['All', 'Fresh Produce', 'Meat & Seafood', 'Dairy', 'Bakery', 'Deli', 'Frozen Foods', 'Packaged Foods', 'Beverages', 'Non-food & Pharmacy', 'Print'] as const;
 
 export const categoryDetails = [
   { name: 'All', icon: LayoutGrid },
@@ -34,6 +35,7 @@ export const categoryDetails = [
   { name: 'Packaged Foods', icon: Package },
   { name: 'Beverages', icon: CupSoda },
   { name: 'Non-food & Pharmacy', icon: Pill },
+  { name: 'Print', icon: Printer },
 ] as const;
 
 
@@ -145,6 +147,24 @@ export const products: Product[] = [
     shop: 'HealthFirst',
     image: 'https://picsum.photos/400/300?random=12',
     'data-ai-hint': 'medical equipment',
+  },
+  {
+    id: 13,
+    name: 'Xerox Copy',
+    price: 0.1,
+    category: 'Print',
+    shop: 'PrintWorks',
+    image: 'https://picsum.photos/400/300?random=16',
+    'data-ai-hint': 'document paper',
+  },
+  {
+    id: 14,
+    name: 'Passport Size Photo',
+    price: 5.0,
+    category: 'Print',
+    shop: 'PrintWorks',
+    image: 'https://picsum.photos/400/300?random=17',
+    'data-ai-hint': 'passport photo',
   },
 ];
 

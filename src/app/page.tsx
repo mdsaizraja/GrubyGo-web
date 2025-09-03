@@ -48,7 +48,7 @@ const categories = [
     title: 'Print',
     description: 'Get documents and photos printed on demand.',
     icon: <Printer className="h-12 w-12" />,
-    href: '/dashboard',
+    href: '/print',
     color: 'from-yellow-100 to-yellow-200',
     textColor: 'text-yellow-900',
   },
