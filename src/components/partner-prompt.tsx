@@ -4,7 +4,7 @@
 import { useEasterEgg } from '@/context/easter-egg-context';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Store, Bike, X, ArrowRight } from 'lucide-react';
+import { Store, Bike, X, ArrowRightCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 
@@ -32,7 +32,7 @@ export function PartnerPrompt() {
                 <CardDescription className="text-lg text-muted-foreground">
                     Reach new customers and grow your business with our platform.
                 </CardDescription>
-                <ArrowRight className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </Card>
         </Link>
         <Link href="/auth/sign-up?role=delivery" onClick={hidePrompt}>
@@ -42,7 +42,7 @@ export function PartnerPrompt() {
                 <CardDescription className="text-lg text-muted-foreground">
                     Earn flexibly on your own schedule. All you need is a vehicle.
                 </CardDescription>
-                 <ArrowRight className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                 <ArrowRightCircle className="absolute top-6 right-6 h-6 w-6 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </Card>
         </Link>
       </div>
