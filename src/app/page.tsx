@@ -57,11 +57,6 @@ export default function Home() {
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
            Lightning-fast delivery, right to your door. Get what you need, when you need it, from groceries to prepared food, to medicine.
           </p>
-          <div className="animate-fade-in-up [animation-fill-mode:backwards] [animation-delay:1s]">
-            <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Link href="/dashboard">Start Shopping</Link>
-            </Button>
-          </div>
         </div>
       </section>
 
