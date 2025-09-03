@@ -20,8 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
+  phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   accountType: z.enum(['customer', 'seller', 'delivery'], {
     required_error: 'You need to select an account type.',
   }),
@@ -50,8 +49,7 @@ export function SignUpForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      email: '',
-      password: '',
+      phone: '',
       accountType: 'customer',
     },
   });
@@ -59,7 +57,7 @@ export function SignUpForm() {
   const accountType = form.watch('accountType');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you would handle registration here.
+    // In a real app, you would handle registration and OTP verification here.
     console.log(values);
     alert('Signed up successfully! (Check console for values)');
   }
@@ -163,25 +161,12 @@ export function SignUpForm() {
             />
             <FormField
               control={form.control}
-              name="email"
+              name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="you@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <Input placeholder="+1 123 456 7890" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -17,18 +17,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import Link from 'next/link';
 
 const formSchema = z.object({
-  email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
+  otp: z.string().optional(),
 });
 
 export function SignInForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      phone: '',
+      otp: '',
     },
   });
+
+  const otpSent = !!form.watch('otp');
+
+  function onGetOtp(values: z.infer<typeof formSchema>) {
+    // In a real app, you would handle sending OTP here.
+    console.log(values);
+    form.setValue('otp', '123456'); // Mock OTP
+    alert('OTP sent to your phone! (Check console for values)');
+  }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real app, you would handle authentication here.
@@ -40,39 +49,41 @@ export function SignInForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
-        <CardDescription>Sign in to your GrubGrab account.</CardDescription>
+        <CardDescription>Sign in to your GrubGrab account using your phone.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(otpSent ? onSubmit : onGetOtp)} className="space-y-6">
             <FormField
               control={form.control}
-              name="email"
+              name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="you@example.com" {...field} />
+                    <Input placeholder="+1 123 456 7890" {...field} disabled={otpSent} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {otpSent && (
+              <FormField
+                control={form.control}
+                name="otp"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>One-Time Password (OTP)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="123456" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <Button type="submit" className="w-full">
-              Sign In
+              {otpSent ? 'Sign In' : 'Send OTP'}
             </Button>
           </form>
         </Form>
