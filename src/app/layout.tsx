@@ -31,12 +31,10 @@ export default function RootLayout({
         <CartProvider>
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <div className="relative flex flex-1 flex-col">
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </div>
-            <FloatingCart />
+            <main className="flex-1">{children}</main>
+            <Footer />
           </div>
+          <FloatingCart />
           <Toaster />
         </CartProvider>
       </body>
