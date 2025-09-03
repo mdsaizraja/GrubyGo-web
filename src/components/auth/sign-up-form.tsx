@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -24,6 +25,24 @@ const formSchema = z.object({
   accountType: z.enum(['customer', 'seller', 'delivery'], {
     required_error: 'You need to select an account type.',
   }),
+  shopName: z.string().optional(),
+  shopCategory: z.enum(['Grocery', 'Pharmacy', 'Food']).optional(),
+}).refine(data => {
+  if (data.accountType === 'seller') {
+    return !!data.shopName && data.shopName.length > 0;
+  }
+  return true;
+}, {
+  message: 'Shop name is required for sellers.',
+  path: ['shopName'],
+}).refine(data => {
+  if (data.accountType === 'seller') {
+    return !!data.shopCategory;
+  }
+  return true;
+}, {
+  message: 'Shop category is required for sellers.',
+  path: ['shopCategory'],
 });
 
 export function SignUpForm() {
@@ -36,6 +55,8 @@ export function SignUpForm() {
       accountType: 'customer',
     },
   });
+
+  const accountType = form.watch('accountType');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real app, you would handle registration here.
@@ -88,6 +109,45 @@ export function SignUpForm() {
                 </FormItem>
               )}
             />
+            {accountType === 'seller' && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="shopName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Shop Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. The Corner Store" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="shopCategory"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Shop Category</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Grocery">Grocery</SelectItem>
+                          <SelectItem value="Pharmacy">Pharmacy</SelectItem>
+                          <SelectItem value="Food">Food</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
             <FormField
               control={form.control}
               name="name"
