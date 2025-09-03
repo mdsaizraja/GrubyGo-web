@@ -4,11 +4,13 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Package, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Package, Star, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 const orders = [
   {
@@ -61,22 +63,32 @@ const StarRating = ({ rating, onRatingChange }: { rating: number, onRatingChange
 }
 
 const OrderItem = ({order}: {order: (typeof orders)[0]}) => (
-  <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4 border-b">
-    <div className="mb-2 sm:mb-0 text-left">
+  <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4">
+    <div className="mb-4 sm:mb-0 text-left">
       <h3 className="text-lg font-bold">{order.id}</h3>
       <p className="text-sm text-muted-foreground">{order.date}</p>
     </div>
-    <div className="flex items-center gap-4">
-        <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
-      <Badge
-        variant={order.status === 'Delivered' ? 'default' : 'secondary'}
-        className={cn(
-          'transition-colors',
-          order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
+      <div className="flex items-center gap-2">
+        <Badge
+          variant={order.status === 'Delivered' ? 'default' : 'secondary'}
+          className={cn(
+            'transition-colors',
+            order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+          )}
+        >
+          {order.status}
+        </Badge>
+        {order.status === 'Processing' && (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/orders/tracking/${order.id}`}>
+              <MapPin className="mr-2 h-4 w-4" />
+              Track
+            </Link>
+          </Button>
         )}
-      >
-        {order.status}
-      </Badge>
+      </div>
     </div>
   </div>
 );
@@ -84,10 +96,17 @@ const OrderItem = ({order}: {order: (typeof orders)[0]}) => (
 
 export default function OrdersPage() {
   const [ratings, setRatings] = useState<Record<string, number>>({});
-  
+
   const handleRatingChange = (orderId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [orderId]: rating }));
   };
+  
+  const sortedOrders = [...orders].sort((a, b) => {
+    if (a.status === 'Processing' && b.status !== 'Processing') return -1;
+    if (a.status !== 'Processing' && b.status === 'Processing') return 1;
+    return 0;
+  });
+
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -100,31 +119,17 @@ export default function OrdersPage() {
           <CardDescription>Check the status of your recent orders and leave a rating for delivered ones.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Accordion 
-            type="single" 
-            collapsible 
+          <Accordion
+            type="single"
+            collapsible
             className="w-full"
           >
-            {orders.map((order) =>
+            {sortedOrders.map((order) =>
               order.status === 'Delivered' ? (
                 <AccordionItem key={order.id} value={order.id}>
                   <AccordionTrigger>
                     <div className="w-full">
-                      <div className="flex flex-col sm:flex-row justify-between sm:items-center">
-                        <div className="mb-2 sm:mb-0 text-left">
-                          <h3 className="text-lg font-bold">{order.id}</h3>
-                          <p className="text-sm text-muted-foreground">{order.date}</p>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
-                          <Badge
-                            variant="default"
-                            className="bg-green-100 text-green-800"
-                          >
-                            {order.status}
-                          </Badge>
-                        </div>
-                      </div>
+                       <OrderItem order={order} />
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
