@@ -105,10 +105,10 @@ export default function Home() {
                   <div className="absolute inset-0 bg-black/50" />
                   <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
                      <div className="animate-text-reveal [animation-fill-mode:backwards]">
-                      <h1 className="text-3xl md:text-5xl font-bold font-headline tracking-tight mb-4 text-shadow-lg">
+                      <h1 className="text-2xl md:text-4xl font-bold font-headline tracking-tight mb-3 text-shadow-lg">
                         {slide.title}
                       </h1>
-                      <p className="text-base md:text-lg text-white/90 max-w-3xl mx-auto mb-8 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
+                      <p className="text-sm md:text-base text-white/90 max-w-2xl mx-auto mb-6 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
                         {slide.description}
                       </p>
                     </div>
