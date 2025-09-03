@@ -10,6 +10,8 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import Image from 'next/image';
+import { products } from '@/lib/data';
+import { ProductCard } from '@/components/product-card';
 
 const categories = [
   {
@@ -76,6 +78,7 @@ const heroSlides = [
 ];
 
 export default function Home() {
+  const recommendedProducts = products.slice(0, 4);
   return (
     <>
       <section className="relative w-full h-[50vh] md:h-[70vh] flex items-center justify-center text-center text-white overflow-hidden">
@@ -127,6 +130,16 @@ export default function Home() {
               >
                 <CategoryCard {...category} />
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="w-full py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-10 font-headline">Recommended For You</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {recommendedProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </div>
