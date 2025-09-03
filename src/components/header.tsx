@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User, ShoppingCart, LayoutDashboard } from 'lucide-react';
+import { Menu, Search, User, ShoppingCart, LayoutDashboard, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -30,11 +30,30 @@ export default function Header() {
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const navLinks = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost">
+          For Partners
+          <ChevronDown className="ml-1 h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link href="/seller-onboarding">Become a Seller</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/delivery-partner">Join for Delivery</Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  
+   const mobileNavLinks = (
     <>
-      <Button variant="ghost" asChild>
+      <Button variant="ghost" asChild className="w-full justify-start">
         <Link href="/seller-onboarding">Become a Seller</Link>
       </Button>
-      <Button variant="ghost" asChild>
+      <Button variant="ghost" asChild className="w-full justify-start">
         <Link href="/delivery-partner">Join for Delivery</Link>
       </Button>
     </>
@@ -100,6 +119,7 @@ export default function Header() {
             </DropdownMenu>
           ) : (
             <div className="hidden sm:flex items-center gap-2">
+               {navLinks}
               <Button variant="outline" asChild>
                 <Link href="/auth/sign-in">Sign In</Link>
               </Button>
@@ -122,9 +142,9 @@ export default function Header() {
                     <Logo />
                   </div>
                   <div className="flex flex-col gap-4">
-                    {loggedIn ? null : navLinks}
+                    {loggedIn ? null : mobileNavLinks}
                     {!loggedIn && (
-                      <div className="sm:hidden flex flex-col gap-4">
+                      <div className="sm:hidden flex flex-col gap-4 pt-4 border-t">
                          <Button variant="outline" asChild>
                             <Link href="/auth/sign-in">Sign In</Link>
                           </Button>
