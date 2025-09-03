@@ -157,7 +157,9 @@ export default function OrdersPage() {
                   </AccordionContent>
                 </AccordionItem>
               ) : (
-                <OrderItem key={order.id} order={order} />
+                <div key={order.id} className="border-b">
+                   <OrderItem order={order} />
+                </div>
               )
             )}
           </Accordion>
