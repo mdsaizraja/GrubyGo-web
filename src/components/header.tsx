@@ -89,34 +89,36 @@ export default function Header() {
               </Button>
             </div>
           )}
-          <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Open menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px]">
-              <div className="p-4">
-                <div className="mb-6">
-                  <Logo />
+          {!loggedIn && (
+            <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild className="md:hidden">
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px]">
+                <div className="p-4">
+                  <div className="mb-6">
+                    <Logo />
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    {loggedIn ? null : navLinks}
+                    {!loggedIn && (
+                      <div className="sm:hidden flex flex-col gap-4">
+                         <Button variant="outline" asChild>
+                            <Link href="/auth/sign-in">Sign In</Link>
+                          </Button>
+                          <Button asChild>
+                            <Link href="/auth/sign-up">Sign Up</Link>
+                          </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-col gap-4">
-                  {loggedIn ? null : navLinks}
-                  {!loggedIn && (
-                    <div className="sm:hidden flex flex-col gap-4">
-                       <Button variant="outline" asChild>
-                          <Link href="/auth/sign-in">Sign In</Link>
-                        </Button>
-                        <Button asChild>
-                          <Link href="/auth/sign-up">Sign Up</Link>
-                        </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </div>
     </header>
