@@ -19,6 +19,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCart } from '@/context/cart-context';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -76,6 +77,12 @@ export default function Header() {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/orders">Orders</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/cart" className="flex items-center justify-between w-full">
+                    <span>Cart</span>
+                    <Badge variant="secondary" className="ml-2">{itemCount}</Badge>
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>Sign Out</DropdownMenuItem>
