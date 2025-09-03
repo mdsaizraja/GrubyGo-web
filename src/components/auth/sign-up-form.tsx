@@ -17,6 +17,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -45,6 +47,9 @@ const formSchema = z.object({
 });
 
 export function SignUpForm() {
+  const searchParams = useSearchParams();
+  const role = searchParams.get('role') || 'customer';
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -53,6 +58,13 @@ export function SignUpForm() {
       accountType: 'customer',
     },
   });
+
+  useEffect(() => {
+    if (role === 'seller' || role === 'delivery' || role === 'customer') {
+      form.setValue('accountType', role);
+    }
+  }, [role, form]);
+
 
   const accountType = form.watch('accountType');
 
@@ -80,7 +92,7 @@ export function SignUpForm() {
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      value={field.value}
                       className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4"
                     >
                       <FormItem className="flex items-center space-x-3 space-y-0">
