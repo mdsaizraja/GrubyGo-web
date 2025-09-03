@@ -6,6 +6,7 @@ import Footer from '@/components/footer';
 import { cn } from '@/lib/utils';
 import { CartProvider } from '@/context/cart-context';
 import { FloatingCart } from '@/components/floating-cart';
+import { BackToTop } from '@/components/back-to-top';
 
 export const metadata: Metadata = {
   title: 'GrubyGo',
@@ -35,6 +36,7 @@ export default function RootLayout({
             <Footer />
           </div>
           <FloatingCart />
+          <BackToTop />
           <Toaster />
         </CartProvider>
       </body>
