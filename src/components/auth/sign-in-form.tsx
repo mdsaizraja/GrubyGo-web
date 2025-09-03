@@ -46,10 +46,10 @@ export function SignInForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
-        <CardDescription>Sign in to your GrubyGo account using your phone.</CardDescription>
+    <Card className="w-full max-w-md border-0 shadow-none">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-headline">Welcome!</CardTitle>
+        <CardDescription>Enter your phone number to sign in or create an account.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -59,9 +59,9 @@ export function SignInForm() {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel className="sr-only">Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="+1 123 456 7890" {...field} disabled={otpSent} />
+                    <Input placeholder="Enter your phone number" {...field} disabled={otpSent} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -83,16 +83,10 @@ export function SignInForm() {
               />
             )}
             <Button type="submit" className="w-full">
-              {otpSent ? 'Sign In' : 'Send OTP'}
+              {otpSent ? 'Verify OTP' : 'Continue'}
             </Button>
           </form>
         </Form>
-        <p className="text-center text-sm text-muted-foreground mt-6">
-          Don't have an account?{' '}
-          <Link href="/auth/sign-up" className="font-semibold text-primary hover:underline">
-            Sign up
-          </Link>
-        </p>
       </CardContent>
     </Card>
   );

@@ -1,10 +1,8 @@
-
-
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User, ShoppingCart, LayoutDashboard } from 'lucide-react';
+import { Menu, Search, User, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -21,6 +19,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCart } from '@/context/cart-context';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { SignInForm } from './auth/sign-in-form';
 
 export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -85,14 +85,14 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="hidden sm:flex items-center gap-2">
-              <Button variant="outline" asChild>
-                <Link href="/auth/sign-in">Sign In</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/auth/sign-up">Sign Up</Link>
-              </Button>
-            </div>
+             <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline">Login</Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                   <SignInForm />
+                </DialogContent>
+            </Dialog>
           )}
           {!loggedIn && (
             <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
@@ -107,18 +107,14 @@ export default function Header() {
                   <div className="mb-6">
                     <Logo />
                   </div>
-                  <div className="flex flex-col gap-4">
-                    {!loggedIn && (
-                      <div className="sm:hidden flex flex-col gap-4 pt-4 border-t">
-                         <Button variant="outline" asChild>
-                            <Link href="/auth/sign-in">Sign In</Link>
-                          </Button>
-                          <Button asChild>
-                            <Link href="/auth/sign-up">Sign Up</Link>
-                          </Button>
-                      </div>
-                    )}
-                  </div>
+                   <Dialog>
+                      <DialogTrigger asChild>
+                          <Button className="w-full">Login</Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-md">
+                        <SignInForm />
+                      </DialogContent>
+                  </Dialog>
                 </div>
               </SheetContent>
             </Sheet>
