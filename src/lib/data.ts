@@ -1,3 +1,16 @@
+import {
+  Apple,
+  Beef,
+  Milk,
+  Cookie,
+  Sandwich,
+  IceCream,
+  Package,
+  CupSoda,
+  Pill,
+  LayoutGrid,
+} from 'lucide-react';
+
 export type Product = {
   id: number;
   name: string;
@@ -9,6 +22,20 @@ export type Product = {
 };
 
 export const categories = ['All', 'Fresh Produce', 'Meat & Seafood', 'Dairy', 'Bakery', 'Deli', 'Frozen Foods', 'Packaged Foods', 'Beverages', 'Non-food & Pharmacy'] as const;
+
+export const categoryDetails = [
+  { name: 'All', icon: LayoutGrid },
+  { name: 'Fresh Produce', icon: Apple },
+  { name: 'Meat & Seafood', icon: Beef },
+  { name: 'Dairy', icon: Milk },
+  { name: 'Bakery', icon: Cookie },
+  { name: 'Deli', icon: Sandwich },
+  { name: 'Frozen Foods', icon: IceCream },
+  { name: 'Packaged Foods', icon: Package },
+  { name: 'Beverages', icon: CupSoda },
+  { name: 'Non-food & Pharmacy', icon: Pill },
+] as const;
+
 
 export const products: Product[] = [
   {

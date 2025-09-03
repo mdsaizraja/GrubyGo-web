@@ -1,44 +1,40 @@
 'use client';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProductCard } from '@/components/product-card';
-import { categories } from '@/lib/data';
+import { categoryDetails } from '@/lib/data';
 import type { Product } from '@/lib/data';
-import { ScrollArea } from './ui/scroll-area';
 
 export function ProductDisplay({ products }: { products: Product[] }) {
-  const displayCategories = categories.filter(c => c !== 'Deli');
   return (
-    <Tabs defaultValue="All" className="w-full">
-      <ScrollArea className="w-full">
-        <TabsList className="grid w-max grid-cols-10 mb-4">
-          {displayCategories.map((cat) => (
-            <TabsTrigger key={cat} value={cat}>
-              {cat}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </ScrollArea>
-      {displayCategories.map((cat) => (
-        <TabsContent key={cat} value={cat}>
-          <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-50">
-            {(cat === 'All'
-              ? products
-              : products.filter((p) => {
-                  if (cat === 'Non-food & Pharmacy') {
-                    return p.category === 'Pharmacy' || p.category === 'Non-food & Pharmacy';
-                  }
-                  if(cat === 'Fresh Produce') {
-                    return p.category === 'Fresh Produce'
-                  }
-                  return p.category === cat;
-                })
-            ).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </TabsContent>
-      ))}
-    </Tabs>
+    <div className="space-y-12">
+      {categoryDetails.map((cat) => {
+        const categoryProducts = products.filter((p) => {
+          if (cat.name === 'All') return true;
+          if (cat.name === 'Non-food & Pharmacy') {
+            return p.category === 'Pharmacy' || p.category === 'Non-food & Pharmacy';
+          }
+          if(cat.name === 'Fresh Produce') {
+            return p.category === 'Fresh Produce'
+          }
+          return p.category === cat.name;
+        });
+
+        if (cat.name === 'All' || categoryProducts.length === 0) return null;
+
+        return (
+          <section key={cat.name} id={cat.name.toLowerCase().replace(/ & /g, '-')} className="w-full scroll-mt-20">
+             <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-3">
+              <cat.icon className="h-8 w-8 text-primary" />
+              {cat.name}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-50">
+              {categoryProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
