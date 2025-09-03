@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User } from 'lucide-react';
+import { Menu, Search, User, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -16,10 +16,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useCart } from '@/context/cart-context';
 
 export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const { cart } = useCart();
   const loggedIn = true; // Simulating a logged-in user
+  const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const navLinks = (
     <>
@@ -44,7 +47,9 @@ export default function Header() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search products, food, or pharmacy..." className="pl-10" />
           </div>
-          <div className="hidden lg:flex items-center gap-2">{navLinks}</div>
+          {loggedIn ? null : (
+             <div className="hidden lg:flex items-center gap-2">{navLinks}</div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
