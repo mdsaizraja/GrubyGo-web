@@ -82,8 +82,8 @@ export default function OrdersPage() {
         <CardContent>
           <Accordion type="single" collapsible className="w-full">
             {orders.map((order) => (
-              <AccordionItem key={order.id} value={order.id} disabled={order.status !== 'Delivered'}>
-                <AccordionTrigger className="hover:no-underline">
+              <AccordionItem key={order.id} value={order.id}>
+                 <AccordionTrigger className="hover:no-underline" disabled={order.status !== 'Delivered'}>
                   <div className="w-full">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center">
                       <div className="mb-2 sm:mb-0 text-left">
