@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Search, User, ShoppingCart } from 'lucide-react';
+import { Menu, Search, User, ShoppingCart, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -25,6 +26,7 @@ export default function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
   const loggedIn = true; // Simulating a logged-in user
+  const isSeller = true; // Simulating a seller user
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const navLinks = (
@@ -78,6 +80,14 @@ export default function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/orders">Orders</Link>
                 </DropdownMenuItem>
+                {isSeller && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/seller/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Seller Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link href="/cart" className="flex items-center justify-between w-full">
                     <span>Cart</span>
