@@ -4,7 +4,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Package, Star } from 'lucide-react';
+import { Package, Star, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -61,6 +61,29 @@ const StarRating = ({ rating, onRatingChange }: { rating: number, onRatingChange
   );
 }
 
+const OrderItem = ({order}: {order: (typeof orders)[0]}) => (
+  <div className="w-full border-b">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4">
+        <div className="mb-2 sm:mb-0 text-left">
+          <h3 className="text-lg font-bold">{order.id}</h3>
+          <p className="text-sm text-muted-foreground">{order.date}</p>
+        </div>
+        <div className="flex items-center gap-4">
+            <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
+          <Badge
+            variant={order.status === 'Delivered' ? 'default' : 'secondary'}
+            className={cn(
+              'transition-colors',
+              order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+            )}
+          >
+            {order.status}
+          </Badge>
+        </div>
+      </div>
+  </div>
+);
+
 
 export default function OrdersPage() {
   const [ratings, setRatings] = useState<Record<string, number>>({});
@@ -85,66 +108,61 @@ export default function OrdersPage() {
             collapsible 
             className="w-full"
           >
-            {orders.map((order) => (
-              <AccordionItem 
-                key={order.id} 
-                value={order.id}
-                disabled={order.status !== 'Delivered'}
-               >
-                 <AccordionTrigger 
-                  className="hover:no-underline disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                  <div className="w-full">
-                    <div className="flex flex-col sm:flex-row justify-between sm:items-center">
-                      <div className="mb-2 sm:mb-0 text-left">
-                        <h3 className="text-lg font-bold">{order.id}</h3>
-                        <p className="text-sm text-muted-foreground">{order.date}</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                         <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
-                        <Badge
-                          variant={order.status === 'Delivered' ? 'default' : 'secondary'}
-                          className={cn(
-                            'transition-colors',
-                            order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
-                          )}
-                        >
-                          {order.status}
-                        </Badge>
-                      </div>
-                    </div>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-4 pt-4">
-                    {order.items.map((item, index) => (
-                      <div key={index} className="flex items-center gap-4">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          width={64}
-                          height={64}
-                          className="rounded-md object-cover border"
-                          data-ai-hint={item['data-ai-hint']}
-                        />
-                        <div className="flex-grow">
-                          <p className="font-medium">{item.name}</p>
-                          <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+            {orders.map((order) =>
+              order.status === 'Delivered' ? (
+                <AccordionItem key={order.id} value={order.id}>
+                  <AccordionTrigger>
+                    <div className="w-full">
+                      <div className="flex flex-col sm:flex-row justify-between sm:items-center">
+                        <div className="mb-2 sm:mb-0 text-left">
+                          <h3 className="text-lg font-bold">{order.id}</h3>
+                          <p className="text-sm text-muted-foreground">{order.date}</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
+                          <Badge
+                            variant="default"
+                            className="bg-green-100 text-green-800"
+                          >
+                            {order.status}
+                          </Badge>
                         </div>
                       </div>
-                    ))}
-                    <Separator className="my-4"/>
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="space-y-4 pt-4">
+                      {order.items.map((item, index) => (
+                        <div key={index} className="flex items-center gap-4">
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            width={64}
+                            height={64}
+                            className="rounded-md object-cover border"
+                            data-ai-hint={item['data-ai-hint']}
+                          />
+                          <div className="flex-grow">
+                            <p className="font-medium">{item.name}</p>
+                            <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                          </div>
+                        </div>
+                      ))}
+                      <Separator className="my-4" />
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="text-center sm:text-left">
-                            <h4 className="font-semibold">Rate this Order</h4>
-                            <p className="text-sm text-muted-foreground">Your feedback helps us improve.</p>
+                          <h4 className="font-semibold">Rate this Order</h4>
+                          <p className="text-sm text-muted-foreground">Your feedback helps us improve.</p>
                         </div>
-                       <StarRating rating={ratings[order.id] || 0} onRatingChange={(rating) => handleRatingChange(order.id, rating)} />
+                        <StarRating rating={ratings[order.id] || 0} onRatingChange={(rating) => handleRatingChange(order.id, rating)} />
+                      </div>
                     </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
+                  </AccordionContent>
+                </AccordionItem>
+              ) : (
+                <OrderItem key={order.id} order={order} />
+              )
+            )}
           </Accordion>
         </CardContent>
       </Card>
