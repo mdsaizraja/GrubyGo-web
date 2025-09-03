@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -7,6 +8,8 @@ import { cn } from '@/lib/utils';
 import { CartProvider } from '@/context/cart-context';
 import { FloatingCart } from '@/components/floating-cart';
 import { BackToTop } from '@/components/back-to-top';
+import { EasterEggProvider } from '@/context/easter-egg-context';
+import { PartnerPrompt } from '@/components/partner-prompt';
 
 export const metadata: Metadata = {
   title: 'GrubyGo',
@@ -29,16 +32,19 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <CartProvider>
-          <div className="flex min-h-dvh flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
-          <FloatingCart />
-          <BackToTop />
-          <Toaster />
-        </CartProvider>
+        <EasterEggProvider>
+          <CartProvider>
+            <div className="flex min-h-dvh flex-col">
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+            <FloatingCart />
+            <BackToTop />
+            <Toaster />
+            <PartnerPrompt />
+          </CartProvider>
+        </EasterEggProvider>
       </body>
     </html>
   );
