@@ -12,7 +12,7 @@ export function DeliveryInfo() {
       </div>
       <div className='flex items-center gap-1'>
         <Clock className="h-4 w-4 text-primary" />
-        <span className="font-medium text-foreground">15-20 mins</span>
+        <span className="font-bold text-foreground text-base">15-20 mins</span>
       </div>
     </div>
   );
