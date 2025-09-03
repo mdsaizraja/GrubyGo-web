@@ -36,8 +36,8 @@ export function ProductCard({ product }: ProductCardProps) {
     <Link href={`/product/${product.id}`} className="block">
       <Card
         className={cn(
-          'overflow-hidden transition-all duration-300 h-full flex flex-col',
-          quantity > 0 ? 'shadow-lg scale-105' : 'hover:shadow-lg hover:scale-105'
+          'overflow-hidden transition-all duration-300 h-full flex flex-col group',
+          quantity > 0 ? 'border-primary shadow-lg' : 'hover:shadow-lg hover:-translate-y-1'
         )}
       >
         <CardHeader className="p-0">
@@ -46,26 +46,26 @@ export function ProductCard({ product }: ProductCardProps) {
             alt={product.name}
             width={400}
             height={300}
-            className="object-cover w-full h-24 md:h-32"
+            className="object-cover w-full h-24 md:h-32 transition-transform duration-300 group-hover:scale-105"
             data-ai-hint={product['data-ai-hint']}
           />
         </CardHeader>
-        <CardContent className="p-2 md:p-4 flex-grow">
-          <CardTitle className="text-xs md:text-base font-headline truncate mb-1">{product.name}</CardTitle>
+        <CardContent className="p-2 md:p-3 flex-grow">
+          <CardTitle className="text-xs md:text-sm font-headline truncate mb-1" title={product.name}>{product.name}</CardTitle>
           <p className="text-xs text-muted-foreground">{product.shop}</p>
         </CardContent>
-        <CardFooter className="flex justify-between items-center p-2 md:p-4 pt-0">
-          <p className="text-sm md:text-lg font-semibold">${product.price.toFixed(2)}</p>
+        <CardFooter className="flex justify-between items-center p-2 md:p-3 pt-0">
+          <p className="text-sm md:text-base font-semibold">${product.price.toFixed(2)}</p>
           {quantity === 0 ? (
-            <Button size="xs" variant="outline" className="text-xs p-1 md:p-2" onClick={handleAddToCart}>
+            <Button size="xs" variant="outline" className="text-xs p-1 md:px-2 md:py-1 h-auto" onClick={handleAddToCart}>
               <Plus className="mr-1 h-3 w-3" /> Add
             </Button>
           ) : (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <Button size="icon" variant="ghost" className="h-6 w-6 text-primary" onClick={handleDecreaseQuantity}>
                 <Minus className="h-4 w-4" />
               </Button>
-              <span className="text-sm font-bold w-4 text-center">{quantity}</span>
+              <span className="text-sm font-bold w-5 text-center">{quantity}</span>
               <Button size="icon" variant="ghost" className="h-6 w-6 text-primary" onClick={handleAddToCart}>
                 <Plus className="h-4 w-4" />
               </Button>

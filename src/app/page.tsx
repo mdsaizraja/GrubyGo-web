@@ -12,6 +12,7 @@ import {
 import Image from 'next/image';
 import { products } from '@/lib/data';
 import { ProductCard } from '@/components/product-card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const categories = [
   {
@@ -78,7 +79,9 @@ const heroSlides = [
 ];
 
 export default function Home() {
-  const recommendedProducts = products.slice(0, 4);
+  const bestsellingProducts = products.slice(0, 4);
+  const topRatedProducts = products.slice(4, 8);
+
   return (
     <>
       <section className="relative w-full h-[50vh] md:h-[70vh] flex items-center justify-center text-center text-white overflow-hidden">
@@ -137,11 +140,26 @@ export default function Home() {
       <section className="w-full py-16">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-10 font-headline">Recommended For You</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {recommendedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+            <Tabs defaultValue="bestselling" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
+                <TabsTrigger value="bestselling">Bestselling</TabsTrigger>
+                <TabsTrigger value="toprated">Top-rated</TabsTrigger>
+              </TabsList>
+              <TabsContent value="bestselling">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                  {bestsellingProducts.map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </TabsContent>
+              <TabsContent value="toprated">
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                  {topRatedProducts.map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
         </div>
       </section>
     </>
