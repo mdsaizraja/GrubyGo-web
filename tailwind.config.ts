@@ -108,12 +108,23 @@ export default {
             transform: 'translateY(0)',
           },
         },
+        'text-reveal': {
+          '0%': {
+            transform: 'translate(0, 100%)',
+            opacity: '0',
+          },
+          '100%': {
+            transform: 'translate(0, 0)',
+            opacity: '1',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in-down': 'fade-in-down 0.5s ease-out forwards',
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
+        'text-reveal': 'text-reveal 1s cubic-bezier(0.77, 0, 0.175, 1) forwards',
       },
     },
   },

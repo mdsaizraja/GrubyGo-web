@@ -49,17 +49,19 @@ const categories = [
 export default function Home() {
   return (
     <>
-      <section className="container mx-auto px-4 py-16 text-center">
-        <div className="animate-fade-in-down">
+      <section className="container mx-auto px-4 py-20 text-center">
+        <div className="animate-text-reveal [animation-fill-mode:backwards]">
           <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-4">
-            Your daily essentials, delivered.
+            Delivered in 10 minutes.
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            From fresh groceries and delicious meals to pharmacy needs, GrubyGo brings everything you need right to your doorstep, fast.
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8 animate-text-reveal [animation-fill-mode:backwards] [animation-delay:0.5s]">
+           Lightning-fast delivery, right to your door. Get what you need, when you need it, from groceries to prepared food, to medicine.
           </p>
-          <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-            <Link href="/dashboard">Start Shopping</Link>
-          </Button>
+          <div className="animate-fade-in-up [animation-fill-mode:backwards] [animation-delay:1s]">
+            <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
+              <Link href="/dashboard">Start Shopping</Link>
+            </Button>
+          </div>
         </div>
       </section>
 
