@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -14,35 +15,57 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
-  otp: z.string().optional(),
+  otp: z.string().length(6, { message: 'OTP must be 6 digits.' }).optional(),
 });
 
+const FIXED_OTP = '123456';
+
 export function SignInForm() {
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       phone: '',
-      otp: '',
     },
   });
 
-  const otpSent = !!form.watch('otp');
-
   function onGetOtp(values: z.infer<typeof formSchema>) {
-    // In a real app, you would handle sending OTP here.
-    console.log(values);
-    form.setValue('otp', '123456'); // Mock OTP
-    alert('OTP sent to your phone! (Check console for values)');
+    // In a real app, you would call your backend to send an OTP.
+    console.log('Requesting OTP for:', values.phone);
+    setIsOtpSent(true);
+    toast({
+      title: 'OTP Sent',
+      description: `Enter the OTP to sign in. (Hint: it's ${FIXED_OTP})`,
+    });
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you would handle authentication here.
-    console.log(values);
-    alert('Signed in successfully! (Check console for values)');
+    if (values.otp === FIXED_OTP) {
+      // In a real app, you would verify the OTP with your backend.
+      console.log('Login successful with values:', values);
+      toast({
+        title: 'Success!',
+        description: 'You have been signed in successfully.',
+        variant: 'default',
+      });
+    } else {
+      form.setError('otp', {
+        type: 'manual',
+        message: 'Invalid OTP. Please try again.',
+      });
+      toast({
+        title: 'Error',
+        description: 'The OTP you entered is incorrect.',
+        variant: 'destructive',
+      });
+    }
   }
 
   return (
@@ -53,7 +76,7 @@ export function SignInForm() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(otpSent ? onSubmit : onGetOtp)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(isOtpSent ? onSubmit : onGetOtp)} className="space-y-6">
             <FormField
               control={form.control}
               name="phone"
@@ -61,13 +84,13 @@ export function SignInForm() {
                 <FormItem>
                   <FormLabel className="sr-only">Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your phone number" {...field} disabled={otpSent} />
+                    <Input placeholder="Enter your phone number" {...field} disabled={isOtpSent} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            {otpSent && (
+            {isOtpSent && (
               <FormField
                 control={form.control}
                 name="otp"
@@ -75,7 +98,7 @@ export function SignInForm() {
                   <FormItem>
                     <FormLabel>One-Time Password (OTP)</FormLabel>
                     <FormControl>
-                      <Input placeholder="123456" {...field} />
+                      <Input placeholder="Enter 6-digit OTP" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -83,7 +106,7 @@ export function SignInForm() {
               />
             )}
             <Button type="submit" className="w-full">
-              {otpSent ? 'Verify OTP' : 'Continue'}
+              {isOtpSent ? 'Verify OTP' : 'Continue'}
             </Button>
           </form>
         </Form>
