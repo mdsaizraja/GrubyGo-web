@@ -1,25 +1,18 @@
 'use client';
 
-import { ProductCard } from '@/components/product-card';
-import { categoryDetails } from '@/lib/data';
-import type { Product } from '@/lib/data';
+import { RestaurantCard } from '@/components/restaurant-card';
+import { foodCategories, restaurants } from '@/lib/data';
+import type { Restaurant } from '@/lib/data';
 
-export function ProductDisplay({ products }: { products: Product[] }) {
+export function ProductDisplay({ restaurants }: { restaurants: Restaurant[] }) {
   return (
     <div className="space-y-12">
-      {categoryDetails.map((cat) => {
-        const categoryProducts = products.filter((p) => {
-          if (cat.name === 'All') return true;
-          if (cat.name === 'Non-food & Pharmacy') {
-            return p.category === 'Pharmacy' || p.category === 'Non-food & Pharmacy';
-          }
-          if(cat.name === 'Fresh Produce') {
-            return p.category === 'Fresh Produce'
-          }
-          return p.category === cat.name;
+      {foodCategories.map((cat) => {
+        const categoryRestaurants = restaurants.filter((p) => {
+          return p.cuisine === cat.name;
         });
 
-        if (cat.name === 'All' || categoryProducts.length === 0) return null;
+        if (categoryRestaurants.length === 0) return null;
 
         return (
           <section key={cat.name} id={cat.name.toLowerCase().replace(/ & /g, '-')} className="w-full scroll-mt-40">
@@ -28,8 +21,8 @@ export function ProductDisplay({ products }: { products: Product[] }) {
               {cat.name}
             </h2>
             <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 animate-in fade-in-50">
-              {categoryProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {categoryRestaurants.map((restaurant) => (
+                <RestaurantCard key={restaurant.id} restaurant={restaurant} />
               ))}
             </div>
           </section>

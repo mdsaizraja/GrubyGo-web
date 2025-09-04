@@ -23,7 +23,7 @@ export default function CartPage() {
         <h2 className="mt-6 text-2xl font-bold">Your cart is empty</h2>
         <p className="mt-2 text-muted-foreground">Looks like you haven't added anything to your cart yet.</p>
         <Button asChild className="mt-6">
-          <Link href="/dashboard">Start Shopping</Link>
+          <Link href="/">Start Shopping</Link>
         </Button>
       </div>
     );

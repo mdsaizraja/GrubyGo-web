@@ -1,88 +1,100 @@
 'use client';
 
-import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/cart-context';
-import { ShoppingCart, Minus, Plus } from 'lucide-react';
-import { ProductCard } from '@/components/product-card';
+import { ShoppingCart, Minus, Plus, Star, Clock } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { RestaurantCard } from '@/components/restaurant-card';
+import { restaurants, Restaurant } from '@/lib/data';
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
+// This is a temporary mock since we don't have real product data for restaurants yet
+const mockFoodItems: any[] = [
+    { id: 101, name: 'Margherita Pizza', price: 12.99, image: 'https://picsum.photos/600/400?random=2', 'data-ai-hint': 'pizza food' },
+    { id: 102, name: 'Pepperoni Pizza', price: 14.99, image: 'https://picsum.photos/600/400?random=11', 'data-ai-hint': 'pizza pepperoni' },
+    { id: 103, name: 'Garlic Bread', price: 5.99, image: 'https://picsum.photos/600/400?random=20', 'data-ai-hint': 'bread garlic' },
+    { id: 201, name: 'Classic Burger', price: 10.50, image: 'https://picsum.photos/600/400?random=5', 'data-ai-hint': 'burger sandwich' },
+    { id: 202, name: 'Cheese Burger', price: 11.50, image: 'https://picsum.photos/600/400?random=22', 'data-ai-hint': 'cheeseburger food' },
+    { id: 203, name: 'Fries', price: 4.00, image: 'https://picsum.photos/600/400?random=21', 'data-ai-hint': 'french fries' },
+];
+
+
+export default function RestaurantDetailPage({ params }: { params: { id: string } }) {
   const { cart, addToCart, decreaseQuantity } = useCart();
   const id = parseInt(params.id, 10);
-  const product = products.find((p) => p.id === id);
+  const restaurant = restaurants.find((r) => r.id === id);
 
-  if (!product) {
+  if (!restaurant) {
     notFound();
   }
   
-  const cartItem = cart.find((item) => item.product.id === product.id);
-  const quantity = cartItem?.quantity || 0;
-  
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
+  const relatedRestaurants = restaurants
+    .filter((r) => r.cuisine === restaurant.cuisine && r.id !== restaurant.id)
     .slice(0, 4);
+
+  // We are using mock food items, so there's no cart logic for now.
+  // This can be built out later.
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-        <div className="rounded-lg overflow-hidden shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12">
+        <div className="md:col-span-3 rounded-lg overflow-hidden shadow-lg h-96">
           <Image
-            src={product.image}
-            alt={product.name}
-            width={600}
-            height={600}
+            src={restaurant.image}
+            alt={restaurant.name}
+            fill
             className="object-cover w-full h-full"
-            data-ai-hint={product['data-ai-hint']}
+            data-ai-hint={restaurant['data-ai-hint']}
           />
         </div>
-        <div className="flex flex-col justify-center">
-          <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">{product.name}</h1>
-          <p className="text-lg text-muted-foreground mb-4">{product.shop}</p>
-          <p className="text-3xl font-bold text-primary mb-6">${product.price.toFixed(2)}</p>
-          
-          <p className="text-muted-foreground mb-6">
-            This is a high-quality {product.name.toLowerCase()} from {product.shop}. 
-            Perfect for your needs, whether you're looking for fresh ingredients, a quick meal, or health essentials. 
-            We ensure the best quality and fastest delivery.
-          </p>
-          
-          <div className="flex items-center gap-4 mb-6">
-            {quantity === 0 ? (
-              <Button size="lg" className="flex-grow" onClick={() => addToCart(product)}>
-                <ShoppingCart className="mr-2 h-5 w-5" />
-                Add to Cart
-              </Button>
-            ) : (
-              <div className="flex items-center gap-2 border rounded-md p-1">
-                <Button size="icon" variant="ghost" className="h-8 w-8 text-primary" onClick={() => decreaseQuantity(product.id)}>
-                  <Minus className="h-5 w-5" />
-                </Button>
-                <span className="text-lg font-bold w-8 text-center">{quantity}</span>
-                <Button size="icon" variant="ghost" className="h-8 w-8 text-primary" onClick={() => addToCart(product)}>
-                  <Plus className="h-5 w-5" />
-                </Button>
+        <div className="md:col-span-2 flex flex-col justify-center">
+          <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">{restaurant.name}</h1>
+          <p className="text-lg text-muted-foreground mb-4">{restaurant.cuisine}</p>
+           <div className="flex items-center gap-6 mb-6 text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
+                <span className="font-bold text-foreground text-lg">{restaurant.rating.toFixed(1)}</span>
+                 <span className="text-sm">(500+ ratings)</span>
               </div>
-            )}
-            <Button size="lg" variant="outline" className="flex-grow">
-              Buy Now
-            </Button>
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-5 h-5" />
+                <span className="text-lg">{restaurant.deliveryTime}</span>
+              </div>
           </div>
           
+          <p className="text-muted-foreground mb-6">
+            Enjoy delicious {restaurant.cuisine.toLowerCase()} food from {restaurant.name}. 
+            We are committed to serving high-quality dishes made with the freshest ingredients.
+          </p>
+          
           <div className="text-sm text-muted-foreground">
-            <span className="font-semibold">Category:</span> {product.category}
+            <span className="font-semibold">Price Range:</span> {restaurant.priceRange}
           </div>
         </div>
       </div>
+       <div className="mt-16">
+          <h2 className="text-2xl font-bold font-headline mb-6">Menu</h2>
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {mockFoodItems.filter(item => item.id.toString().startsWith(params.id)).map(item => (
+                 <div key={item.id} className="border rounded-lg p-4 flex items-center gap-4">
+                    <Image src={item.image} alt={item.name} width={80} height={80} className="rounded-md object-cover" data-ai-hint={item['data-ai-hint']} />
+                    <div className="flex-grow">
+                        <p className="font-semibold">{item.name}</p>
+                        <p className="text-muted-foreground">${item.price.toFixed(2)}</p>
+                    </div>
+                    <Button variant="outline" size="sm">Add</Button>
+                </div>
+            ))}
+           </div>
+        </div>
       
-      {relatedProducts.length > 0 && (
+      {relatedRestaurants.length > 0 && (
         <div className="mt-16">
           <Separator className="my-8" />
-          <h2 className="text-2xl font-bold font-headline mb-6">Related Products</h2>
+          <h2 className="text-2xl font-bold font-headline mb-6">Similar Restaurants</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {relatedProducts.map(p => <ProductCard key={p.id} product={p} />)}
+            {relatedRestaurants.map(r => <RestaurantCard key={r.id} restaurant={r} />)}
           </div>
         </div>
       )}

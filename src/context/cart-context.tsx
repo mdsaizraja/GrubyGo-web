@@ -1,7 +1,16 @@
 'use client';
 
-import type { Product } from '@/lib/data';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+
+// A generic product type. Could be a food item, a grocery item, etc.
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  shop?: string; // Optional shop name
+  [key: string]: any; // Allow other properties
+}
 
 export interface CartItem {
   product: Product;

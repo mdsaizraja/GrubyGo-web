@@ -1,10 +1,11 @@
+
 'use client';
 
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus, Minus } from 'lucide-react';
-import type { Product } from '@/lib/data';
+import type { CartItem, Product } from '@/context/cart-context';
 import { useCart } from '@/context/cart-context';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -47,7 +48,6 @@ export function ProductCard({ product }: ProductCardProps) {
             width={400}
             height={300}
             className="object-cover w-full h-24 md:h-32 transition-transform duration-300 group-hover:scale-105"
-            data-ai-hint={product['data-ai-hint']}
           />
         </CardHeader>
         <CardContent className="p-2 md:p-3 flex-grow">
