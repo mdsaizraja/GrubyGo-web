@@ -1,11 +1,16 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import { fetchProductSuggestions } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUserData } from '@/lib/data';
 import { Wand2 } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+
+const mockUserData = {
+  browsingHistory: 'Pizza, Burgers, Healthy Salads',
+  pastPurchases: 'Margherita Pizza, Classic Burger, The Green Bowl salad',
+};
 
 export function AiSuggestions() {
   const [suggestions, setSuggestions] = useState<string | null>(null);
