@@ -1,17 +1,17 @@
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { ArrowRightCircle } from 'lucide-react';
+import { ArrowRightCircle, LucideIcon } from 'lucide-react';
 
 interface CategoryCardProps {
   title: string;
   description: string;
-  icon: React.ReactNode;
+  icon: LucideIcon;
   href: string;
   color: string;
   textColor: string;
 }
 
-export function CategoryCard({ title, description, icon, href, color, textColor }: CategoryCardProps) {
+export function CategoryCard({ title, description, icon: Icon, href, color, textColor }: CategoryCardProps) {
   return (
     <Link href={href}>
       <div
@@ -20,7 +20,7 @@ export function CategoryCard({ title, description, icon, href, color, textColor 
           color
         )}
       >
-        <div className={cn('mb-8', textColor)}>{icon}</div>
+        <div className={cn('mb-8', textColor)}><Icon className="h-12 w-12" /></div>
         <div>
           <h3 className={cn('text-2xl font-bold font-headline mb-2', textColor)}>{title}</h3>
           <p className={cn('text-base opacity-80', textColor)}>{description}</p>
