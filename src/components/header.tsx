@@ -31,14 +31,16 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-auto flex-col justify-center">
-        <div className="container flex h-16 items-center px-4 sm:px-8">
+      <div className="container px-4 sm:px-8">
+        <div className="flex h-16 items-center">
           <div className="flex items-center gap-6">
             <Logo />
-            <div className="hidden md:flex">
-                <DeliveryInfo />
-            </div>
           </div>
+
+          <div className="hidden md:flex flex-1 justify-center">
+            <DeliveryInfo />
+          </div>
+
           <div className="ml-auto flex items-center gap-2">
             {loggedIn ? (
               <DropdownMenu>
@@ -94,7 +96,7 @@ export default function Header() {
             )}
           </div>
         </div>
-        <div className="container flex flex-col gap-2 pb-4 px-4 sm:px-8">
+        <div className="flex flex-col gap-2 pb-4">
           <div className="md:hidden">
             <DeliveryInfo />
           </div>
