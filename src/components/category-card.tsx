@@ -20,7 +20,7 @@ export function CategoryCard({ title, description, icon: Icon, href, color, text
           color
         )}
       >
-        <div className={cn('mb-8', textColor)}><Icon className="h-12 w-12" /></div>
+        <Icon className={cn('h-12 w-12 mb-8', textColor)} />
         <div>
           <h3 className={cn('text-2xl font-bold font-headline mb-2', textColor)}>{title}</h3>
           <p className={cn('text-base opacity-80', textColor)}>{description}</p>
