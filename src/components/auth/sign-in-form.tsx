@@ -33,40 +33,42 @@ export function SignInForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       phone: '',
+      otp: '',
     },
   });
 
-  function onGetOtp(values: z.infer<typeof formSchema>) {
-    // In a real app, you would call your backend to send an OTP.
-    console.log('Requesting OTP for:', values.phone);
-    setIsOtpSent(true);
-    toast({
-      title: 'OTP Sent',
-      description: `Enter the OTP to sign in. (Hint: it's ${FIXED_OTP})`,
-    });
-  }
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    if (values.otp === FIXED_OTP) {
-      // In a real app, you would verify the OTP with your backend.
-      console.log('Login successful with values:', values);
+  const handleFormSubmit = (values: z.infer<typeof formSchema>) => {
+    if (!isOtpSent) {
+      // This is the "Get OTP" phase
+      console.log('Requesting OTP for:', values.phone);
+      setIsOtpSent(true);
       toast({
-        title: 'Success!',
-        description: 'You have been signed in successfully.',
-        variant: 'default',
+        title: 'OTP Sent',
+        description: `Enter the OTP to sign in. (Hint: it's ${FIXED_OTP})`,
       });
     } else {
-      form.setError('otp', {
-        type: 'manual',
-        message: 'Invalid OTP. Please try again.',
-      });
-      toast({
-        title: 'Error',
-        description: 'The OTP you entered is incorrect.',
-        variant: 'destructive',
-      });
+      // This is the "Verify OTP" phase
+      if (values.otp === FIXED_OTP) {
+        console.log('Login successful with values:', values);
+        toast({
+          title: 'Success!',
+          description: 'You have been signed in successfully.',
+          variant: 'default',
+        });
+        // Here you would typically navigate the user or update the app's auth state
+      } else {
+        form.setError('otp', {
+          type: 'manual',
+          message: 'Invalid OTP. Please try again.',
+        });
+        toast({
+          title: 'Error',
+          description: 'The OTP you entered is incorrect.',
+          variant: 'destructive',
+        });
+      }
     }
-  }
+  };
 
   return (
     <Card className="w-full max-w-md border-0 shadow-none">
@@ -76,7 +78,7 @@ export function SignInForm() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(isOtpSent ? onSubmit : onGetOtp)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
             <FormField
               control={form.control}
               name="phone"
@@ -98,7 +100,7 @@ export function SignInForm() {
                   <FormItem>
                     <FormLabel>One-Time Password (OTP)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter 6-digit OTP" {...field} />
+                      <Input placeholder="Enter 6-digit OTP" {...field} autoFocus />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
