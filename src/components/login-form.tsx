@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -53,8 +54,9 @@ export default function LoginForm() {
   const handlePhoneSignIn = async () => {
     if (loading) return;
     setLoading(true);
+    const fullPhoneNumber = `+91${phone}`;
     try {
-      const result = await signInWithPhoneNumber(phone, 'recaptcha-container');
+      const result = await signInWithPhoneNumber(fullPhoneNumber, 'recaptcha-container');
       setConfirmationResult(result);
       toast({
         title: 'OTP Sent',
@@ -128,9 +130,10 @@ export default function LoginForm() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone Number</Label>
-                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" required value={phone} onChange={(e) => setPhone(e.target.value)} className="pl-10" />
+                   <div className="relative flex items-center">
+                    <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
+                    <span className="pl-10 pr-2 text-sm text-muted-foreground">+91</span>
+                    <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-2 w-full" />
                   </div>
                 </div>
                 <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
