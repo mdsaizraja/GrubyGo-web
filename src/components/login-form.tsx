@@ -190,7 +190,7 @@ export default function LoginForm() {
             <Link href="/delivery-partner/login" className="w-full">
               <Button variant="outline" className="w-full">
                 <Bike className="mr-2 h-4 w-4" />
-                Delivery Partner
+                Delivery
               </Button>
             </Link>
           </CardContent>
