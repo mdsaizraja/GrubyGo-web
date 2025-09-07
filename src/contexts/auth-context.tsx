@@ -1,3 +1,4 @@
+
 'use client';
 
 import { createContext, useEffect, useState, ReactNode } from 'react';
@@ -11,9 +12,11 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signOut,
 } from 'firebase/auth';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
@@ -22,7 +25,7 @@ interface AuthContextType {
   signInWithPhoneNumber: (phoneNumber: string, appVerifier: RecaptchaVerifier | 'recaptcha-container') => Promise<any>;
   signInWithEmail: (email: string, password: string) => Promise<any>;
   signUpWithEmail: (email: string, password: string) => Promise<any>;
-  logout: () => Promise<void>;
+  logout: (redirectPath?: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -69,8 +73,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
-  const logout = () => {
-    return auth.signOut();
+  const logout = async (redirectPath: string = '/login') => {
+    try {
+      await signOut(auth);
+      router.push(redirectPath);
+      toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+    } catch (error: any) {
+      toast({
+        title: 'Logout Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
   };
 
   const value = {

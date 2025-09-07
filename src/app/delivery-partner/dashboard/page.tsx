@@ -37,7 +37,7 @@ export default function DeliveryPartnerDashboardPage() {
            <p className="text-sm text-muted-foreground">
             Your email is: <span className="font-mono">{user.email}</span>
           </p>
-          <Button onClick={logout} className="w-full">
+          <Button onClick={() => logout('/delivery-partner/login')} className="w-full">
             Logout
           </Button>
         </CardContent>

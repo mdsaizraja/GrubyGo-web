@@ -37,7 +37,7 @@ export default function CustomerDashboardPage() {
           <p className="text-sm text-muted-foreground">
             Your user ID is: <span className="font-mono">{user.uid}</span>
           </p>
-          <Button onClick={logout} className="w-full">
+          <Button onClick={() => logout()} className="w-full">
             Logout
           </Button>
         </CardContent>

@@ -57,7 +57,7 @@ export default function SellerDashboardPage() {
               <CardTitle>Welcome, Seller!</CardTitle>
               <CardDescription>You are successfully logged in. Your email is {user.email}</CardDescription>
             </div>
-            <Button onClick={logout} variant="outline">
+            <Button onClick={() => logout('/seller/login')} variant="outline">
               Logout
             </Button>
           </CardHeader>
