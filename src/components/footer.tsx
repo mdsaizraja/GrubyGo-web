@@ -1,8 +1,17 @@
+'use client';
+
 import { Twitter, Facebook, Instagram } from 'lucide-react';
 import Logo from './logo';
 import { Button } from './ui/button';
+import { useState, useEffect } from 'react';
 
 export default function Footer() {
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="bg-muted text-muted-foreground border-t">
       <div className="container mx-auto py-8 px-4">
@@ -21,7 +30,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-6 text-center text-sm border-t border-border pt-6">
-          <p>&copy; {new Date().getFullYear()} GrubyGo. All rights reserved.</p>
+          <p>&copy; {year} GrubyGo. All rights reserved.</p>
         </div>
       </div>
     </footer>
