@@ -11,6 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from './logo';
+import { useState } from 'react';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -46,6 +51,42 @@ interface PartnerLoginFormProps {
 }
 
 export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
+  const { toast } = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const onEmailLogin = async () => {
+    if (!email || !password) {
+      toast({ title: "Error", description: "Please enter both email and password.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Success", description: "Logged in successfully!" });
+      // User signed in successfully. You can redirect here.
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      toast({ title: "Success", description: "Logged in successfully!" });
+       // User signed in successfully. You can redirect here.
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Card className="w-full max-w-md shadow-2xl">
       <CardHeader className="text-center">
@@ -55,7 +96,7 @@ export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
         <CardTitle className="font-medium text-xl">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onEmailLogin(); }}>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -63,13 +104,24 @@ export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
               type="email"
               placeholder="m@example.com"
               required
+              disabled={loading}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Input 
+              id="password" 
+              type="password" 
+              required 
+              disabled={loading}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
-          <Button className="w-full" type="submit">
+          <Button className="w-full" type="submit" disabled={loading}>
+            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Login
           </Button>
         </form>
@@ -85,7 +137,8 @@ export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
           </div>
         </div>
 
-        <Button variant="outline" className="w-full">
+        <Button variant="outline" className="w-full" onClick={onGoogleSignIn} disabled={loading}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           <GoogleIcon className="mr-2 h-5 w-5" />
           Sign in with Google
         </Button>

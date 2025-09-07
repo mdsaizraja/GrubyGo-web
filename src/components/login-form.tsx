@@ -12,8 +12,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from './logo';
 import { useState } from 'react';
-import { Bike, Store } from 'lucide-react';
+import { Bike, Loader2, Store } from 'lucide-react';
 import Link from 'next/link';
+import { RecaptchaVerifier, signInWithPhoneNumber, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -44,11 +47,83 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+declare global {
+  interface Window {
+    recaptchaVerifier: RecaptchaVerifier;
+    confirmationResult: any;
+  }
+}
+
 export default function LoginForm() {
+  const { toast } = useToast();
   const [showOtp, setShowOtp] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const setupRecaptcha = () => {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        // reCAPTCHA solved, allow signInWithPhoneNumber.
+      }
+    });
+  }
+
+  const onSendOtp = async () => {
+    if (!phone) {
+      toast({ title: "Error", description: "Please enter a phone number.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      setupRecaptcha();
+      const appVerifier = window.recaptchaVerifier;
+      const confirmationResult = await signInWithPhoneNumber(auth, phone, appVerifier);
+      window.confirmationResult = confirmationResult;
+      setShowOtp(true);
+      toast({ title: "Success", description: "OTP sent to your phone number." });
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onVerifyOtp = async () => {
+    if (!otp) {
+      toast({ title: "Error", description: "Please enter the OTP.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      await window.confirmationResult.confirm(otp);
+      toast({ title: "Success", description: "Logged in successfully!" });
+      // User signed in successfully. You can redirect here.
+    } catch (error: any) {
+      toast({ title: "Error", description: "Invalid OTP. Please try again.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      toast({ title: "Success", description: "Logged in successfully!" });
+      // User signed in successfully. You can redirect here.
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Card className="w-full max-w-md shadow-2xl">
+      <div id="recaptcha-container"></div>
       <CardHeader className="text-center">
         <div className="flex justify-center mb-4">
           <Logo />
@@ -58,7 +133,7 @@ export default function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
           <div className="space-y-2">
             <Label htmlFor="phone">Phone Number</Label>
             <Input
@@ -66,21 +141,33 @@ export default function LoginForm() {
               type="tel"
               placeholder="e.g. +1 123 456 7890"
               required
-              disabled={showOtp}
+              disabled={showOtp || loading}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
             />
           </div>
           {showOtp && (
             <div className="space-y-2 animate-fade-in-up">
               <Label htmlFor="otp">One-Time Password</Label>
-              <Input id="otp" type="text" placeholder="Enter your OTP" required />
+              <Input
+                id="otp"
+                type="text"
+                placeholder="Enter your OTP"
+                required
+                disabled={loading}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+              />
             </div>
           )}
           {!showOtp ? (
-            <Button className="w-full" type="button" onClick={() => setShowOtp(true)}>
+            <Button className="w-full" type="button" onClick={onSendOtp} disabled={loading}>
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Send OTP
             </Button>
           ) : (
-            <Button className="w-full" type="submit">
+            <Button className="w-full" type="button" onClick={onVerifyOtp} disabled={loading}>
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Login
             </Button>
           )}
@@ -97,7 +184,8 @@ export default function LoginForm() {
           </div>
         </div>
 
-        <Button variant="outline" className="w-full">
+        <Button variant="outline" className="w-full" onClick={onGoogleSignIn} disabled={loading}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           <GoogleIcon className="mr-2 h-5 w-5" />
           Sign in with Google
         </Button>
