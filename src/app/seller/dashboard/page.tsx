@@ -28,7 +28,9 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
 
   // Category-specific fields
   const [cuisineType, setCuisineType] = useState('');
-  const [openingHours, setOpeningHours] = useState('');
+  const [openingTime, setOpeningTime] = useState('');
+  const [closingTime, setClosingTime] = useState('');
+  const [closedDays, setClosedDays] = useState('');
   const [groceryTypes, setGroceryTypes] = useState('');
   const [deliveryOptions, setDeliveryOptions] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
@@ -52,7 +54,9 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
         email: user.email!,
         gstNumber,
         cuisineType: category === 'food' ? cuisineType : undefined,
-        openingHours: category === 'food' || category === 'pharmacy' ? openingHours : undefined,
+        openingTime: category === 'food' || category === 'pharmacy' ? openingTime : undefined,
+        closingTime: category === 'food' || category === 'pharmacy' ? closingTime : undefined,
+        closedDays: category === 'food' || category === 'pharmacy' ? closedDays : undefined,
         groceryTypes: category === 'grocery' ? groceryTypes : undefined,
         deliveryOptions: category === 'grocery' ? deliveryOptions : undefined,
         licenseNumber: category === 'pharmacy' ? licenseNumber : undefined,
@@ -79,8 +83,16 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="openingHours">Opening Hours</Label>
-              <Input id="openingHours" type="time" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
+              <Label htmlFor="openingTime">Opening Time</Label>
+              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="closingTime">Closing Time</Label>
+              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
+              <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
             </div>
           </>
         );
@@ -105,8 +117,16 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
             </div>
              <div className="space-y-2">
-              <Label htmlFor="openingHours">Opening Hours</Label>
-              <Input id="openingHours" type="time" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
+              <Label htmlFor="openingTime">Opening Time</Label>
+              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="closingTime">Closing Time</Label>
+              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
+                <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
             </div>
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
@@ -290,5 +310,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-

@@ -112,6 +112,9 @@ export default function AdminDashboardPage() {
                       <TableHead>Email</TableHead>
                       <TableHead>Phone</TableHead>
                       <TableHead>Category</TableHead>
+                       <TableHead>Opening Time</TableHead>
+                      <TableHead>Closing Time</TableHead>
+                      <TableHead>Closed Days</TableHead>
                       <TableHead>Submitted At</TableHead>
                       <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-right w-[180px]">Actions</TableHead>
@@ -125,6 +128,9 @@ export default function AdminDashboardPage() {
                         <TableCell>{seller.email}</TableCell>
                         <TableCell>{seller.phoneNumber}</TableCell>
                         <TableCell className="capitalize">{seller.category}</TableCell>
+                        <TableCell>{seller.openingTime || 'N/A'}</TableCell>
+                        <TableCell>{seller.closingTime || 'N/A'}</TableCell>
+                        <TableCell>{seller.closedDays || 'N/A'}</TableCell>
                         <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
                         <TableCell className="text-center">
                            <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">

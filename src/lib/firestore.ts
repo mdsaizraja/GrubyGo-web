@@ -16,7 +16,9 @@ export interface SellerData {
 
   // Category specific fields
   cuisineType?: string;
-  openingHours?: string;
+  openingTime?: string;
+  closingTime?: string;
+  closedDays?: string;
   groceryTypes?: string;
   deliveryOptions?: string;
   licenseNumber?: string;
@@ -27,7 +29,7 @@ export interface SellerData {
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
   // Explicitly remove undefined keys before sending to Firestore
-  const cleanData = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== undefined));
+  const cleanData = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== undefined && v !== ''));
 
   await setDoc(sellerRef, {
     ...cleanData,
@@ -64,4 +66,3 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
-
