@@ -107,10 +107,10 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md">
         <Logo className="mx-auto text-center" />
-        <h2 className="mt-6 text-center text-2xl sm:text-3xl font-extrabold text-gray-900">
+        <h2 className="mt-6 text-center text-2xl sm:text-3xl font-semibold text-foreground/80">
           {isSignUp ? `Create your ${type} account` : `${type} Sign In`}
         </h2>
       </div>
