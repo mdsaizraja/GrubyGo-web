@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/contexts/auth-context';
+import SplashScreenProvider from '@/components/splash-screen-provider';
 
 export const metadata: Metadata = {
   title: 'GrubyGo - Login',
@@ -18,7 +19,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn('min-h-screen bg-background font-sans antialiased')}>
         <AuthProvider>
-          {children}
+          <SplashScreenProvider>{children}</SplashScreenProvider>
         </AuthProvider>
         <Toaster />
       </body>
