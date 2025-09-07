@@ -33,7 +33,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
       <path
         fill="#4CAF50"
         d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.658-3.317-11.28-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-      a/>
+a/>
       <path
         fill="#1976D2"
         d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.012,35.836,44,30.138,44,24C44,22.659,43.862,21.35,43.611,20.083z"
@@ -44,10 +44,9 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 interface PartnerLoginFormProps {
   title: string;
-  description: string;
 }
 
-export default function PartnerLoginForm({ title, description }: PartnerLoginFormProps) {
+export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
   return (
     <Card className="w-full max-w-md shadow-2xl">
       <CardHeader className="text-center">
@@ -55,7 +54,6 @@ export default function PartnerLoginForm({ title, description }: PartnerLoginFor
           <Logo />
         </div>
         <CardTitle className="font-medium">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <form className="space-y-4">
