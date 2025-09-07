@@ -115,7 +115,6 @@ export default function LoginForm() {
         <Card>
           <CardHeader>
             <CardTitle>Customer Login</CardTitle>
-            <CardDescription>Enter your phone number to continue</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {!confirmationResult ? (
