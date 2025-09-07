@@ -1,0 +1,47 @@
+
+'use client';
+
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Loader2 } from 'lucide-react';
+
+export default function DeliveryPartnerDashboardPage() {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/delivery-partner/login');
+    }
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md shadow-lg">
+        <CardHeader>
+          <CardTitle>Welcome, Delivery Partner!</CardTitle>
+          <CardDescription>You are successfully logged in.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+           <p className="text-sm text-muted-foreground">
+            Your email is: <span className="font-mono">{user.email}</span>
+          </p>
+          <Button onClick={logout} className="w-full">
+            Logout
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

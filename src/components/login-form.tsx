@@ -11,6 +11,7 @@ import { Bike, Loader2, Store, Phone, KeyRound } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import type { ConfirmationResult } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -43,6 +44,7 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const { signInWithPhoneNumber, signInWithGoogle } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
@@ -74,7 +76,8 @@ export default function LoginForm() {
     setLoading(true);
     try {
       await confirmationResult.confirm(otp);
-      // User is signed in. Redirect or update UI.
+      toast({ title: 'Login Successful' });
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: 'OTP Error',
@@ -91,6 +94,8 @@ export default function LoginForm() {
     setLoading(true);
     try {
       await signInWithGoogle();
+      toast({ title: 'Login Successful' });
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: 'Authentication Error',
@@ -103,7 +108,7 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
       <div id="recaptcha-container" className="my-4"></div>
       <div className="w-full max-w-md">
         <Logo className="mx-auto text-center" />

@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
 import { Loader2, Mail, KeyRound } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -46,10 +47,16 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { toast } = useToast();
   const [year, setYear] = useState(new Date().getFullYear());
+  const router = useRouter();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
+  
+  const handleRedirect = () => {
+    const path = type === 'Seller' ? '/seller/dashboard' : '/delivery-partner/dashboard';
+    router.push(path);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +69,8 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
         setIsSignUp(false);
       } else {
         await signInWithEmail(email, password);
-        // Redirect or update UI on successful login
+        toast({ title: 'Login Successful' });
+        handleRedirect();
       }
     } catch (error: any) {
       toast({
@@ -80,6 +88,8 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     setLoading(true);
     try {
       await signInWithGoogle();
+      toast({ title: 'Login Successful' });
+      handleRedirect();
     } catch (error: any) {
       toast({
         title: 'Authentication Error',
@@ -92,7 +102,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md">
         <Logo className="mx-auto text-center" />
         <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
