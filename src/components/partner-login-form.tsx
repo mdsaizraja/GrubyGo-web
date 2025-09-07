@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from './logo';
-import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { GoogleAuthProvider, getRedirectResult, signInWithEmailAndPassword, signInWithRedirect } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
@@ -56,6 +56,23 @@ export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      setLoading(true);
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          toast({ title: "Success", description: "Logged in successfully!" });
+        }
+      } catch (error: any) {
+        toast({ title: "Error", description: error.message, variant: "destructive" });
+      } finally {
+        setLoading(false);
+      }
+    };
+    handleRedirectResult();
+  }, [toast]);
+
   const onEmailLogin = async () => {
     if (!email || !password) {
       toast({ title: "Error", description: "Please enter both email and password.", variant: "destructive" });
@@ -77,12 +94,9 @@ export default function PartnerLoginForm({ title }: PartnerLoginFormProps) {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-      toast({ title: "Success", description: "Logged in successfully!" });
-       // User signed in successfully. You can redirect here.
+      await signInWithRedirect(auth, provider);
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
-    } finally {
       setLoading(false);
     }
   };
