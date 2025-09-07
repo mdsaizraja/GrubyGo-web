@@ -9,16 +9,28 @@ export interface SellerData {
   category: string;
   phoneNumber: string;
   email: string;
+  address: string;
   gstNumber?: string;
   approvalStatus: 'pending' | 'approved' | 'rejected';
   submittedAt: Timestamp;
+
+  // Category specific fields
+  cuisineType?: string;
+  openingHours?: string;
+  groceryTypes?: string;
+  deliveryOptions?: string;
+  licenseNumber?: string;
+  services?: string;
 }
 
 // Save seller data to Firestore
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
+  // Explicitly remove undefined keys before sending to Firestore
+  const cleanData = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== undefined));
+
   await setDoc(sellerRef, {
-    ...data,
+    ...cleanData,
     approvalStatus: 'pending',
     submittedAt: serverTimestamp(),
   }, { merge: true });
@@ -52,3 +64,4 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
+
