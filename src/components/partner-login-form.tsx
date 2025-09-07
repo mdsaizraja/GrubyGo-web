@@ -55,7 +55,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     if (loading) return;
     setLoading(true);
     try {
-      if (isSignUp) {
+      if (isSignUp && type !== 'Admin') {
         await signUpWithEmail(email, password);
         toast({ title: 'Sign Up Successful', description: 'Please log in.' });
         setIsSignUp(false);
@@ -98,12 +98,12 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
       <div className="w-full max-w-md">
         <Logo className="mx-auto text-center" />
         <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
-          {isSignUp ? `Create your ${type} account` : `${type} Sign In`}
+          {isSignUp && type !== 'Admin' ? `Create your ${type} account` : `${type} Sign In`}
         </h2>
       </div>
 
       <div className="mt-8 w-full max-w-md">
-        <Card>
+        <Card className="w-full shadow-lg">
           <CardHeader>
             <CardTitle>{type} Login</CardTitle>
           </CardHeader>
@@ -143,31 +143,35 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isSignUp ? 'Sign Up' : 'Sign In'}
+                {isSignUp && type !== 'Admin' ? 'Sign Up' : 'Sign In'}
               </Button>
             </form>
-            <div className="relative mt-6">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full mt-6" onClick={handleGoogleSignIn} disabled={loading}>
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <GoogleIcon className="mr-2 h-4 w-4" />
-              )}
-              Sign in with Google
-            </Button>
-            <p className="mt-4 text-center text-sm">
-              {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
-              <button onClick={() => setIsSignUp(!isSignUp)} className="font-medium text-primary hover:text-primary/90">
-                {isSignUp ? 'Sign In' : 'Sign Up'}
-              </button>
-            </p>
+            {type !== 'Admin' && (
+              <>
+                <div className="relative mt-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                  </div>
+                </div>
+                <Button variant="outline" className="w-full mt-6" onClick={handleGoogleSignIn} disabled={loading}>
+                  {loading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <GoogleIcon className="mr-2 h-4 w-4" />
+                  )}
+                  Sign in with Google
+                </Button>
+                <p className="mt-4 text-center text-sm">
+                  {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+                  <button onClick={() => setIsSignUp(!isSignUp)} className="font-medium text-primary hover:text-primary/90">
+                    {isSignUp ? 'Sign In' : 'Sign Up'}
+                  </button>
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
