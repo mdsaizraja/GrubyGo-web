@@ -7,7 +7,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import Logo from './logo';
 import { useEffect, useState } from 'react';
-import { Bike, Loader2, Store } from 'lucide-react';
+import { Bike, Loader2, Store, Phone, KeyRound } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 
@@ -134,27 +134,33 @@ export default function LoginForm() {
           </CardHeader>
           <CardContent className="space-y-4">
             {!confirmationResult ? (
-              <>
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone Number</Label>
-                  <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+                   <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" required value={phone} onChange={(e) => setPhone(e.target.value)} className="pl-10" />
+                  </div>
                 </div>
                 <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Send Code
                 </Button>
-              </>
+              </div>
             ) : (
-              <>
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="otp">Enter OTP</Label>
-                  <Input id="otp" type="text" placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
+                  <div className="relative">
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="otp" type="text" placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} className="pl-10"/>
+                  </div>
                 </div>
                 <Button type="button" className="w-full" onClick={handleOtpSubmit} disabled={loading}>
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Verify OTP
                 </Button>
-              </>
+              </div>
             )}
 
             <div className="relative">
