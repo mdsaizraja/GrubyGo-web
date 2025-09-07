@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getSellers, updateSellerStatus, type SellerData } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboardPage() {
   const { user, loading, logout } = useAuth();
@@ -53,6 +54,20 @@ export default function AdminDashboardPage() {
       toast({ title: 'Error', description: 'Failed to update seller status.', variant: 'destructive' });
     }
   };
+  
+  const getStatusVariant = (status: 'pending' | 'approved' | 'rejected') => {
+    switch (status) {
+      case 'approved':
+        return 'default';
+      case 'pending':
+        return 'secondary';
+      case 'rejected':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  }
+
 
   if (loading || !user) {
     return (
@@ -64,7 +79,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-8">
-      <div className="w-full max-w-6xl">
+      <div className="w-full max-w-7xl">
         <Card className="w-full shadow-lg mb-8">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -88,41 +103,47 @@ export default function AdminDashboardPage() {
                 <Loader2 className="h-8 w-8 animate-spin" />
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Shop Name</TableHead>
-                    <TableHead>Owner Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Submitted At</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sellers.map((seller) => (
-                    <TableRow key={seller.uid}>
-                      <TableCell>{seller.shopName}</TableCell>
-                      <TableCell>{seller.ownerName}</TableCell>
-                      <TableCell>{seller.email}</TableCell>
-                      <TableCell>{seller.phoneNumber}</TableCell>
-                      <TableCell>{seller.category}</TableCell>
-                      <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
-                      <TableCell>{seller.approvalStatus}</TableCell>
-                      <TableCell className="text-right space-x-2">
-                        {seller.approvalStatus === 'pending' && (
-                          <>
-                            <Button size="sm" onClick={() => handleUpdateStatus(seller.uid, 'approved')}>Approve</Button>
-                            <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(seller.uid, 'rejected')}>Reject</Button>
-                          </>
-                        )}
-                      </TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[150px]">Shop Name</TableHead>
+                      <TableHead>Owner Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Phone</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Submitted At</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
+                      <TableHead className="text-right w-[180px]">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {sellers.map((seller) => (
+                      <TableRow key={seller.uid}>
+                        <TableCell className="font-medium">{seller.shopName}</TableCell>
+                        <TableCell>{seller.ownerName}</TableCell>
+                        <TableCell>{seller.email}</TableCell>
+                        <TableCell>{seller.phoneNumber}</TableCell>
+                        <TableCell className="capitalize">{seller.category}</TableCell>
+                        <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                        <TableCell className="text-center">
+                           <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
+                            {seller.approvalStatus}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {seller.approvalStatus === 'pending' && (
+                            <div className="flex gap-2 justify-end">
+                              <Button size="sm" onClick={() => handleUpdateStatus(seller.uid, 'approved')}>Approve</Button>
+                              <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(seller.uid, 'rejected')}>Reject</Button>
+                            </div>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>
