@@ -13,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 48 48" {...props}>
+    <svg viewBox="0 0 48" {...props}>
       <path
         fill="#FFC107"
         d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
@@ -110,7 +110,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md">
         <Logo className="mx-auto text-center" />
-        <h2 className="mt-6 text-center text-2xl sm:text-3xl font-semibold text-foreground/80">
+        <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
           {isSignUp ? `Create your ${type} account` : `${type} Sign In`}
         </h2>
       </div>
@@ -118,7 +118,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
       <div className="mt-8 w-full max-w-md">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl font-medium">{type} Login</CardTitle>
+            <CardTitle>{type} Login</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
