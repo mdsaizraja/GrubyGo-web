@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
                         <TableCell>{seller.email}</TableCell>
                         <TableCell>{seller.phoneNumber}</TableCell>
                         <TableCell className="capitalize">{seller.category}</TableCell>
-                        <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                        <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
                         <TableCell className="text-center">
                            <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
                             {seller.approvalStatus}
