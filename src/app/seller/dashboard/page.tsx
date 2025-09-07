@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Store, PackagePlus, Info, Hourglass } from 'lucide-react';
+import { Loader2, PackagePlus, Info, Hourglass } from 'lucide-react';
 import { saveSellerData, getSellerData, type SellerData } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 
