@@ -32,12 +32,18 @@ export default function LoginForm() {
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { signInWithPhoneNumber, signInWithGoogle } = useAuth();
+  const { user, signInWithPhoneNumber, signInWithGoogle } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
 
   const handlePhoneSignIn = async () => {
     if (loading) return;
@@ -67,7 +73,6 @@ export default function LoginForm() {
     try {
       await confirmationResult.confirm(otp);
       toast({ title: 'Login Successful' });
-      router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: 'OTP Error',
@@ -85,7 +90,6 @@ export default function LoginForm() {
     try {
       await signInWithGoogle();
       toast({ title: 'Login Successful' });
-      router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: 'Authentication Error',

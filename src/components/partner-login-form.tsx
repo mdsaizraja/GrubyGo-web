@@ -33,7 +33,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { user, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { toast } = useToast();
   const [year, setYear] = useState(new Date().getFullYear());
   const router = useRouter();
@@ -42,13 +42,16 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     setYear(new Date().getFullYear());
   }, []);
   
-  const handleRedirect = () => {
-    let path = '/';
-    if (type === 'Seller') path = '/seller/dashboard';
-    if (type === 'Delivery Partner') path = '/delivery-partner/dashboard';
-    if (type === 'Admin') path = '/admin/dashboard';
-    router.push(path);
-  }
+  useEffect(() => {
+    if (user) {
+        let path = '/';
+        if (type === 'Seller') path = '/seller/dashboard';
+        if (type === 'Delivery Partner') path = '/delivery-partner/dashboard';
+        if (type === 'Admin') path = '/admin/dashboard';
+        router.push(path);
+    }
+  }, [user, type, router])
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +65,6 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
       } else {
         await signInWithEmail(email, password);
         toast({ title: 'Login Successful' });
-        handleRedirect();
       }
     } catch (error: any) {
       toast({
@@ -81,7 +83,6 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     try {
       await signInWithGoogle();
       toast({ title: 'Login Successful' });
-      handleRedirect();
     } catch (error: any) {
       toast({
         title: 'Authentication Error',
