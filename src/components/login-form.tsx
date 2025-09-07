@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import Logo from './logo';
 import { useState } from 'react';
 import { Bike, Store } from 'lucide-react';
+import Link from 'next/link';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -113,13 +114,17 @@ export default function LoginForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Button variant="outline">
-            <Bike className="mr-2 h-5 w-5" />
-            Delivery Partner
+          <Button variant="outline" asChild>
+            <Link href="/delivery-partner/login">
+              <Bike className="mr-2 h-5 w-5" />
+              Delivery Partner
+            </Link>
           </Button>
-          <Button variant="outline">
-            <Store className="mr-2 h-5 w-5" />
-            Seller
+          <Button variant="outline" asChild>
+            <Link href="/seller/login">
+              <Store className="mr-2 h-5 w-5" />
+              Seller
+            </Link>
           </Button>
         </div>
       </CardContent>
