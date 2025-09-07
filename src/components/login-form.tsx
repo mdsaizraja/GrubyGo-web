@@ -171,7 +171,7 @@ export default function LoginForm() {
               ) : (
                 <GoogleIcon className="mr-2 h-4 w-4" />
               )}
-              Google
+              Sign in with Google
             </Button>
             <p className="mt-2 text-xs text-center text-gray-600">
               By signing in, you agree to our{' '}

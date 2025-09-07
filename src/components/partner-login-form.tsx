@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from './ui/button';
@@ -168,7 +169,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
               ) : (
                 <GoogleIcon className="mr-2 h-4 w-4" />
               )}
-              Google
+              Sign in with Google
             </Button>
             <p className="mt-4 text-center text-sm">
               {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
