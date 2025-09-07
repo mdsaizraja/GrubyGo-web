@@ -79,8 +79,8 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="openingHours">Opening Hours (e.g., 9 AM - 10 PM)</Label>
-              <Input id="openingHours" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
+              <Label htmlFor="openingHours">Opening Hours</Label>
+              <Input id="openingHours" type="time" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
             </div>
           </>
         );
@@ -105,8 +105,8 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
             </div>
              <div className="space-y-2">
-              <Label htmlFor="openingHours">Opening Hours (e.g., 24/7, 9 AM - 9 PM)</Label>
-              <Input id="openingHours" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
+              <Label htmlFor="openingHours">Opening Hours</Label>
+              <Input id="openingHours" type="time" value={openingHours} onChange={(e) => setOpeningHours(e.target.value)} required />
             </div>
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
@@ -290,4 +290,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
 
