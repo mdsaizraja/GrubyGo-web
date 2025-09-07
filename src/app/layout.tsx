@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import SplashScreenProvider from '@/components/splash-screen-provider';
 
 export const metadata: Metadata = {
   title: 'Firebase Studio App',
@@ -16,7 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={cn('min-h-screen bg-background font-sans antialiased')}>
-        {children}
+        <SplashScreenProvider>{children}</SplashScreenProvider>
         <Toaster />
       </body>
     </html>
