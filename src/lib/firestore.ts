@@ -20,7 +20,6 @@ export interface SellerData {
   closingTime?: string;
   closedDays?: string;
   groceryTypes?: string;
-  deliveryOptions?: string;
   licenseNumber?: string;
   services?: string;
 }
@@ -66,3 +65,5 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
+
+    

@@ -32,7 +32,6 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [closingTime, setClosingTime] = useState('');
   const [closedDays, setClosedDays] = useState('');
   const [groceryTypes, setGroceryTypes] = useState('');
-  const [deliveryOptions, setDeliveryOptions] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [services, setServices] = useState('');
 
@@ -54,11 +53,10 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
         email: user.email!,
         gstNumber,
         cuisineType: category === 'food' ? cuisineType : undefined,
-        openingTime: category === 'food' || category === 'pharmacy' ? openingTime : undefined,
-        closingTime: category === 'food' || category === 'pharmacy' ? closingTime : undefined,
-        closedDays: category === 'food' || category === 'pharmacy' ? closedDays : undefined,
+        openingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? openingTime : undefined,
+        closingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? closingTime : undefined,
+        closedDays: ['food', 'pharmacy', 'grocery'].includes(category) ? closedDays : undefined,
         groceryTypes: category === 'grocery' ? groceryTypes : undefined,
-        deliveryOptions: category === 'grocery' ? deliveryOptions : undefined,
         licenseNumber: category === 'pharmacy' ? licenseNumber : undefined,
         services: category === 'pharmacy' ? services : undefined,
       };
@@ -103,9 +101,17 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce)</Label>
               <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
             </div>
+             <div className="space-y-2">
+              <Label htmlFor="openingTime">Opening Time</Label>
+              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="deliveryOptions">Delivery Options (e.g., Express, Standard)</Label>
-              <Input id="deliveryOptions" value={deliveryOptions} onChange={(e) => setDeliveryOptions(e.target.value)} required />
+              <Label htmlFor="closingTime">Closing Time</Label>
+              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
+              <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
             </div>
           </>
         );
@@ -310,3 +316,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    
