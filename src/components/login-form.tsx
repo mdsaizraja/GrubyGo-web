@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from './logo';
 import { useState } from 'react';
+import { Bike, Store } from 'lucide-react';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -98,6 +100,28 @@ export default function LoginForm() {
           <GoogleIcon className="mr-2 h-5 w-5" />
           Sign in with Google
         </Button>
+
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-card px-2 text-muted-foreground">
+              Or join as a partner
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Button variant="outline">
+            <Bike className="mr-2 h-5 w-5" />
+            Delivery Partner
+          </Button>
+          <Button variant="outline">
+            <Store className="mr-2 h-5 w-5" />
+            Seller
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
