@@ -9,23 +9,175 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Store, PackagePlus, Info, Hourglass } from 'lucide-react';
+import { saveSellerData, getSellerData, type SellerData } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
-export default function SellerDashboardPage() {
-  const { user, loading, logout } = useAuth();
-  const router = useRouter();
-  
+function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
+  const { toast } = useToast();
   const [shopName, setShopName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [category, setCategory] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [gstNumber, setGstNumber] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!category) {
+      toast({ title: "Validation Error", description: "Please select a category.", variant: "destructive" });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const sellerData: Omit<SellerData, 'uid' | 'approvalStatus'> = {
+        shopName,
+        ownerName,
+        category,
+        phoneNumber,
+        email: user.email!,
+        gstNumber,
+      };
+      await saveSellerData(user.uid, sellerData);
+      toast({ title: "Success", description: "Shop details saved. Your application is under review." });
+      onSave();
+    } catch (error) {
+      console.error("Error saving seller data:", error);
+      toast({ title: "Error", description: "Failed to save shop details.", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Card className="w-full shadow-lg">
+      <CardHeader>
+        <CardTitle>Shop Details</CardTitle>
+        <CardDescription>Please fill in the details about your shop to get started.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="shopName">Shop Name</Label>
+            <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ownerName">Owner Name</Label>
+            <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <Select onValueChange={setCategory} value={category} required>
+              <SelectTrigger id="category">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="grocery">Grocery</SelectItem>
+                <SelectItem value="pharmacy">Pharmacy</SelectItem>
+                <SelectItem value="food">Food</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <Input id="phoneNumber" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" value={user.email ?? ''} disabled />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="gstNumber">GST No (Optional)</Label>
+            <Input id="gstNumber" value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} />
+          </div>
+          <div className="md:col-span-2">
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save & Submit for Review
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AddProductsView() {
+  return (
+    <Card className="w-full shadow-lg">
+      <CardHeader>
+        <CardTitle>Manage Your Products</CardTitle>
+        <CardDescription>Your application has been approved! You can now add products to your shop.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center justify-center text-center p-12">
+        <PackagePlus className="h-16 w-16 text-green-500 mb-4" />
+        <h3 className="text-lg font-semibold">Start Adding Products</h3>
+        <p className="text-muted-foreground mt-2 mb-6">Click the button below to start building your inventory.</p>
+        <Button>Add New Product</Button>
+      </CardContent>
+    </Card>
+  )
+}
+
+function StatusCard({ status, message }: { status: 'pending' | 'rejected', message: string }) {
+  const icon = status === 'pending'
+    ? <Hourglass className="h-12 w-12 text-yellow-500 mb-4" />
+    : <Info className="h-12 w-12 text-red-500 mb-4" />;
+    
+  return (
+    <Card className="w-full shadow-lg">
+      <CardHeader>
+        <CardTitle>Application Status</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center justify-center text-center p-12">
+        {icon}
+        <p className="text-lg font-medium">{message}</p>
+      </CardContent>
+    </Card>
+  )
+}
+
+export default function SellerDashboardPage() {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+  const [sellerData, setSellerData] = useState<SellerData | null | undefined>(undefined);
+
+  const fetchSellerStatus = async (uid: string) => {
+    const data = await getSellerData(uid);
+    setSellerData(data);
+  };
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/seller/login');
     }
+    if (user) {
+      fetchSellerStatus(user.uid);
+    }
   }, [user, loading, router]);
+
+  const renderContent = () => {
+    if (sellerData === undefined || loading) {
+       return (
+        <div className="flex h-48 w-full items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+       );
+    }
+    if (sellerData === null) {
+      return <ShopDetailsForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
+    }
+    switch (sellerData.approvalStatus) {
+      case 'approved':
+        return <AddProductsView />;
+      case 'pending':
+        return <StatusCard status="pending" message="Your application is under review. We'll notify you soon." />;
+      case 'rejected':
+        return <StatusCard status="rejected" message="Your application has been rejected. Please contact support for more information." />;
+      default:
+        return <ShopDetailsForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
+    }
+  };
 
   if (loading || !user) {
     return (
@@ -35,19 +187,6 @@ export default function SellerDashboardPage() {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission logic here
-    console.log({
-      shopName,
-      ownerName,
-      category,
-      phoneNumber,
-      email: user.email,
-      gstNumber,
-    });
-  };
-
   return (
     <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-8">
       <div className="w-full max-w-4xl">
@@ -55,7 +194,7 @@ export default function SellerDashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Welcome, Seller!</CardTitle>
-              <CardDescription>You are successfully logged in. Your email is {user.email}</CardDescription>
+              <CardDescription>Your email is {user.email}</CardDescription>
             </div>
             <Button onClick={() => logout('/seller/login')} variant="outline">
               Logout
@@ -63,54 +202,7 @@ export default function SellerDashboardPage() {
           </CardHeader>
         </Card>
 
-        <Card className="w-full shadow-lg">
-          <CardHeader>
-            <CardTitle>Shop Details</CardTitle>
-            <CardDescription>Please fill in the details about your shop.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="shopName">Shop Name</Label>
-                <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ownerName">Owner Name</Label>
-                <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
-                <Select onValueChange={setCategory} value={category}>
-                  <SelectTrigger id="category">
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="grocery">Grocery</SelectItem>
-                    <SelectItem value="pharmacy">Pharmacy</SelectItem>
-                    <SelectItem value="food">Food</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber">Phone Number</Label>
-                <Input id="phoneNumber" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={user.email ?? ''} disabled />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="gstNumber">GST No (Optional)</Label>
-                <Input id="gstNumber" value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} />
-              </div>
-              <div className="md:col-span-2">
-                <Button type="submit" className="w-full">
-                  Save Details
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+        {renderContent()}
       </div>
     </div>
   );

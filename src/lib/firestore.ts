@@ -1,0 +1,52 @@
+
+import { db } from './firebase';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc } from 'firebase/firestore';
+
+export interface SellerData {
+  uid: string;
+  shopName: string;
+  ownerName: string;
+  category: string;
+  phoneNumber: string;
+  email: string;
+  gstNumber?: string;
+  approvalStatus: 'pending' | 'approved' | 'rejected';
+}
+
+// Save seller data to Firestore
+export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus'>) => {
+  const sellerRef = doc(db, 'sellers', uid);
+  await setDoc(sellerRef, {
+    ...data,
+    approvalStatus: 'pending',
+  }, { merge: true });
+};
+
+// Get a single seller's data
+export const getSellerData = async (uid: string): Promise<SellerData | null> => {
+  const sellerRef = doc(db, 'sellers', uid);
+  const docSnap = await getDoc(sellerRef);
+  if (docSnap.exists()) {
+    return { uid, ...docSnap.data() } as SellerData;
+  }
+  return null;
+};
+
+// Get all sellers for the admin panel
+export const getSellers = async (): Promise<SellerData[]> => {
+    const sellersCol = collection(db, 'sellers');
+    const sellerSnapshot = await getDocs(sellersCol);
+    const sellerList = sellerSnapshot.docs.map(doc => ({
+        uid: doc.id,
+        ...doc.data()
+    } as SellerData));
+    return sellerList;
+};
+
+// Update a seller's approval status
+export const updateSellerStatus = async (uid: string, status: 'approved' | 'rejected') => {
+    const sellerRef = doc(db, 'sellers', uid);
+    await updateDoc(sellerRef, {
+        approvalStatus: status
+    });
+};

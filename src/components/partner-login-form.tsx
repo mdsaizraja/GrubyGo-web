@@ -25,7 +25,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 interface PartnerLoginFormProps {
-  type: 'Seller' | 'Delivery Partner';
+  type: 'Seller' | 'Delivery Partner' | 'Admin';
 }
 
 export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
@@ -43,7 +43,10 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   }, []);
   
   const handleRedirect = () => {
-    const path = type === 'Seller' ? '/seller/dashboard' : '/delivery-partner/dashboard';
+    let path = '/';
+    if (type === 'Seller') path = '/seller/dashboard';
+    if (type === 'Delivery Partner') path = '/delivery-partner/dashboard';
+    if (type === 'Admin') path = '/admin/dashboard';
     router.push(path);
   }
 
