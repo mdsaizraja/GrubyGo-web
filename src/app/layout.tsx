@@ -2,13 +2,11 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import SplashScreenProvider from '@/components/splash-screen-provider';
-import Header from '@/components/header';
-import Footer from '@/components/footer';
+import { AuthProvider } from '@/contexts/auth-context';
 
 export const metadata: Metadata = {
-  title: 'GrubyGo - Your Ultimate Delivery Partner',
-  description: 'Fast, reliable, and convenient delivery services.',
+  title: 'GrubyGo - Login',
+  description: 'Login to GrubyGo',
 };
 
 export default function RootLayout({
@@ -18,12 +16,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-background font-sans antialiased flex flex-col')}>
-        <SplashScreenProvider>
-          <Header />
-          <main className="flex-grow">{children}</main>
-          <Footer />
-        </SplashScreenProvider>
+      <body className={cn('min-h-screen bg-background font-sans antialiased')}>
+        <AuthProvider>
+          {children}
+        </AuthProvider>
         <Toaster />
       </body>
     </html>

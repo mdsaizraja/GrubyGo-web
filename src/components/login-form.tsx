@@ -7,7 +7,9 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import Logo from './logo';
 import { useEffect, useState } from 'react';
-import { Bike, Store } from 'lucide-react';
+import { Bike, Loader2, Store } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -34,13 +36,89 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function LoginForm() {
   const [year, setYear] = useState(new Date().getFullYear());
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+  const { signInWithPhoneNumber, signInWithGoogle, handleRedirectResult } = useAuth();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
 
+  useEffect(() => {
+    const processRedirect = async () => {
+      setLoading(true);
+      try {
+        await handleRedirectResult();
+      } catch (error: any) {
+        toast({
+          title: 'Authentication Error',
+          description: error.message,
+          variant: 'destructive',
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    processRedirect();
+  }, [handleRedirectResult, toast]);
+
+  const handlePhoneSignIn = async () => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const result = await signInWithPhoneNumber(phone, 'recaptcha-container');
+      setConfirmationResult(result);
+      toast({
+        title: 'OTP Sent',
+        description: 'Please check your phone for the verification code.',
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Authentication Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOtpSubmit = async () => {
+    if (loading || !confirmationResult) return;
+    setLoading(true);
+    try {
+      await confirmationResult.confirm(otp);
+      // User is signed in. Redirect or update UI.
+    } catch (error: any) {
+      toast({
+        title: 'OTP Error',
+        description: 'Invalid OTP. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (loading) return;
+    try {
+      await signInWithGoogle();
+    } catch (error: any) {
+      toast({
+        title: 'Authentication Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-12 bg-gray-50 sm:px-6 lg:px-8">
+      <div id="recaptcha-container" className="my-4"></div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <Logo className="mx-auto text-center" />
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
@@ -53,13 +131,30 @@ export default function LoginForm() {
             <CardDescription>Enter your phone number to continue</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" required />
-            </div>
-            <Button type="submit" className="w-full">
-              Send Code
-            </Button>
+            {!confirmationResult ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+                <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Send Code
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="otp">Enter OTP</Label>
+                  <Input id="otp" type="text" placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
+                </div>
+                <Button type="button" className="w-full" onClick={handleOtpSubmit} disabled={loading}>
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Verify OTP
+                </Button>
+              </>
+            )}
+
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
@@ -68,8 +163,12 @@ export default function LoginForm() {
                 <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
               </div>
             </div>
-            <Button variant="outline" className="w-full">
-              <GoogleIcon className="mr-2 h-4 w-4" />
+            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <GoogleIcon className="mr-2 h-4 w-4" />
+              )}
               Google
             </Button>
             <p className="mt-2 text-xs text-center text-gray-600">
