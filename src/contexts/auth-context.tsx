@@ -5,14 +5,12 @@ import {
   getAuth,
   onAuthStateChanged,
   User,
-  signInWithRedirect,
   GoogleAuthProvider,
   PhoneAuthProvider,
   RecaptchaVerifier,
-  signInWithCredential,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  getRedirectResult,
+  signInWithPopup,
 } from 'firebase/auth';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -21,10 +19,9 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
-  signInWithPhoneNumber: (phoneNumber: string, appVerifier: RecaptchaVerifier) => Promise<any>;
+  signInWithPhoneNumber: (phoneNumber: string, appVerifier: RecaptchaVerifier | 'recaptcha-container') => Promise<any>;
   signInWithEmail: (email: string, password: string) => Promise<any>;
   signUpWithEmail: (email: string, password: string) => Promise<any>;
-  handleRedirectResult: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -44,28 +41,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => unsubscribe();
   }, []);
-  
-  const handleRedirectResult = async () => {
+
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
     try {
-      await getRedirectResult(auth);
+      await signInWithPopup(auth, provider);
     } catch (error: any) {
-      console.error("Redirect result error:", error);
       toast({
         title: 'Authentication Error',
         description: error.message,
         variant: 'destructive',
       });
-      throw error;
+      console.error("Google Sign-In Error:", error);
     }
   };
-
-  const signInWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    await signInWithRedirect(auth, provider);
-  };
   
-  const signInWithPhoneNumber = (phoneNumber: string, appVerifier: RecaptchaVerifier) => {
-    return new PhoneAuthProvider(auth).verifyPhoneNumber(phoneNumber, appVerifier);
+  const signInWithPhoneNumber = (phoneNumber: string, appVerifier: RecaptchaVerifier | 'recaptcha-container') => {
+    const phoneProvider = new PhoneAuthProvider(auth);
+    return phoneProvider.verifyPhoneNumber(phoneNumber, appVerifier);
   };
 
   const signInWithEmail = (email: string, password: string) => {
@@ -87,7 +80,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithPhoneNumber,
     signInWithEmail,
     signUpWithEmail,
-    handleRedirectResult,
     logout,
   };
 

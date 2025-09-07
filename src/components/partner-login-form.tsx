@@ -43,31 +43,13 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle, handleRedirectResult } = useAuth();
+  const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { toast } = useToast();
   const [year, setYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
-
-  useEffect(() => {
-    const processRedirect = async () => {
-      setLoading(true);
-      try {
-        await handleRedirectResult();
-      } catch (error: any) {
-        toast({
-          title: 'Authentication Error',
-          description: error.message,
-          variant: 'destructive',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    processRedirect();
-  }, [handleRedirectResult, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +77,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
 
   const handleGoogleSignIn = async () => {
     if (loading) return;
+    setLoading(true);
     try {
       await signInWithGoogle();
     } catch (error: any) {
@@ -103,6 +86,8 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
         description: error.message,
         variant: 'destructive',
       });
+    } finally {
+        setLoading(false);
     }
   };
 

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/contexts/auth-context';
 import SplashScreenProvider from '@/components/splash-screen-provider';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
   title: 'GrubyGo - Login',
@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-background antialiased', inter.className)}>
+      <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
         <AuthProvider>
           <SplashScreenProvider>{children}</SplashScreenProvider>
         </AuthProvider>

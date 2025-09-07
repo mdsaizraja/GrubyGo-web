@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Bike, Loader2, Store, Phone, KeyRound } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
+import type { ConfirmationResult } from 'firebase/auth';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -38,32 +39,14 @@ export default function LoginForm() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { signInWithPhoneNumber, signInWithGoogle, handleRedirectResult } = useAuth();
+  const { signInWithPhoneNumber, signInWithGoogle } = useAuth();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
-
-  useEffect(() => {
-    const processRedirect = async () => {
-      setLoading(true);
-      try {
-        await handleRedirectResult();
-      } catch (error: any) {
-        toast({
-          title: 'Authentication Error',
-          description: error.message,
-          variant: 'destructive',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    processRedirect();
-  }, [handleRedirectResult, toast]);
 
   const handlePhoneSignIn = async () => {
     if (loading) return;
@@ -105,6 +88,7 @@ export default function LoginForm() {
 
   const handleGoogleSignIn = async () => {
     if (loading) return;
+    setLoading(true);
     try {
       await signInWithGoogle();
     } catch (error: any) {
@@ -113,6 +97,8 @@ export default function LoginForm() {
         description: error.message,
         variant: 'destructive',
       });
+    } finally {
+      setLoading(false);
     }
   };
 
