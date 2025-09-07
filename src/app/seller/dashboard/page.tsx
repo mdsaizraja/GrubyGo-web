@@ -30,7 +30,7 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
     }
     setIsSubmitting(true);
     try {
-      const sellerData: Omit<SellerData, 'uid' | 'approvalStatus'> = {
+      const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
         shopName,
         ownerName,
         category,

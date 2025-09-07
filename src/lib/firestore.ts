@@ -1,6 +1,6 @@
 
 import { db } from './firebase';
-import { doc, setDoc, getDoc, collection, getDocs, updateDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 export interface SellerData {
   uid: string;
@@ -11,14 +11,16 @@ export interface SellerData {
   email: string;
   gstNumber?: string;
   approvalStatus: 'pending' | 'approved' | 'rejected';
+  submittedAt: Timestamp;
 }
 
 // Save seller data to Firestore
-export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus'>) => {
+export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
   await setDoc(sellerRef, {
     ...data,
     approvalStatus: 'pending',
+    submittedAt: serverTimestamp(),
   }, { merge: true });
 };
 

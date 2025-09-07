@@ -96,6 +96,7 @@ export default function AdminDashboardPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Phone</TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Submitted At</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -108,6 +109,7 @@ export default function AdminDashboardPage() {
                       <TableCell>{seller.email}</TableCell>
                       <TableCell>{seller.phoneNumber}</TableCell>
                       <TableCell>{seller.category}</TableCell>
+                      <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
                       <TableCell>{seller.approvalStatus}</TableCell>
                       <TableCell className="text-right space-x-2">
                         {seller.approvalStatus === 'pending' && (
