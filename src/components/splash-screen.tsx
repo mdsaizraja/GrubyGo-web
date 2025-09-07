@@ -2,6 +2,7 @@
 
 import { Carrot, Pill, UtensilsCrossed } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Logo from './logo';
 
 interface SplashScreenProps {
   isFinished: boolean;
@@ -17,12 +18,12 @@ export default function SplashScreen({ isFinished }: SplashScreenProps) {
     >
       <div className="flex animate-fade-in-scale-up items-center gap-6">
         <Carrot className="h-12 w-12 text-primary" />
-        <UtensilsCrossed className="h-12 w-12 text-primary" />
+        <UtensilsCrossed className="h-12 w-12 text-secondary" />
         <Pill className="h-12 w-12 text-primary" />
       </div>
       <div className="mt-8 text-center animate-fade-in-up">
         <p className="text-2xl text-muted-foreground">All go with</p>
-        <h1 className="text-5xl font-bold text-primary">GrubyGo</h1>
+        <Logo className="text-5xl" />
       </div>
     </div>
   );
