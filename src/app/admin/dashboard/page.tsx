@@ -4,13 +4,14 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getSellers, updateSellerStatus, type SellerData } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 export default function AdminDashboardPage() {
   const { user, loading, logout } = useAuth();
@@ -67,6 +68,18 @@ export default function AdminDashboardPage() {
         return 'outline';
     }
   }
+
+  const DocumentLink = ({ url }: { url?: string }) => {
+    if (!url) return <span className="text-muted-foreground">N/A</span>;
+    return (
+      <Link href={url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+        <span className="flex items-center gap-1">
+            View
+            <ExternalLink className="h-3 w-3" />
+        </span>
+      </Link>
+    );
+  };
 
 
   if (loading || !user) {
@@ -131,10 +144,10 @@ export default function AdminDashboardPage() {
                         <TableCell>{seller.phoneNumber}</TableCell>
                         <TableCell>{seller.panNumber || 'N/A'}</TableCell>
                         <TableCell>{seller.accountHolderName || 'N/A'}</TableCell>
-                        <TableCell>{seller.photoId || 'N/A'}</TableCell>
-                        <TableCell>{seller.shopLicense || 'N/A'}</TableCell>
-                        <TableCell>{seller.selfie || 'N/A'}</TableCell>
-                        <TableCell>{seller.cancelledCheque || 'N/A'}</TableCell>
+                        <TableCell><DocumentLink url={seller.photoId} /></TableCell>
+                        <TableCell><DocumentLink url={seller.shopLicense} /></TableCell>
+                        <TableCell><DocumentLink url={seller.selfie} /></TableCell>
+                        <TableCell><DocumentLink url={seller.cancelledCheque} /></TableCell>
                         <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
                         <TableCell className="text-center">
                            <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">

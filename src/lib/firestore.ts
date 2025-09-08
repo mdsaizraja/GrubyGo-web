@@ -1,6 +1,7 @@
 
-import { db } from './firebase';
+import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export interface SellerData {
   uid: string;
@@ -25,10 +26,10 @@ export interface SellerData {
   // Step 2: Compliance Info
   panNumber?: string;
   gstin?: string;
-  photoId?: string; // Will store filename or a placeholder
-  shopLicense?: string; // Will store filename or a placeholder
-  selfie?: string; // Will store filename or a placeholder
-  cancelledCheque?: string; // Will store filename or a placeholder
+  photoId?: string; // Will store URL
+  shopLicense?: string; // Will store URL
+  selfie?: string; // Will store URL
+  cancelledCheque?: string; // Will store URL
 
   // Step 3: Bank Details
   accountHolderName?: string;
@@ -40,6 +41,14 @@ export interface SellerData {
   // Step 4: Consent
   termsAccepted?: boolean;
 }
+
+// Upload a file to Firebase Storage and get the URL
+export const uploadFile = async (file: File, path: string): Promise<string> => {
+  const storageRef = ref(storage, path);
+  const snapshot = await uploadBytes(storageRef, file);
+  const downloadURL = await getDownloadURL(snapshot.ref);
+  return downloadURL;
+};
 
 
 // Save seller data to Firestore

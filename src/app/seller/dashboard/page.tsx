@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, PackagePlus, Info, Hourglass } from 'lucide-react';
-import { saveSellerData, getSellerData, type SellerData } from '@/lib/firestore';
+import { saveSellerData, getSellerData, type SellerData, uploadFile } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -75,7 +75,15 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       return;
     }
     setIsSubmitting(true);
+    toast({ title: "Submitting...", description: "Uploading documents and saving your application. Please wait." });
+
     try {
+      // Upload files and get URLs
+      const photoIdUrl = photoIdFile ? await uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`) : undefined;
+      const shopLicenseUrl = shopLicenseFile ? await uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`) : undefined;
+      const selfieUrl = selfieFile ? await uploadFile(selfieFile, `sellers/${user.uid}/selfie-${selfieFile.name}`) : undefined;
+      const cancelledChequeUrl = cancelledChequeFile ? await uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`) : undefined;
+
       const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
         // Step 1
         shopName,
@@ -94,10 +102,10 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         // Step 2
         panNumber,
         gstin,
-        photoId: photoIdFile?.name,
-        shopLicense: shopLicenseFile?.name,
-        selfie: selfieFile?.name,
-        cancelledCheque: cancelledChequeFile?.name,
+        photoId: photoIdUrl,
+        shopLicense: shopLicenseUrl,
+        selfie: selfieUrl,
+        cancelledCheque: cancelledChequeUrl,
         // Step 3
         accountHolderName,
         bankAccountNumber,
@@ -108,14 +116,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         termsAccepted,
       };
       
-      // NOTE: File upload logic would go here. For now, we're just saving filenames.
-      
       await saveSellerData(user.uid, sellerData);
       toast({ title: "Success", description: "Your application has been submitted and is under review." });
       onSave();
     } catch (error) {
       console.error("Error saving seller data:", error);
-      toast({ title: "Error", description: "Failed to submit application.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to submit application. Please check your connection and try again.", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
