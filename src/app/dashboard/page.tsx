@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -24,11 +25,6 @@ const categories = [
       title: 'Pharmacy',
       icon: <Pill className="h-10 w-10" />,
       href: '/pharmacy',
-    },
-    {
-      title: 'Services',
-      icon: <ConciergeBell className="h-10 w-10" />,
-      href: '/services',
     },
     {
       title: 'Tobacco',
