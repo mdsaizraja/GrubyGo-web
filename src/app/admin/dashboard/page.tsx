@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
                       <TableHead>Application Date</TableHead>
                       <TableHead className="text-center">Verification</TableHead>
                       <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-right w-[180px]">Actions</TableHead>
+                      <TableHead className="text-right w-[240px]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -150,12 +150,19 @@ export default function AdminDashboardPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          {seller.approvalStatus === 'pending' && (
-                            <div className="flex gap-2 justify-end">
-                              <Button size="sm" onClick={() => handleUpdateStatus(seller.uid, 'approved')}>Approve</Button>
-                              <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(seller.uid, 'rejected')}>Reject</Button>
-                            </div>
-                          )}
+                          <div className="flex gap-2 justify-end">
+                            <Link href={`/admin/seller/${seller.uid}`} passHref>
+                                <Button size="sm" variant="outline">
+                                    View <ExternalLink className="ml-2 h-4 w-4" />
+                                </Button>
+                            </Link>
+                            {seller.approvalStatus === 'pending' && (
+                                <>
+                                <Button size="sm" onClick={() => handleUpdateStatus(seller.uid, 'approved')}>Approve</Button>
+                                <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(seller.uid, 'rejected')}>Reject</Button>
+                                </>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     )})}
