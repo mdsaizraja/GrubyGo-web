@@ -4,11 +4,18 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, ShoppingCart, UtensilsCrossed, Pill, ConciergeBell } from 'lucide-react';
+import { Loader2, ShoppingCart, UtensilsCrossed, Pill } from 'lucide-react';
 import Header from '@/components/header';
 import CategoryCard from '@/components/category-card';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import Image from 'next/image';
 
 const categories = [
     {
@@ -52,6 +59,12 @@ const categories = [
     },
 ];
 
+const banners = [
+  { src: 'https://picsum.photos/1200/500', alt: 'Fresh groceries delivered fast', hint: 'grocery delivery' },
+  { src: 'https://picsum.photos/1200/500?random=2', alt: 'Delicious restaurant meals at your doorstep', hint: 'restaurant food' },
+  { src: 'https://picsum.photos/1200/500?random=3', alt: 'Medicines and healthcare products anytime', hint: 'pharmacy online' },
+];
+
 
 export default function CustomerDashboardPage() {
   const { user, loading, logout } = useAuth();
@@ -74,10 +87,30 @@ export default function CustomerDashboardPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="flex-grow p-4 sm:p-6 md:p-8">
-         <div className="w-full max-w-6xl mx-auto">
+      <main className="flex-grow">
+         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
+            <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
+                <CarouselContent>
+                    {banners.map((banner, index) => (
+                    <CarouselItem key={index}>
+                        <div className="relative aspect-[12/5] w-full">
+                            <Image 
+                                src={banner.src} 
+                                alt={banner.alt} 
+                                fill 
+                                priority={index === 0}
+                                className="object-cover"
+                                data-ai-hint={banner.hint}
+                            />
+                        </div>
+                    </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+            </Carousel>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 pt-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {categories.map((category, index) => (
               <CategoryCard
                 key={category.title}
