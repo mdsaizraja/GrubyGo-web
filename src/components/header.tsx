@@ -29,11 +29,11 @@ export default function Header() {
           
           <div className="flex flex-col md:flex-row items-start md:items-center gap-x-8">
              <Link href="/dashboard" passHref>
-                <div className="cursor-pointer">
+                <div className="cursor-pointer md:pl-0">
                   <Logo />
                 </div>
               </Link>
-               <div className="md:hidden flex flex-col items-start cursor-pointer -mt-2" onClick={requestLocation}>
+               <div className="md:hidden flex flex-col items-start cursor-pointer mt-1" onClick={requestLocation}>
                   <span className="font-semibold text-primary text-xs">Delivery in 10 mins</span>
                   <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
                     <span className="truncate max-w-60">{address || 'Select Location'}</span>
