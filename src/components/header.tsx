@@ -27,12 +27,19 @@ export default function Header() {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-20">
           
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-x-8">
              <Link href="/dashboard" passHref>
                 <div className="cursor-pointer">
                   <Logo />
                 </div>
               </Link>
+               <div className="md:hidden flex flex-col items-start cursor-pointer -mt-2" onClick={requestLocation}>
+                  <span className="font-semibold text-primary text-xs">Delivery in 10 mins</span>
+                  <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
+                    <span className="truncate max-w-60">{address || 'Select Location'}</span>
+                    <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
+                  </div>
+              </div>
           </div>
 
           <div className="hidden md:flex flex-col items-center cursor-pointer" onClick={requestLocation}>
