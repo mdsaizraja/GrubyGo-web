@@ -13,19 +13,30 @@ import { Loader2, PackagePlus, Info, Hourglass } from 'lucide-react';
 import { saveSellerData, getSellerData, type SellerData } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
 
-function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
+function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} type="file" onChange={onChange} required={required} className="pt-2" />
+      {fileName && <p className="text-sm text-muted-foreground">Selected: {fileName}</p>}
+    </div>
+  );
+}
+
+function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const { toast } = useToast();
-  const [category, setCategory] = useState('');
+  const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Common fields
+  
+  // Step 1: Shop Details
+  const [category, setCategory] = useState('');
   const [shopName, setShopName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
-
-  // Category-specific fields
   const [cuisineType, setCuisineType] = useState('');
   const [openingTime, setOpeningTime] = useState('');
   const [closingTime, setClosingTime] = useState('');
@@ -33,17 +44,40 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [groceryTypes, setGroceryTypes] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [services, setServices] = useState('');
+  
+  // Step 2: Compliance Info
+  const [panNumber, setPanNumber] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [photoIdFile, setPhotoIdFile] = useState<File | null>(null);
+  const [shopLicenseFile, setShopLicenseFile] = useState<File | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
+  const [cancelledChequeFile, setCancelledChequeFile] = useState<File | null>(null);
+  
+  // Step 3: Bank Details
+  const [accountHolderName, setAccountHolderName] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankIfscCode, setBankIfscCode] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [upiId, setUpiId] = useState('');
 
+  // Step 4: Consent
+  const [termsAccepted, setTermsAccepted] = useState(false);
+
+  const totalSteps = 4;
+  
+  const nextStep = () => setStep(prev => (prev < totalSteps ? prev + 1 : prev));
+  const prevStep = () => setStep(prev => (prev > 1 ? prev - 1 : prev));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!category) {
-      toast({ title: "Validation Error", description: "Please select a category.", variant: "destructive" });
+    if (!termsAccepted) {
+      toast({ title: "Acceptance Required", description: "You must accept the terms and conditions.", variant: "destructive" });
       return;
     }
     setIsSubmitting(true);
     try {
       const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
+        // Step 1
         shopName,
         ownerName,
         category,
@@ -57,18 +91,36 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
         groceryTypes: category === 'grocery' ? groceryTypes : undefined,
         licenseNumber: category === 'pharmacy' ? licenseNumber : undefined,
         services: category === 'pharmacy' ? services : undefined,
+        // Step 2
+        panNumber,
+        gstin,
+        photoId: photoIdFile?.name,
+        shopLicense: shopLicenseFile?.name,
+        selfie: selfieFile?.name,
+        cancelledCheque: cancelledChequeFile?.name,
+        // Step 3
+        accountHolderName,
+        bankAccountNumber,
+        bankIfscCode,
+        bankName,
+        upiId,
+        // Step 4
+        termsAccepted,
       };
+      
+      // NOTE: File upload logic would go here. For now, we're just saving filenames.
+      
       await saveSellerData(user.uid, sellerData);
-      toast({ title: "Success", description: "Shop details saved. Your application is under review." });
+      toast({ title: "Success", description: "Your application has been submitted and is under review." });
       onSave();
     } catch (error) {
       console.error("Error saving seller data:", error);
-      toast({ title: "Error", description: "Failed to save shop details.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to submit application.", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
   };
-  
+
   const ClosedDaysSelect = ({ value, onChange }: { value: string, onChange: (value: string) => void }) => (
     <div className="space-y-2">
       <Label htmlFor="closedDays">Closed Days</Label>
@@ -90,127 +142,200 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
     </div>
   );
 
-
-  const renderCategorySpecificFields = () => {
-    switch (category) {
-      case 'food':
-        return (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian)</Label>
-              <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="openingTime">Opening Time</Label>
-              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="closingTime">Closing Time</Label>
-              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-            </div>
-            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
-          </>
-        );
-      case 'grocery':
-        return (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce)</Label>
-              <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="openingTime">Opening Time</Label>
-              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="closingTime">Closing Time</Label>
-              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-            </div>
-            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
-          </>
-        );
-      case 'pharmacy':
-        return (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="licenseNumber">Pharmacy License Number</Label>
-              <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="openingTime">Opening Time</Label>
-              <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="closingTime">Closing Time</Label>
-              <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-            </div>
-            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
-            <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
-              <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
-            </div>
-          </>
-        );
-      default:
-        return null;
-    }
-  }
-
   return (
     <Card className="w-full shadow-lg">
       <CardHeader>
-        <CardTitle>Shop Details</CardTitle>
-        <CardDescription>Please fill in the details about your shop to get started.</CardDescription>
+        <CardTitle>Seller Onboarding</CardTitle>
+        <CardDescription>Complete the following steps to register your business.</CardDescription>
+        <div className="pt-2">
+          <Progress value={(step / totalSteps) * 100} className="w-full" />
+          <p className="text-sm text-muted-foreground mt-2">Step {step} of {totalSteps}</p>
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="md:col-span-2 space-y-2">
-            <Label htmlFor="category">Shop Category</Label>
-            <Select onValueChange={setCategory} value={category} required>
-              <SelectTrigger id="category">
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="food">Restaurant / Food Outlet</SelectItem>
-                <SelectItem value="grocery">Grocery Store</SelectItem>
-                <SelectItem value="pharmacy">Pharmacy</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
           
-          {category && (
+          {step === 1 && (
             <>
-              <div className="space-y-2">
-                <Label htmlFor="shopName">Shop Name</Label>
-                <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ownerName">Owner Name</Label>
-                <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber">Contact Phone Number</Label>
-                <Input id="phoneNumber" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Contact Email</Label>
-                <Input id="email" type="email" value={user.email ?? ''} disabled />
-              </div>
-               <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="address">Shop Address</Label>
-                <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
-              </div>
-              
-              {renderCategorySpecificFields()}
-
               <div className="md:col-span-2">
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save & Submit for Review
-                </Button>
+                 <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 1: Shop Details</h3>
               </div>
+              <div className="md:col-span-2 space-y-2">
+                <Label htmlFor="category">Shop Category</Label>
+                <Select onValueChange={setCategory} value={category} required>
+                  <SelectTrigger id="category">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="food">Restaurant / Food Outlet</SelectItem>
+                    <SelectItem value="grocery">Grocery Store</SelectItem>
+                    <SelectItem value="pharmacy">Pharmacy</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {category && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="shopName">Shop Name</Label>
+                    <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="ownerName">Owner Name</Label>
+                    <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phoneNumber">Contact Phone Number</Label>
+                    <Input id="phoneNumber" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Contact Email</Label>
+                    <Input id="email" type="email" value={user.email ?? ''} disabled />
+                  </div>
+                  <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="address">Shop Address</Label>
+                    <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
+                  </div>
+                   {category === 'food' && (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian)</Label>
+                          <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                        </div>
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                      </>
+                    )}
+                    {category === 'grocery' && (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce)</Label>
+                          <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                        </div>
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                      </>
+                    )}
+                    {category === 'pharmacy' && (
+                       <>
+                        <div className="space-y-2">
+                          <Label htmlFor="licenseNumber">Pharmacy License Number</Label>
+                          <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                        </div>
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <div className="md:col-span-2 space-y-2">
+                          <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
+                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
+                        </div>
+                      </>
+                    )}
+                </>
+              )}
             </>
           )}
+
+          {step === 2 && (
+             <>
+                <div className="md:col-span-2">
+                    <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 2: Business Compliance & Verification</h3>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="panNumber">Business PAN Number</Label>
+                    <Input id="panNumber" value={panNumber} onChange={(e) => setPanNumber(e.target.value)} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="gstin">GSTIN (if applicable)</Label>
+                    <Input id="gstin" value={gstin} onChange={(e) => setGstin(e.target.value)} />
+                </div>
+                <FileInput id="photoId" label="Photo ID (Aadhaar, Voter ID, PAN)" required onChange={e => setPhotoIdFile(e.target.files?.[0] || null)} fileName={photoIdFile?.name} />
+                <FileInput id="shopLicense" label="Shop Registration / License" required onChange={e => setShopLicenseFile(e.target.files?.[0] || null)} fileName={shopLicenseFile?.name}/>
+                <FileInput id="selfie" label="Selfie Upload (optional)" onChange={e => setSelfieFile(e.target.files?.[0] || null)} fileName={selfieFile?.name} />
+                <FileInput id="cancelledCheque" label="Cancelled Cheque or Passbook" required onChange={e => setCancelledChequeFile(e.target.files?.[0] || null)} fileName={cancelledChequeFile?.name} />
+             </>
+          )}
+
+          {step === 3 && (
+             <>
+                <div className="md:col-span-2">
+                    <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 3: Bank and Payment Details</h3>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="accountHolderName">Account Holder Name</Label>
+                    <Input id="accountHolderName" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="bankAccountNumber">Bank Account Number</Label>
+                    <Input id="bankAccountNumber" value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} required />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="bankIfscCode">Bank IFSC Code</Label>
+                    <Input id="bankIfscCode" value={bankIfscCode} onChange={(e) => setBankIfscCode(e.target.value)} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="bankName">Bank Name (optional)</Label>
+                    <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} />
+                </div>
+                <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="upiId">UPI ID (optional)</Label>
+                    <Input id="upiId" value={upiId} onChange={(e) => setUpiId(e.target.value)} />
+                </div>
+             </>
+          )}
+
+          {step === 4 && (
+              <>
+                <div className="md:col-span-2">
+                    <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 4: Consent and Terms</h3>
+                </div>
+                <div className="md:col-span-2 flex items-center space-x-2">
+                    <Checkbox id="terms" checked={termsAccepted} onCheckedChange={(checked) => setTermsAccepted(!!checked)} />
+                    <Label htmlFor="terms" className="text-sm font-normal">
+                        I accept the <a href="#" className="underline text-primary">Terms & Conditions</a> and <a href="#" className="underline text-primary">Privacy Policy</a>.
+                    </Label>
+                </div>
+              </>
+          )}
+
+          <div className="md:col-span-2 flex justify-between mt-6">
+            {step > 1 && (
+              <Button type="button" variant="outline" onClick={prevStep}>
+                Previous
+              </Button>
+            )}
+            <div />
+            {step < totalSteps && (
+              <Button type="button" onClick={nextStep}>
+                Next
+              </Button>
+            )}
+            {step === totalSteps && (
+              <Button type="submit" className="w-full" disabled={isSubmitting || !termsAccepted}>
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save & Submit for Review
+              </Button>
+            )}
+          </div>
         </form>
       </CardContent>
     </Card>
@@ -280,7 +405,7 @@ export default function SellerDashboardPage() {
        );
     }
     if (sellerData === null) {
-      return <ShopDetailsForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
+      return <ShopOnboardingForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
     }
     switch (sellerData.approvalStatus) {
       case 'approved':
@@ -290,7 +415,7 @@ export default function SellerDashboardPage() {
       case 'rejected':
         return <StatusCard status="rejected" message="Your application has been rejected. Please contact support for more information." />;
       default:
-        return <ShopDetailsForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
+        return <ShopOnboardingForm user={user} onSave={() => fetchSellerStatus(user!.uid)} />;
     }
   };
 

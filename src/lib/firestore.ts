@@ -21,13 +21,32 @@ export interface SellerData {
   groceryTypes?: string;
   licenseNumber?: string;
   services?: string;
+
+  // Step 2: Compliance Info
+  panNumber?: string;
+  gstin?: string;
+  photoId?: string; // Will store filename or a placeholder
+  shopLicense?: string; // Will store filename or a placeholder
+  selfie?: string; // Will store filename or a placeholder
+  cancelledCheque?: string; // Will store filename or a placeholder
+
+  // Step 3: Bank Details
+  accountHolderName?: string;
+  bankAccountNumber?: string;
+  bankIfscCode?: string;
+  bankName?: string;
+  upiId?: string;
+
+  // Step 4: Consent
+  termsAccepted?: boolean;
 }
+
 
 // Save seller data to Firestore
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
   // Explicitly remove undefined keys before sending to Firestore
-  const cleanData = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== undefined && v !== ''));
+  const cleanData = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== undefined && v !== null && v !== ''));
 
   await setDoc(sellerRef, {
     ...cleanData,
