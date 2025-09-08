@@ -33,8 +33,6 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [age, setAge] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [formAddress, setFormAddress] = useState('');
-  const [latitude, setLatitude] = useState<number | string>('');
-  const [longitude, setLongitude] = useState<number | string>('');
   const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
   const [dlFile, setDlFile] = useState<File | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -45,8 +43,6 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
       'Age': age,
       'Phone Number': phoneNumber,
       'Address': formAddress,
-      'Latitude': latitude,
-      'Longitude': longitude,
       'Aadhaar Card': aadhaarFile,
       'Driving License': dlFile,
     };
@@ -89,8 +85,6 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
             phoneNumber: `+91${phoneNumber}`,
             email: user.email!,
             address: formAddress,
-            latitude: Number(latitude),
-            longitude: Number(longitude),
             aadhaarCardUrl: aadhaarUrl,
             drivingLicenseUrl: dlUrl,
             termsAccepted,
@@ -150,14 +144,6 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
             <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="address">Full Address</Label>
                 <Textarea id="address" value={formAddress} onChange={e => setFormAddress(e.target.value)} required />
-            </div>
-             <div className="space-y-2">
-                <Label htmlFor="latitude">Latitude</Label>
-                <Input id="latitude" type="number" value={latitude} onChange={e => setLatitude(e.target.value)} required />
-            </div>
-             <div className="space-y-2">
-                <Label htmlFor="longitude">Longitude</Label>
-                <Input id="longitude" type="number" value={longitude} onChange={e => setLongitude(e.target.value)} required />
             </div>
             <FileInput id="aadhaar" label="Aadhaar Card" required onChange={e => setAadhaarFile(e.target.files?.[0] || null)} fileName={aadhaarFile?.name} />
             <FileInput id="dl" label="Driving License (DL)" required onChange={e => setDlFile(e.target.files?.[0] || null)} fileName={dlFile?.name} />

@@ -52,8 +52,6 @@ export interface DeliveryPartnerData {
     phoneNumber: string;
     email: string;
     address: string;
-    latitude: number;
-    longitude: number;
     aadhaarCardUrl: string;
     drivingLicenseUrl: string;
     approvalStatus: 'pending' | 'approved' | 'rejected';
