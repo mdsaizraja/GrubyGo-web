@@ -8,7 +8,8 @@ import { Loader2, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getSellers, updateSellerStatus, type SellerData } from '@/lib/firestore';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getSellers, updateSellerStatus, type SellerData, getDeliveryPartners, updateDeliveryPartnerStatus, type DeliveryPartnerData } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
@@ -17,15 +18,19 @@ export default function AdminDashboardPage() {
   const { user, userType, loading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  
   const [sellers, setSellers] = useState<SellerData[]>([]);
   const [isLoadingSellers, setIsLoadingSellers] = useState(true);
+  
+  const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerData[]>([]);
+  const [isLoadingDeliveryPartners, setIsLoadingDeliveryPartners] = useState(true);
 
   useEffect(() => {
     if (!loading) {
       if (!user) {
         router.push('/admin/login');
       } else if (userType && userType !== 'admin') {
-         router.push('/login'); // Admins have special status, non-admins go to customer login
+         router.push('/login');
       }
     }
   }, [user, userType, loading, router]);
@@ -33,6 +38,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (user && userType === 'admin') {
       fetchSellers();
+      fetchDeliveryPartners();
     }
   }, [user, userType]);
 
@@ -48,15 +54,40 @@ export default function AdminDashboardPage() {
       setIsLoadingSellers(false);
     }
   };
+  
+  const fetchDeliveryPartners = async () => {
+    setIsLoadingDeliveryPartners(true);
+    try {
+      const partnerData = await getDeliveryPartners();
+      setDeliveryPartners(partnerData);
+    } catch (error) {
+      console.error('Error fetching delivery partners:', error);
+      toast({ title: 'Error', description: 'Failed to fetch delivery partners.', variant: 'destructive' });
+    } finally {
+      setIsLoadingDeliveryPartners(false);
+    }
+  };
 
-  const handleUpdateStatus = async (uid: string, status: 'approved' | 'rejected') => {
+
+  const handleUpdateSellerStatus = async (uid: string, status: 'approved' | 'rejected') => {
     try {
       await updateSellerStatus(uid, status);
       toast({ title: 'Success', description: `Seller has been ${status}.` });
-      fetchSellers(); // Refresh the list
+      fetchSellers();
     } catch (error) {
       console.error('Error updating status:', error);
       toast({ title: 'Error', description: 'Failed to update seller status.', variant: 'destructive' });
+    }
+  };
+
+  const handleUpdatePartnerStatus = async (uid: string, status: 'approved' | 'rejected') => {
+    try {
+      await updateDeliveryPartnerStatus(uid, status);
+      toast({ title: 'Success', description: `Delivery Partner has been ${status}.` });
+      fetchDeliveryPartners();
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast({ title: 'Error', description: 'Failed to update partner status.', variant: 'destructive' });
     }
   };
   
@@ -106,75 +137,146 @@ export default function AdminDashboardPage() {
           </CardHeader>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Seller Applications</CardTitle>
-            <CardDescription>Review and approve or reject new seller applications.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoadingSellers ? (
-              <div className="flex justify-center items-center h-40">
-                <Loader2 className="h-8 w-8 animate-spin" />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Seller</TableHead>
-                      <TableHead>Shop Name</TableHead>
-                      <TableHead className="hidden md:table-cell">Category</TableHead>
-                      <TableHead className="hidden lg:table-cell">Contact</TableHead>
-                      <TableHead className="hidden lg:table-cell">Applied</TableHead>
-                      <TableHead className="text-center">Docs</TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sellers.map((seller) => {
-                      const verification = getVerificationStatus(seller);
-                      return (
-                      <TableRow key={seller.uid}>
-                        <TableCell className="font-medium">{seller.ownerName}</TableCell>
-                        <TableCell>{seller.shopName}</TableCell>
-                        <TableCell className="hidden md:table-cell capitalize">{seller.category}</TableCell>
-                        <TableCell className="hidden lg:table-cell">{seller.email}</TableCell>
-                        <TableCell className="hidden lg:table-cell">{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
-                        <TableCell className="text-center">
-                           <Badge variant={verification.variant} className="capitalize">
-                            {verification.text}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-center">
-                           <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
-                            {seller.approvalStatus}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2 justify-end flex-wrap">
-                            <Link href={`/admin/seller/${seller.uid}`} passHref>
-                                <Button size="sm" variant="outline">
-                                    View <ExternalLink className="ml-2 h-4 w-4" />
-                                </Button>
-                            </Link>
-                            {seller.approvalStatus === 'pending' && (
-                                <>
-                                <Button size="sm" onClick={() => handleUpdateStatus(seller.uid, 'approved')}>Approve</Button>
-                                <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(seller.uid, 'rejected')}>Reject</Button>
-                                </>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    )})}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="sellers" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="sellers">Seller Applications</TabsTrigger>
+            <TabsTrigger value="delivery-partners">Delivery Partner Applications</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="sellers">
+            <Card>
+              <CardHeader>
+                <CardTitle>Seller Applications</CardTitle>
+                <CardDescription>Review and approve or reject new seller applications.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoadingSellers ? (
+                  <div className="flex justify-center items-center h-40">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Seller</TableHead>
+                          <TableHead>Shop Name</TableHead>
+                          <TableHead className="hidden md:table-cell">Category</TableHead>
+                          <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                          <TableHead className="hidden lg:table-cell">Applied</TableHead>
+                          <TableHead className="text-center">Docs</TableHead>
+                          <TableHead className="text-center">Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {sellers.map((seller) => {
+                          const verification = getVerificationStatus(seller);
+                          return (
+                          <TableRow key={seller.uid}>
+                            <TableCell className="font-medium">{seller.ownerName}</TableCell>
+                            <TableCell>{seller.shopName}</TableCell>
+                            <TableCell className="hidden md:table-cell capitalize">{seller.category}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{seller.email}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant={verification.variant} className="capitalize">
+                                {verification.text}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
+                                {seller.approvalStatus}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-2 justify-end flex-wrap">
+                                <Link href={`/admin/seller/${seller.uid}`} passHref>
+                                    <Button size="sm" variant="outline">
+                                        View <ExternalLink className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </Link>
+                                {seller.approvalStatus === 'pending' && (
+                                    <>
+                                    <Button size="sm" onClick={() => handleUpdateSellerStatus(seller.uid, 'approved')}>Approve</Button>
+                                    <Button size="sm" variant="destructive" onClick={() => handleUpdateSellerStatus(seller.uid, 'rejected')}>Reject</Button>
+                                    </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )})}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="delivery-partners">
+             <Card>
+              <CardHeader>
+                <CardTitle>Delivery Partner Applications</CardTitle>
+                <CardDescription>Review and approve or reject new delivery partner applications.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoadingDeliveryPartners ? (
+                  <div className="flex justify-center items-center h-40">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Partner Name</TableHead>
+                           <TableHead className="hidden sm:table-cell">Age</TableHead>
+                          <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                           <TableHead className="hidden lg:table-cell">Applied</TableHead>
+                          <TableHead className="text-center">Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {deliveryPartners.map((partner) => (
+                          <TableRow key={partner.uid}>
+                            <TableCell className="font-medium">{partner.name}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{partner.age}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{partner.email}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{partner.submittedAt ? new Date(partner.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant={getStatusVariant(partner.approvalStatus)} className="capitalize">
+                                {partner.approvalStatus}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-2 justify-end flex-wrap">
+                                 <Link href={`/admin/delivery-partner/${partner.uid}`} passHref>
+                                    <Button size="sm" variant="outline">
+                                        View <ExternalLink className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </Link>
+                                {partner.approvalStatus === 'pending' && (
+                                  <>
+                                    <Button size="sm" onClick={() => handleUpdatePartnerStatus(partner.uid, 'approved')}>Approve</Button>
+                                    <Button size="sm" variant="destructive" onClick={() => handleUpdatePartnerStatus(partner.uid, 'rejected')}>Reject</Button>
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
 }
+

@@ -127,3 +127,22 @@ export const getDeliveryPartnerData = async (uid: string): Promise<DeliveryPartn
     }
     return null;
 };
+
+// Get all delivery partners for the admin panel
+export const getDeliveryPartners = async (): Promise<DeliveryPartnerData[]> => {
+    const partnersCol = collection(db, 'delivery-partners');
+    const partnerSnapshot = await getDocs(partnersCol);
+    const partnerList = partnerSnapshot.docs.map(doc => ({
+        uid: doc.id,
+        ...doc.data()
+    } as DeliveryPartnerData));
+    return partnerList;
+};
+
+// Update a delivery partner's approval status
+export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved' | 'rejected') => {
+    const partnerRef = doc(db, 'delivery-partners', uid);
+    await updateDoc(partnerRef, {
+        approvalStatus: status
+    });
+};
