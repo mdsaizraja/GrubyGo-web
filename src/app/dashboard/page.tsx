@@ -76,8 +76,8 @@ export default function CustomerDashboardPage() {
       <Header />
       <main className="flex-grow p-4 sm:p-6 md:p-8">
          <div className="w-full max-w-6xl mx-auto">
-          <h2 className="text-2xl font-bold tracking-tight mb-6">Categories</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+          
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 pt-6">
             {categories.map((category, index) => (
               <CategoryCard
                 key={category.title}
