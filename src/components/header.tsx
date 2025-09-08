@@ -31,7 +31,7 @@ export default function Header() {
                     <Logo />
                   </div>
                 </Link>
-                <div className="flex flex-col text-sm -mt-1">
+                <div className="flex flex-col text-sm -mt-1 py-1">
                   <div className="flex items-center font-semibold">
                     <span className="text-primary text-xs">Delivery in 10 mins</span>
                   </div>
