@@ -193,7 +193,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Label htmlFor="phoneNumber">Contact Phone Number</Label>
                      <div className="relative flex items-center">
                         <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
-                        <span className="pl-10 pr-2 text-sm text-muted-foreground">+91</span>
+                        <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
                         <Input 
                             id="phoneNumber" 
                             type="tel" 
@@ -205,7 +205,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                                 }
                             }} 
                             required 
-                            className="pl-2 w-full"
+                            className="pl-4 w-full border-l-0 rounded-l-none"
                             maxLength={10}
                         />
                     </div>
@@ -470,3 +470,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    

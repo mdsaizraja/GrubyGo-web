@@ -123,8 +123,8 @@ export default function LoginForm() {
                   <Label htmlFor="phone">Phone Number</Label>
                    <div className="relative flex items-center">
                     <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
-                    <span className="pl-10 pr-2 text-sm text-muted-foreground">+91</span>
-                    <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-2 w-full" />
+                    <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
+                    <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-4 w-full rounded-l-none border-l-0" />
                   </div>
                 </div>
                 <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
@@ -202,3 +202,5 @@ export default function LoginForm() {
     </div>
   );
 }
+
+    
