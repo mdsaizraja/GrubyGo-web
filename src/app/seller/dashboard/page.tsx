@@ -19,9 +19,9 @@ import { Progress } from '@/components/ui/progress';
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type="file" onChange={onChange} required={required} className="pt-2" />
-      {fileName && <p className="text-sm text-muted-foreground">Selected: {fileName}</p>}
+      <Label htmlFor={id}>{label}{required && <span className="text-destructive">*</span>}</Label>
+      <Input id={id} type="file" onChange={onChange} required={required} className="file:text-primary file:font-medium" />
+      {fileName && <p className="text-sm text-muted-foreground">Selected file: <span className="font-medium text-foreground">{fileName}</span></p>}
     </div>
   );
 }
