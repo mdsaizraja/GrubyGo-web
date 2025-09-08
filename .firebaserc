@@ -1,7 +1,5 @@
 {
   "projects": {
-    "staging": "grubygo-2efdf"
-  },
-  "targets": {},
-  "etags": {}
+    "default": "grubygo-2efdf"
+  }
 }
