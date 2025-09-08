@@ -45,6 +45,23 @@ export interface SellerData {
   termsAccepted: boolean;
 }
 
+export interface DeliveryPartnerData {
+    uid: string;
+    name: string;
+    age: number;
+    phoneNumber: string;
+    email: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+    aadhaarCardUrl: string;
+    drivingLicenseUrl: string;
+    approvalStatus: 'pending' | 'approved' | 'rejected';
+    submittedAt: Timestamp;
+    termsAccepted: boolean;
+}
+
+
 // Upload a file to Firebase Storage and get the URL
 export const uploadFile = async (file: File, path: string): Promise<string> => {
   const storageRef = ref(storage, path);
@@ -91,4 +108,24 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
     await updateDoc(sellerRef, {
         approvalStatus: status
     });
+};
+
+// Save delivery partner data to Firestore
+export const saveDeliveryPartnerData = async (uid: string, data: Omit<DeliveryPartnerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
+    const partnerRef = doc(db, 'delivery-partners', uid);
+    await setDoc(partnerRef, {
+        ...data,
+        approvalStatus: 'pending',
+        submittedAt: serverTimestamp(),
+    }, { merge: true });
+};
+
+// Get a single delivery partner's data
+export const getDeliveryPartnerData = async (uid: string): Promise<DeliveryPartnerData | null> => {
+    const partnerRef = doc(db, 'delivery-partners', uid);
+    const docSnap = await getDoc(partnerRef);
+    if (docSnap.exists()) {
+        return { uid, ...docSnap.data() } as DeliveryPartnerData;
+    }
+    return null;
 };
