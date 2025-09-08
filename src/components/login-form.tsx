@@ -32,7 +32,7 @@ export default function LoginForm() {
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { user, signInWithPhoneNumber, signInWithGoogle } = useAuth();
+  const { user, userType, signInWithPhoneNumber, confirmPhoneNumberSignIn, signInWithGoogle } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -40,10 +40,10 @@ export default function LoginForm() {
   }, []);
 
   useEffect(() => {
-    if (user) {
+    if (user && userType === 'customer') {
       router.push('/dashboard');
     }
-  }, [user, router]);
+  }, [user, userType, router]);
 
   const handlePhoneSignIn = async () => {
     if (loading) return;
@@ -71,7 +71,7 @@ export default function LoginForm() {
     if (loading || !confirmationResult) return;
     setLoading(true);
     try {
-      await confirmationResult.confirm(otp);
+      await confirmPhoneNumberSignIn(confirmationResult, otp, 'customer');
       toast({ title: 'Login Successful' });
     } catch (error: any) {
       toast({
@@ -88,14 +88,10 @@ export default function LoginForm() {
     if (loading) return;
     setLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle('customer');
       toast({ title: 'Login Successful' });
     } catch (error: any) {
-      toast({
-        title: 'Authentication Error',
-        description: error.message,
-        variant: 'destructive',
-      });
+      // Error is already handled in auth context
     } finally {
       setLoading(false);
     }

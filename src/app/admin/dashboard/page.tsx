@@ -14,23 +14,27 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
 export default function AdminDashboardPage() {
-  const { user, loading, logout } = useAuth();
+  const { user, userType, loading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [sellers, setSellers] = useState<SellerData[]>([]);
   const [isLoadingSellers, setIsLoadingSellers] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/admin/login');
+    if (!loading) {
+      if (!user) {
+        router.push('/admin/login');
+      } else if (userType && userType !== 'admin') {
+         router.push('/login'); // Admins have special status, non-admins go to customer login
+      }
     }
-  }, [user, loading, router]);
+  }, [user, userType, loading, router]);
 
   useEffect(() => {
-    if (user) {
+    if (user && userType === 'admin') {
       fetchSellers();
     }
-  }, [user]);
+  }, [user, userType]);
 
   const fetchSellers = async () => {
     setIsLoadingSellers(true);
@@ -79,7 +83,7 @@ export default function AdminDashboardPage() {
   }
 
 
-  if (loading || !user) {
+  if (loading || !user || userType !== 'admin') {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />

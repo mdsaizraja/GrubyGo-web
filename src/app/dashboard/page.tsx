@@ -73,17 +73,22 @@ const banners = [
 
 
 export default function CustomerDashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, userType, loading: authLoading } = useAuth();
   const { location, loading: locationLoading } = useLocation();
   const router = useRouter();
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
+    if (!authLoading) {
+      if (!user) {
+        router.push('/login');
+      } else if (userType && userType !== 'customer') {
+        // Logged in, but not as a customer. Redirect them.
+        router.push(`/${userType}/dashboard`);
+      }
     }
-  }, [user, authLoading, router]);
+  }, [user, userType, authLoading, router]);
 
-  const loading = authLoading || locationLoading;
+  const loading = authLoading || locationLoading || userType !== 'customer';
 
   if (loading || !user) {
     return (

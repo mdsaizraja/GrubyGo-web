@@ -33,24 +33,26 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { user, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { user, userType, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { toast } = useToast();
   const [year, setYear] = useState(new Date().getFullYear());
   const router = useRouter();
+  
+  const partnerType = type.toLowerCase().replace(' ', '-') as 'seller' | 'delivery-partner' | 'admin';
 
   useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
   
   useEffect(() => {
-    if (user) {
+    if (user && userType === partnerType) {
         let path = '/';
         if (type === 'Seller') path = '/seller/dashboard';
         if (type === 'Delivery Partner') path = '/delivery-partner/dashboard';
         if (type === 'Admin') path = '/admin/dashboard';
         router.push(path);
     }
-  }, [user, type, router])
+  }, [user, userType, type, router, partnerType])
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,7 +65,7 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
         toast({ title: 'Sign Up Successful', description: 'Please log in.' });
         setIsSignUp(false);
       } else {
-        await signInWithEmail(email, password);
+        await signInWithEmail(email, password, partnerType);
         toast({ title: 'Login Successful' });
       }
     } catch (error: any) {
@@ -81,14 +83,10 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
     if (loading) return;
     setLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(partnerType);
       toast({ title: 'Login Successful' });
     } catch (error: any) {
-      toast({
-        title: 'Authentication Error',
-        description: error.message,
-        variant: 'destructive',
-      });
+      // Error handled in context
     } finally {
         setLoading(false);
     }

@@ -592,7 +592,7 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
 }
 
 export default function SellerDashboardPage() {
-  const { user, loading, logout } = useAuth();
+  const { user, userType, loading, logout } = useAuth();
   const router = useRouter();
   const [sellerData, setSellerData] = useState<SellerData | null | undefined>(undefined);
 
@@ -602,13 +602,16 @@ export default function SellerDashboardPage() {
   };
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/seller/login');
+    if (!loading) {
+        if (!user) {
+            router.push('/seller/login');
+        } else if (userType && userType !== 'seller') {
+            router.push(`/${userType}/dashboard`);
+        } else if (user) {
+            fetchSellerStatus(user.uid);
+        }
     }
-    if (user) {
-      fetchSellerStatus(user.uid);
-    }
-  }, [user, loading, router]);
+  }, [user, userType, loading, router]);
 
   const renderContent = () => {
     if (sellerData === undefined || loading) {
@@ -633,7 +636,7 @@ export default function SellerDashboardPage() {
     }
   };
 
-  if (loading || !user) {
+  if (loading || !user || userType !== 'seller') {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />

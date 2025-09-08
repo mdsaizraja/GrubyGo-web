@@ -9,16 +9,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Loader2 } from 'lucide-react';
 
 export default function DeliveryPartnerDashboardPage() {
-  const { user, loading, logout } = useAuth();
+  const { user, userType, loading, logout } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/delivery-partner/login');
+    if (!loading) {
+      if (!user) {
+        router.push('/delivery-partner/login');
+      } else if (userType && userType !== 'delivery-partner') {
+        router.push(`/${userType}/dashboard`);
+      }
     }
-  }, [user, loading, router]);
+  }, [user, userType, loading, router]);
 
-  if (loading || !user) {
+  if (loading || !user || userType !== 'delivery-partner') {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
