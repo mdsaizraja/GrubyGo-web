@@ -116,10 +116,10 @@ export default function LoginForm() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone Number</Label>
-                <div className="relative flex items-center">
-                  <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
-                  <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
-                  <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-4 w-full rounded-l-none border-l-0" />
+                <div className="flex items-center rounded-md border border-input focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+                  <Phone className="h-4 w-4 text-muted-foreground mx-3" />
+                  <span className="pr-2 text-sm text-muted-foreground border-r">+91</span>
+                  <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-4 w-full h-auto py-2 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                 </div>
               </div>
               <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
