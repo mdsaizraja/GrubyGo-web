@@ -1,13 +1,13 @@
 
 import { db, storage } from './firebase';
-import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export interface SellerData {
   uid: string;
   shopName: string;
   ownerName: string;
-  category: string;
+  category: 'grocery' | 'food' | 'pharmacy' | 'electronics' | string;
   phoneNumber: string;
   email: string;
   address: string;
@@ -59,6 +59,52 @@ export interface DeliveryPartnerData {
     termsAccepted: boolean;
 }
 
+// Product Base Interface
+export interface ProductBase {
+    id?: string;
+    sellerUid: string;
+    productName: string;
+    price: number;
+    productImage: string;
+    stockQuantity?: number;
+    shortDescription?: string;
+    createdAt: Timestamp;
+    category: 'grocery' | 'electronics' | 'food' | 'pharmacy';
+}
+
+// Grocery Product
+export interface GroceryProduct extends ProductBase {
+    category: 'grocery';
+    unitOfMeasure: string; // e.g., gm, kg, piece
+}
+
+// Electronics Product
+export interface ElectronicsProduct extends ProductBase {
+    category: 'electronics';
+    subcategory: string; // e.g., Mobile, Accessories
+    brand: string;
+    warrantyPeriod: string; // e.g., 1 year
+}
+
+// Food Product
+export interface FoodProduct extends ProductBase {
+    category: 'food';
+    restaurantName: string;
+    cuisine: string;
+    unitOfMeasure?: string; // e.g., for 1, for 2, 500g
+    availability: ('breakfast' | 'lunch' | 'dinner')[];
+}
+
+// Pharmacy Product
+export interface PharmacyProduct extends ProductBase {
+    category: 'pharmacy';
+    subcategory: string; // e.g., OTC, Prescription
+    prescriptionRequired: boolean;
+    manufacturer: string;
+}
+
+export type Product = GroceryProduct | ElectronicsProduct | FoodProduct | PharmacyProduct;
+
 
 // Upload a file to Firebase Storage and get the URL
 export const uploadFile = async (file: File, path: string): Promise<string> => {
@@ -66,6 +112,15 @@ export const uploadFile = async (file: File, path: string): Promise<string> => {
   const snapshot = await uploadBytes(storageRef, file);
   const downloadURL = await getDownloadURL(snapshot.ref);
   return downloadURL;
+};
+
+// Save a new product to Firestore
+export const saveProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
+    const productsCollection = collection(db, 'products');
+    await addDoc(productsCollection, {
+        ...productData,
+        createdAt: serverTimestamp(),
+    });
 };
 
 
@@ -146,3 +201,5 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
+
+    

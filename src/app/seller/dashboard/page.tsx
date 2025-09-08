@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { useLocation } from '@/hooks/use-location';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import Link from 'next/link';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -551,10 +552,12 @@ function ApprovedSellerDashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Button>View All Orders</Button>
-          <Button variant="outline">
-            <PackagePlus className="mr-2 h-4 w-4" />
-            Add New Product
-          </Button>
+          <Link href="/seller/products/new" passHref>
+            <Button variant="outline">
+              <PackagePlus className="mr-2 h-4 w-4" />
+              Add New Product
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -697,3 +700,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    

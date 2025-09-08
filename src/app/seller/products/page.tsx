@@ -1,0 +1,32 @@
+
+'use client';
+
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+
+export default function ProductsPage() {
+    const { user, userType, loading } = useAuth();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (!loading) {
+            if (!user || userType !== 'seller') {
+                router.push('/seller/login');
+            } else {
+                // For now, this page just redirects.
+                // In the future, it will list products.
+                router.push('/seller/dashboard');
+            }
+        }
+    }, [user, userType, loading, router]);
+
+    return (
+        <div className="flex h-screen w-screen items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+}
+
+    
