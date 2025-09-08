@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, MapPin, FileText, Bike, Hourglass, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useLocation } from '@/hooks/use-location';
 import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,7 +27,6 @@ function FileInput({ id, label, required, onChange, fileName }: { id: string; la
 
 function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const { toast } = useToast();
-  const { location, address, requestLocation, loading: locationLoading, error: locationError } = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [name, setName] = useState('');
@@ -41,21 +39,14 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [dlFile, setDlFile] = useState<File | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
 
-  useEffect(() => {
-    if (location && address) {
-      setFormAddress(address);
-      setLatitude(location.latitude);
-      setLongitude(location.longitude);
-      toast({ title: 'Location Captured', description: 'Address and coordinates have been populated.' });
-    }
-  }, [location, address, toast]);
-
   const validateForm = () => {
     const requiredFields: { [key: string]: any } = {
       'Full Name': name,
       'Age': age,
       'Phone Number': phoneNumber,
       'Address': formAddress,
+      'Latitude': latitude,
+      'Longitude': longitude,
       'Aadhaar Card': aadhaarFile,
       'Driving License': dlFile,
     };
@@ -159,11 +150,14 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
             <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="address">Full Address</Label>
                 <Textarea id="address" value={formAddress} onChange={e => setFormAddress(e.target.value)} required />
-                {locationError && <p className="text-xs text-destructive mt-1">{locationError}</p>}
-                <Button type="button" variant="outline" onClick={requestLocation} disabled={locationLoading}>
-                    {locationLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
-                    Fetch Current Location
-                </Button>
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="latitude">Latitude</Label>
+                <Input id="latitude" type="number" value={latitude} onChange={e => setLatitude(e.target.value)} required />
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="longitude">Longitude</Label>
+                <Input id="longitude" type="number" value={longitude} onChange={e => setLongitude(e.target.value)} required />
             </div>
             <FileInput id="aadhaar" label="Aadhaar Card" required onChange={e => setAadhaarFile(e.target.files?.[0] || null)} fileName={aadhaarFile?.name} />
             <FileInput id="dl" label="Driving License (DL)" required onChange={e => setDlFile(e.target.files?.[0] || null)} fileName={dlFile?.name} />
