@@ -1,0 +1,101 @@
+
+'use client';
+
+import Link from 'next/link';
+import { MapPin, Search, User, LogOut, Settings, ShoppingBag } from 'lucide-react';
+import Logo from './logo';
+import { Input } from './ui/input';
+import { Button } from './ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/hooks/use-auth';
+
+export default function Header() {
+  const { user, logout } = useAuth();
+
+  return (
+    <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          <div className="flex items-center space-x-4">
+            <Link href="/dashboard" passHref>
+              <div className="cursor-pointer">
+                <Logo />
+              </div>
+            </Link>
+            <div className="hidden sm:flex flex-col text-sm ml-4">
+              <div className="flex items-center font-semibold">
+                <span className="text-primary">Delivery in 10 mins</span>
+              </div>
+              <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer">
+                <span>Current Location</span>
+                <MapPin className="h-4 w-4 ml-1" />
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center">
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                  <Avatar className="h-10 w-10 border">
+                    {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName ?? 'User'} />}
+                    <AvatarFallback>
+                      <User className="h-5 w-5" />
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">My Account</p>
+                    {user?.email && (
+                       <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>
+                    )}
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
+                </DropdownMenuItem>
+                 <DropdownMenuItem>
+                  <ShoppingBag className="mr-2 h-4 w-4" />
+                  <span>Orders</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => logout()}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        <div className="flex items-center w-full pb-4">
+          <div className="w-full relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search for restaurants, cuisines, and dishes"
+              className="w-full pl-10 h-12 text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

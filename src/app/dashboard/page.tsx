@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import Header from '@/components/header';
 
 export default function CustomerDashboardPage() {
   const { user, loading, logout } = useAuth();
@@ -27,21 +28,25 @@ export default function CustomerDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader>
-          <CardTitle>Welcome, Customer!</CardTitle>
-          <CardDescription>You are successfully logged in.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Your user ID is: <span className="font-mono">{user.uid}</span>
-          </p>
-          <Button onClick={() => logout()} className="w-full">
-            Logout
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+      <main className="flex-grow p-4 sm:p-8">
+         <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
+          <Card className="w-full max-w-md shadow-lg">
+            <CardHeader>
+              <CardTitle>Welcome, Customer!</CardTitle>
+              <CardDescription>You are successfully logged in.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Your user ID is: <span className="font-mono">{user.uid}</span>
+              </p>
+              <Button onClick={() => logout()} className="w-full">
+                Logout
+              </Button>
+            </CardContent>
+          </Card>
+      </main>
     </div>
   );
 }
