@@ -15,7 +15,7 @@ function DetailItem({ label, value }: { label: string, value?: string | number |
     return (
         <div>
             <p className="text-sm font-medium text-muted-foreground">{label}</p>
-            <p className="text-base">{value}</p>
+            <p className="text-base break-words">{value}</p>
         </div>
     );
 }
@@ -25,8 +25,8 @@ function DocumentLink({ label, url }: { label: string, url?: string | null }) {
     return (
         <div>
             <p className="text-sm font-medium text-muted-foreground">{label}</p>
-            <Link href={url} target="_blank" rel="noopener noreferrer" className="text-base text-primary hover:underline flex items-center">
-                View Document <ExternalLink className="ml-2 h-4 w-4" />
+            <Link href={url} target="_blank" rel="noopener noreferrer" className="text-base text-primary hover:underline flex items-center break-all">
+                View Document <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
             </Link>
         </div>
     );
@@ -69,7 +69,7 @@ export default function SellerDetailPage() {
     
     if (!seller) {
         return (
-             <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-8">
+             <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
                 <Card>
                     <CardHeader>
                         <CardTitle>Error</CardTitle>
@@ -84,8 +84,8 @@ export default function SellerDetailPage() {
     }
 
     return (
-        <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-8">
-            <div className="w-full max-w-4xl space-y-8">
+        <div className="min-h-screen bg-background p-4 sm:p-6 md:p-8">
+            <div className="w-full max-w-4xl mx-auto space-y-6">
                 <div>
                      <Button variant="outline" onClick={() => router.back()}>
                         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -98,14 +98,14 @@ export default function SellerDetailPage() {
                         <CardTitle>{seller.shopName}</CardTitle>
                         <CardDescription>Application Details</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <DetailItem label="Owner Name" value={seller.ownerName} />
                         <DetailItem label="Shop Category" value={seller.category} />
                         <DetailItem label="Contact Email" value={seller.email} />
                         <DetailItem label="Contact Phone" value={seller.phoneNumber} />
                         <DetailItem label="Application Date" value={seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'} />
                         <DetailItem label="Status" value={seller.approvalStatus} />
-                         <div className="lg:col-span-3">
+                         <div className="sm:col-span-2 lg:col-span-3">
                             <DetailItem label="Address" value={seller.address} />
                          </div>
                     </CardContent>
@@ -116,7 +116,7 @@ export default function SellerDetailPage() {
                     <CardHeader>
                         <CardTitle>Category Specific Information</CardTitle>
                     </CardHeader>
-                     <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                     <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                          <DetailItem label="Cuisine Type" value={seller.cuisineType} />
                          <DetailItem label="Grocery Types" value={seller.groceryTypes} />
                          <DetailItem label="Pharmacy License" value={seller.licenseNumber} />
@@ -132,7 +132,7 @@ export default function SellerDetailPage() {
                     <CardHeader>
                         <CardTitle>Compliance Documents</CardTitle>
                     </CardHeader>
-                     <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                     <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <DetailItem label="PAN Number" value={seller.panNumber} />
                         <DetailItem label="GSTIN" value={seller.gstin} />
                         <DocumentLink label="Photo ID" url={seller.photoId} />
@@ -146,7 +146,7 @@ export default function SellerDetailPage() {
                     <CardHeader>
                         <CardTitle>Bank & Payment Details</CardTitle>
                     </CardHeader>
-                     <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                     <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <DetailItem label="Account Holder Name" value={seller.accountHolderName} />
                         <DetailItem label="Bank Account Number" value={seller.bankAccountNumber} />
                         <DetailItem label="Bank IFSC Code" value={seller.bankIfscCode} />
@@ -158,4 +158,3 @@ export default function SellerDetailPage() {
         </div>
     );
 }
-

@@ -21,7 +21,7 @@ function FileInput({ id, label, required, onChange, fileName }: { id: string; la
     <div className="space-y-2">
       <Label htmlFor={id}>{label}{required && <span className="text-destructive">*</span>}</Label>
       <Input id={id} type="file" onChange={onChange} required={required} className="file:text-primary file:font-medium" />
-      {fileName && <p className="text-sm text-muted-foreground">Selected file: <span className="font-medium text-foreground">{fileName}</span></p>}
+      {fileName && <p className="text-sm text-muted-foreground break-words">Selected: <span className="font-medium text-foreground">{fileName}</span></p>}
     </div>
   );
 }
@@ -185,7 +185,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   return (
     <Card className="w-full shadow-lg">
       <CardHeader>
-        <CardTitle>Seller Onboarding</CardTitle>
+        <CardTitle className="text-xl sm:text-2xl">Seller Onboarding</CardTitle>
         <CardDescription>Complete the following steps to register your business.</CardDescription>
         <div className="pt-2">
           <Progress value={(step / totalSteps) * 100} className="w-full" />
@@ -193,14 +193,14 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         </div>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmit}>
           
           {step === 1 && (
-            <>
-              <div className="md:col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="sm:col-span-2">
                  <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 1: Shop Details</h3>
               </div>
-              <div className="md:col-span-2 space-y-2">
+              <div className="sm:col-span-2 space-y-2">
                 <Label htmlFor="category">Shop Category</Label>
                 <Select onValueChange={setCategory} value={category} required>
                   <SelectTrigger id="category">
@@ -248,7 +248,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Label htmlFor="email">Contact Email</Label>
                     <Input id="email" type="email" value={user.email ?? ''} disabled />
                   </div>
-                  <div className="md:col-span-2 space-y-2">
+                  <div className="sm:col-span-2 space-y-2">
                     <Label htmlFor="address">Shop Address</Label>
                     <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
                   </div>
@@ -301,7 +301,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
-                        <div className="md:col-span-2 space-y-2">
+                        <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
                         </div>
@@ -309,12 +309,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     )}
                 </>
               )}
-            </>
+            </div>
           )}
 
           {step === 2 && (
-             <>
-                <div className="md:col-span-2">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className="sm:col-span-2">
                     <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 2: Business Compliance & Verification</h3>
                 </div>
                 <div className="space-y-2">
@@ -329,12 +329,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                 <FileInput id="shopLicense" label="Shop Registration / License" required onChange={e => setShopLicenseFile(e.target.files?.[0] || null)} fileName={shopLicenseFile?.name}/>
                 <FileInput id="selfie" label="Selfie Upload (optional)" onChange={e => setSelfieFile(e.target.files?.[0] || null)} fileName={selfieFile?.name} />
                 <FileInput id="cancelledCheque" label="Cancelled Cheque or Passbook" required onChange={e => setCancelledChequeFile(e.target.files?.[0] || null)} fileName={cancelledChequeFile?.name} />
-             </>
+             </div>
           )}
 
           {step === 3 && (
-             <>
-                <div className="md:col-span-2">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className="sm:col-span-2">
                     <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 3: Bank and Payment Details</h3>
                 </div>
                 <div className="space-y-2">
@@ -353,41 +353,41 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Label htmlFor="bankName">Bank Name (optional)</Label>
                     <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} />
                 </div>
-                <div className="md:col-span-2 space-y-2">
+                <div className="sm:col-span-2 space-y-2">
                     <Label htmlFor="upiId">UPI ID (optional)</Label>
                     <Input id="upiId" value={upiId} onChange={(e) => setUpiId(e.target.value)} />
                 </div>
-             </>
+             </div>
           )}
 
           {step === 4 && (
-              <>
-                <div className="md:col-span-2">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6">
+                <div className="col-span-1">
                     <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 4: Consent and Terms</h3>
                 </div>
-                <div className="md:col-span-2 flex items-center space-x-2">
-                    <Checkbox id="terms" checked={termsAccepted} onCheckedChange={(checked) => setTermsAccepted(!!checked)} />
+                <div className="col-span-1 flex items-start space-x-3">
+                    <Checkbox id="terms" checked={termsAccepted} onCheckedChange={(checked) => setTermsAccepted(!!checked)} className="mt-1"/>
                     <Label htmlFor="terms" className="text-sm font-normal">
                         I accept the <a href="#" className="underline text-primary">Terms & Conditions</a> and <a href="#" className="underline text-primary">Privacy Policy</a>.
                     </Label>
                 </div>
-              </>
+              </div>
           )}
 
-          <div className="md:col-span-2 flex justify-between mt-6">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-between mt-8">
             {step > 1 && (
-              <Button type="button" variant="outline" onClick={prevStep}>
+              <Button type="button" variant="outline" onClick={prevStep} className="w-full sm:w-auto mt-2 sm:mt-0">
                 Previous
               </Button>
             )}
-            <div />
+            <div className={step === 1 ? 'w-full' : ''}></div>
             {step < totalSteps && (
-              <Button type="button" onClick={nextStep}>
+              <Button type="button" onClick={nextStep} className="w-full sm:w-auto">
                 Next
               </Button>
             )}
             {step === totalSteps && (
-              <Button type="submit" className="w-full" disabled={isSubmitting || !termsAccepted}>
+              <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting || !termsAccepted}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save & Submit for Review
               </Button>
@@ -406,7 +406,7 @@ function AddProductsView() {
         <CardTitle>Manage Your Products</CardTitle>
         <CardDescription>Your application has been approved! You can now add products to your shop.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center text-center p-12">
+      <CardContent className="flex flex-col items-center justify-center text-center p-8 sm:p-12">
         <PackagePlus className="h-16 w-16 text-green-500 mb-4" />
         <h3 className="text-lg font-semibold">Start Adding Products</h3>
         <p className="text-muted-foreground mt-2 mb-6">Click the button below to start building your inventory.</p>
@@ -426,7 +426,7 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
       <CardHeader>
         <CardTitle>Application Status</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center text-center p-12">
+      <CardContent className="flex flex-col items-center justify-center text-center p-8 sm:p-12">
         {icon}
         <p className="text-lg font-medium">{message}</p>
       </CardContent>
@@ -485,15 +485,15 @@ export default function SellerDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-8">
+    <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-4xl">
         <Card className="w-full shadow-lg mb-8">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <CardTitle>Welcome, Seller!</CardTitle>
               <CardDescription>Your email is {user.email}</CardDescription>
             </div>
-            <Button onClick={() => logout('/seller/login')} variant="outline">
+            <Button onClick={() => logout('/seller/login')} variant="outline" className="w-full sm:w-auto">
               Logout
             </Button>
           </CardHeader>
@@ -504,5 +504,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    

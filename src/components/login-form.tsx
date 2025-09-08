@@ -102,16 +102,16 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div id="recaptcha-container" className="my-4"></div>
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-sm">
         <Logo className="mx-auto text-center" />
         <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
           Sign in to your account
         </h2>
       </div>
 
-      <div className="mt-8 w-full max-w-md">
+      <div className="mt-8 w-full max-w-sm">
         <Card>
           <CardHeader>
             <CardTitle>Customer Login</CardTitle>
@@ -174,13 +174,13 @@ export default function LoginForm() {
         </Card>
       </div>
 
-      <div className="mt-8 w-full max-w-md">
+      <div className="mt-8 w-full max-w-sm">
         <Card>
           <CardHeader>
             <CardTitle>Partner Login</CardTitle>
             <CardDescription>Are you a seller or a delivery partner?</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Link href="/seller/login" className="w-full">
               <Button variant="outline" className="w-full">
                 <Store className="mr-2 h-4 w-4" />
@@ -202,5 +202,3 @@ export default function LoginForm() {
     </div>
   );
 }
-
-    

@@ -22,9 +22,9 @@ export default function Header() {
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-20">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <Link href="/dashboard" passHref>
               <div className="cursor-pointer">
                 <Logo />
@@ -57,7 +57,7 @@ export default function Header() {
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">My Account</p>
                     {user?.email && (
-                       <p className="text-xs leading-none text-muted-foreground">
+                       <p className="text-xs leading-none text-muted-foreground break-all">
                         {user.email}
                       </p>
                     )}
@@ -90,7 +90,7 @@ export default function Header() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search for restaurants, cuisines, and dishes"
+              placeholder="Search restaurants, cuisines..."
               className="w-full pl-10 h-12 text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
             />
           </div>

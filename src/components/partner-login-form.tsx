@@ -95,15 +95,15 @@ export default function PartnerLoginForm({ type }: PartnerLoginFormProps) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-sm">
         <Logo className="mx-auto text-center" />
         <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
-          {isSignUp && type !== 'Admin' ? `Create your ${type} account` : `${type} Sign In`}
+          {isSignUp && type !== 'Admin' ? `Create ${type} Account` : `${type} Sign In`}
         </h2>
       </div>
 
-      <div className="mt-8 w-full max-w-md">
+      <div className="mt-8 w-full max-w-sm">
         <Card className="w-full shadow-lg">
           <CardHeader>
             <CardTitle>{type} Login</CardTitle>

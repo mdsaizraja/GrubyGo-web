@@ -88,15 +88,15 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-8">
+    <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-7xl">
-        <Card className="w-full shadow-lg mb-8">
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="w-full shadow-lg mb-6">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <CardTitle>Admin Dashboard</CardTitle>
               <CardDescription>Welcome, Admin! Your email is {user.email}</CardDescription>
             </div>
-            <Button onClick={() => logout('/admin/login')} variant="outline">
+            <Button onClick={() => logout('/admin/login')} variant="outline" className="w-full sm:w-auto">
               Logout
             </Button>
           </CardHeader>
@@ -117,15 +117,14 @@ export default function AdminDashboardPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Seller Name</TableHead>
+                      <TableHead>Seller</TableHead>
                       <TableHead>Shop Name</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Contact Email</TableHead>
-                      <TableHead>Contact Phone</TableHead>
-                      <TableHead>Application Date</TableHead>
-                      <TableHead className="text-center">Verification</TableHead>
+                      <TableHead className="hidden md:table-cell">Category</TableHead>
+                      <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                      <TableHead className="hidden lg:table-cell">Applied</TableHead>
+                      <TableHead className="text-center">Docs</TableHead>
                       <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-right w-[240px]">Actions</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -135,10 +134,9 @@ export default function AdminDashboardPage() {
                       <TableRow key={seller.uid}>
                         <TableCell className="font-medium">{seller.ownerName}</TableCell>
                         <TableCell>{seller.shopName}</TableCell>
-                        <TableCell className="capitalize">{seller.category}</TableCell>
-                        <TableCell>{seller.email}</TableCell>
-                        <TableCell>{seller.phoneNumber}</TableCell>
-                        <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
+                        <TableCell className="hidden md:table-cell capitalize">{seller.category}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{seller.email}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                         <TableCell className="text-center">
                            <Badge variant={verification.variant} className="capitalize">
                             {verification.text}
@@ -149,8 +147,8 @@ export default function AdminDashboardPage() {
                             {seller.approvalStatus}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex gap-2 justify-end">
+                        <TableCell>
+                          <div className="flex gap-2 justify-end flex-wrap">
                             <Link href={`/admin/seller/${seller.uid}`} passHref>
                                 <Button size="sm" variant="outline">
                                     View <ExternalLink className="ml-2 h-4 w-4" />
