@@ -104,12 +104,16 @@ export default function NewProductPage() {
     defaultValues: {
       productName: '',
       price: 0,
-      stockQuantity: '' as unknown as undefined,
+      stockQuantity: undefined,
       shortDescription: '',
-      // food
+      unitOfMeasure: '',
+      subcategory: '',
+      brand: '',
+      warrantyPeriod: '',
+      cuisine: '',
       availability: [],
-      // pharmacy
-      prescriptionRequired: false
+      prescriptionRequired: false,
+      manufacturer: '',
     },
   });
 
@@ -475,3 +479,5 @@ export default function NewProductPage() {
     </div>
   );
 }
+
+    
