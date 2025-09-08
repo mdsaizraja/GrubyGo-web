@@ -44,6 +44,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [groceryTypes, setGroceryTypes] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [services, setServices] = useState('');
+  const [electronicsTypes, setElectronicsTypes] = useState('');
   
   // Step 2: Compliance Info
   const [panNumber, setPanNumber] = useState('');
@@ -146,6 +147,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             if (openingTime) dataToSave.openingTime = openingTime;
             if (closingTime) dataToSave.closingTime = closingTime;
             if (closedDays) dataToSave.closedDays = closedDays;
+        } else if (category === 'electronics') {
+            if (electronicsTypes) dataToSave.electronicsTypes = electronicsTypes;
+            if (services) dataToSave.services = services;
+            if (openingTime) dataToSave.openingTime = openingTime;
+            if (closingTime) dataToSave.closingTime = closingTime;
+            if (closedDays) dataToSave.closedDays = closedDays;
         }
 
         await saveSellerData(user.uid, dataToSave);
@@ -210,6 +217,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <SelectItem value="food">Restaurant / Food Outlet</SelectItem>
                     <SelectItem value="grocery">Grocery Store</SelectItem>
                     <SelectItem value="pharmacy">Pharmacy</SelectItem>
+                    <SelectItem value="electronics">Electronics Store</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -303,6 +311,27 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
                         <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
+                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
+                        </div>
+                      </>
+                    )}
+                    {category === 'electronics' && (
+                       <>
+                        <div className="space-y-2">
+                          <Label htmlFor="electronicsTypes">Electronics Types (e.g., Mobiles, Laptops)</Label>
+                          <Input id="electronicsTypes" value={electronicsTypes} onChange={(e) => setElectronicsTypes(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                        </div>
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <div className="sm:col-span-2 space-y-2">
+                          <Label htmlFor="services">Services Offered (e.g., Repairs, Warranty)</Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
                         </div>
                       </>

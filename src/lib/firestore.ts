@@ -22,6 +22,7 @@ export interface SellerData {
   groceryTypes?: string;
   licenseNumber?: string;
   services?: string;
+  electronicsTypes?: string;
 
   // Step 2: Compliance Info
   panNumber?: string;
