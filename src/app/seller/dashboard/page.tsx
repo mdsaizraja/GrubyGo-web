@@ -9,13 +9,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin } from 'lucide-react';
+import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package } from 'lucide-react';
 import { saveSellerData, getSellerData, type SellerData, uploadFile } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { useLocation } from '@/hooks/use-location';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -90,30 +91,21 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         'Address': address,
         'Latitude': latitude,
         'Longitude': longitude,
+        'Opening Time': openingTime,
+        'Closing Time': closingTime,
+        'Closed Days': closedDays,
     };
 
     if (category === 'food') {
         requiredFields['Cuisine Type'] = cuisineType;
-        requiredFields['Opening Time'] = openingTime;
-        requiredFields['Closing Time'] = closingTime;
-        requiredFields['Closed Days'] = closedDays;
     } else if (category === 'grocery') {
         requiredFields['Grocery Types'] = groceryTypes;
-        requiredFields['Opening Time'] = openingTime;
-        requiredFields['Closing Time'] = closingTime;
-        requiredFields['Closed Days'] = closedDays;
     } else if (category === 'pharmacy') {
         requiredFields['License Number'] = licenseNumber;
         requiredFields['Services Offered'] = services;
-        requiredFields['Opening Time'] = openingTime;
-        requiredFields['Closing Time'] = closingTime;
-        requiredFields['Closed Days'] = closedDays;
     } else if (category === 'electronics') {
         requiredFields['Electronics Types'] = electronicsTypes;
         requiredFields['Services Offered'] = services;
-        requiredFields['Opening Time'] = openingTime;
-        requiredFields['Closing Time'] = closingTime;
-        requiredFields['Closed Days'] = closedDays;
     }
 
     for (const [fieldName, value] of Object.entries(requiredFields)) {
@@ -127,6 +119,11 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
     if (isValid && phoneNumber.length !== 10) {
       toast({title: "Invalid Phone Number", description: "Please enter a 10-digit phone number.", variant: "destructive"});
       isValid = false;
+    }
+    
+    if (isValid && (latitude === '' || longitude === '')) {
+        toast({ title: 'Missing Location', description: 'Please use the location capture button.', variant: 'destructive' });
+        isValid = false;
     }
 
     return isValid;
@@ -245,30 +242,21 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             bankName,
             upiId,
             gstin,
+            openingTime,
+            closingTime,
+            closedDays,
         };
 
         if (category === 'food') {
             dataToSave.cuisineType = cuisineType;
-            dataToSave.openingTime = openingTime;
-            dataToSave.closingTime = closingTime;
-            dataToSave.closedDays = closedDays;
         } else if (category === 'grocery') {
             dataToSave.groceryTypes = groceryTypes;
-            dataToSave.openingTime = openingTime;
-            dataToSave.closingTime = closingTime;
-            dataToSave.closedDays = closedDays;
         } else if (category === 'pharmacy') {
             dataToSave.licenseNumber = licenseNumber;
             dataToSave.services = services;
-            dataToSave.openingTime = openingTime;
-            dataToSave.closingTime = closingTime;
-            dataToSave.closedDays = closedDays;
         } else if (category === 'electronics') {
             dataToSave.electronicsTypes = electronicsTypes;
             dataToSave.services = services;
-            dataToSave.openingTime = openingTime;
-            dataToSave.closingTime = closingTime;
-            dataToSave.closedDays = closedDays;
         }
 
         await saveSellerData(user.uid, dataToSave);
@@ -376,6 +364,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                   <div className="sm:col-span-2 space-y-2">
                     <Label htmlFor="address">Shop Address <span className="text-destructive">*</span></Label>
                     <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
+                     {location && <p className="text-xs text-green-600 mt-1">Location captured successfully!</p>}
+                     {locationError && <p className="text-xs text-destructive mt-1">{locationError}</p>}
                   </div>
 
                   <div className="space-y-2">
@@ -393,42 +383,28 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                         {locationLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
                         Fetch Current Location & Address
                      </Button>
-                     {locationError && <p className="text-sm text-destructive mt-1">{locationError}</p>}
                   </div>
+                   <div className="space-y-2">
+                        <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
+                        <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
+                        <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                    </div>
+                    <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
 
                    {category === 'food' && (
-                      <>
-                        <div className="space-y-2">
-                          <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian) <span className="text-destructive">*</span></Label>
-                          <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
-                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
-                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-                        </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
-                      </>
+                      <div className="space-y-2">
+                        <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian) <span className="text-destructive">*</span></Label>
+                        <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
+                      </div>
                     )}
                     {category === 'grocery' && (
-                      <>
-                        <div className="space-y-2">
-                          <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce) <span className="text-destructive">*</span></Label>
-                          <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
-                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
-                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-                        </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
-                      </>
+                      <div className="space-y-2">
+                        <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce) <span className="text-destructive">*</span></Label>
+                        <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
+                      </div>
                     )}
                     {category === 'pharmacy' && (
                        <>
@@ -436,15 +412,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="licenseNumber">Pharmacy License Number <span className="text-destructive">*</span></Label>
                           <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
                         </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
-                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
-                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-                        </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Prescription, OTC) <span className="text-destructive">*</span></Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
@@ -457,14 +424,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="electronicsTypes">Electronics Types (e.g., Mobiles, Laptops) <span className="text-destructive">*</span></Label>
                           <Input id="electronicsTypes" value={electronicsTypes} onChange={(e) => setElectronicsTypes(e.target.value)} required />
                         </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
-                          <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
-                        </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Repairs, Warranty) <span className="text-destructive">*</span></Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
@@ -563,20 +522,87 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   );
 }
 
-function AddProductsView() {
+function ApprovedSellerDashboard() {
+
+  const summaryCards = [
+    { title: "Total Revenue", value: "₹1,25,430", icon: <DollarSign /> },
+    { title: "Total Orders", value: "8,210", icon: <ShoppingCart /> },
+    { title: "Products Listed", value: "150", icon: <Package /> },
+    { title: "Pending Orders", value: "32", icon: <Hourglass /> },
+  ];
+
+  const recentOrders = [
+    { orderId: "#GRB-89345", customer: "Rohan Sharma", date: "2024-07-28", amount: "₹850", status: "Delivered" },
+    { orderId: "#GRB-89344", customer: "Priya Singh", date: "2024-07-28", amount: "₹1,200", status: "Delivered" },
+    { orderId: "#GRB-89343", customer: "Amit Patel", date: "2024-07-27", amount: "₹450", status: "Processing" },
+    { orderId: "#GRB-89342", customer: "Sneha Reddy", date: "2024-07-27", amount: "₹2,100", status: "Delivered" },
+    { orderId: "#GRB-89341", customer: "Vikram Kumar", date: "2024-07-26", amount: "₹600", status: "Cancelled" },
+  ]
+
+
   return (
-    <Card className="w-full shadow-lg">
-      <CardHeader>
-        <CardTitle>Manage Your Products</CardTitle>
-        <CardDescription>Your application has been approved! You can now add products to your shop.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center text-center p-8 sm:p-12">
-        <PackagePlus className="h-16 w-16 text-green-500 mb-4" />
-        <h3 className="text-lg font-semibold">Start Adding Products</h3>
-        <p className="text-muted-foreground mt-2 mb-6">Click the button below to start building your inventory.</p>
-        <Button>Add New Product</Button>
-      </CardContent>
-    </Card>
+    <div className="w-full space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Your Dashboard</h2>
+          <p className="text-muted-foreground">
+            Here's a summary of your shop's activity.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button>View All Orders</Button>
+          <Button variant="outline">
+            <PackagePlus className="mr-2 h-4 w-4" />
+            Add New Product
+          </Button>
+        </div>
+      </div>
+
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {summaryCards.map((card, index) => (
+          <Card key={index}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
+              <div className="text-muted-foreground">{card.icon}</div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{card.value}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Recent Orders</CardTitle>
+          <CardDescription>A list of your 5 most recent orders.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order ID</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead className="hidden md:table-cell">Date</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {recentOrders.map((order) => (
+                <TableRow key={order.orderId}>
+                  <TableCell className="font-medium">{order.orderId}</TableCell>
+                  <TableCell>{order.customer}</TableCell>
+                  <TableCell className="hidden md:table-cell">{order.date}</TableCell>
+                  <TableCell className="text-right">{order.amount}</TableCell>
+                  <TableCell className="text-center">{order.status}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 
@@ -633,7 +659,7 @@ export default function SellerDashboardPage() {
     }
     switch (sellerData.approvalStatus) {
       case 'approved':
-        return <AddProductsView />;
+        return <ApprovedSellerDashboard />;
       case 'pending':
         return <StatusCard status="pending" message="Your application is under review. We'll notify you soon." />;
       case 'rejected':
@@ -652,12 +678,12 @@ export default function SellerDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-4xl">
-        <Card className="w-full shadow-lg mb-8">
+    <div className="flex min-h-screen flex-col items-center bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-7xl">
+        <Card className="w-full shadow-lg mb-8 bg-card">
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <CardTitle>Welcome, Seller!</CardTitle>
+               <CardTitle>Welcome, {sellerData?.shopName || 'Seller'}!</CardTitle>
               <CardDescription>Your email is {user.email}</CardDescription>
             </div>
             <Button onClick={() => logout('/seller/login')} variant="outline" className="w-full sm:w-auto">
