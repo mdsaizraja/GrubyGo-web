@@ -31,21 +31,7 @@ export default function CustomerDashboardPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
       <main className="flex-grow p-4 sm:p-6 md:p-8">
-         <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
-          <Card className="w-full max-w-md mx-auto sm:mx-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Welcome, Customer!</CardTitle>
-              <CardDescription>You are successfully logged in.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground break-words">
-                Your user ID is: <span className="font-mono">{user.uid}</span>
-              </p>
-              <Button onClick={() => logout()} className="w-full">
-                Logout
-              </Button>
-            </CardContent>
-          </Card>
+        {/* Content cleared as requested */}
       </main>
     </div>
   );
