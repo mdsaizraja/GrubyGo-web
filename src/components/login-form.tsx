@@ -100,101 +100,103 @@ export default function LoginForm() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div id="recaptcha-container" className="my-4"></div>
-      <div className="w-full max-w-sm">
-        <Logo className="mx-auto text-center" />
-        <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
-          Sign in to your account
-        </h2>
-      </div>
+      <div className="w-full max-w-sm mx-auto">
+        <div className="w-full">
+            <Logo className="mx-auto text-center" />
+            <h2 className="mt-6 text-center text-xl sm:text-2xl font-semibold text-foreground/80">
+              Sign in to your account
+            </h2>
+        </div>
 
-      <div className="mt-8 w-full max-w-sm">
-        <Card>
-          <CardHeader>
-            <CardTitle>Customer Login</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!confirmationResult ? (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone Number</Label>
-                   <div className="relative flex items-center">
-                    <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
-                    <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
-                    <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-4 w-full rounded-l-none border-l-0" />
-                  </div>
+        <div className="mt-8 w-full">
+            <Card>
+            <CardHeader>
+                <CardTitle>Customer Login</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {!confirmationResult ? (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <div className="relative flex items-center">
+                        <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
+                        <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
+                        <Input id="phone" type="tel" placeholder="98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} className="pl-4 w-full rounded-l-none border-l-0" />
+                    </div>
+                    </div>
+                    <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
+                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Send Code
+                    </Button>
                 </div>
-                <Button type="button" className="w-full" onClick={handlePhoneSignIn} disabled={loading}>
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Send Code
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="otp">Enter OTP</Label>
-                  <div className="relative">
-                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="otp" type="text" placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} className="pl-10"/>
-                  </div>
+                ) : (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                    <Label htmlFor="otp">Enter OTP</Label>
+                    <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="otp" type="text" placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} className="pl-10"/>
+                    </div>
+                    </div>
+                    <Button type="button" className="w-full" onClick={handleOtpSubmit} disabled={loading}>
+                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Verify OTP
+                    </Button>
                 </div>
-                <Button type="button" className="w-full" onClick={handleOtpSubmit} disabled={loading}>
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Verify OTP
+                )}
+
+                <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                </div>
+                </div>
+                <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+                {loading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <GoogleIcon className="mr-2 h-4 w-4" />
+                )}
+                Sign in with Google
                 </Button>
-              </div>
-            )}
+                <p className="mt-2 text-xs text-center text-gray-600">
+                By signing in, you agree to our{' '}
+                <Link href="#" className="font-medium text-primary hover:text-primary/90">
+                    Terms of Service
+                </Link>
+                </p>
+            </CardContent>
+            </Card>
+        </div>
 
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <GoogleIcon className="mr-2 h-4 w-4" />
-              )}
-              Sign in with Google
-            </Button>
-            <p className="mt-2 text-xs text-center text-gray-600">
-              By signing in, you agree to our{' '}
-              <Link href="#" className="font-medium text-primary hover:text-primary/90">
-                Terms of Service
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
+        <div className="mt-8 w-full">
+            <Card>
+            <CardHeader>
+                <CardTitle>Partner Login</CardTitle>
+                <CardDescription>Are you a seller or a delivery partner?</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link href="/seller/login" className="w-full">
+                <Button variant="outline" className="w-full">
+                    <Store className="mr-2 h-4 w-4" />
+                    Seller
+                </Button>
+                </Link>
+                <Link href="/delivery-partner/login" className="w-full">
+                <Button variant="outline" className="w-full">
+                    <Bike className="mr-2 h-4 w-4" />
+                    Delivery
+                </Button>
+                </Link>
+            </CardContent>
+            </Card>
+        </div>
+        <p className="mt-8 text-center text-sm text-gray-500">
+            &copy; {year} GrubyGo. All rights reserved.
+        </p>
       </div>
-
-      <div className="mt-8 w-full max-w-sm">
-        <Card>
-          <CardHeader>
-            <CardTitle>Partner Login</CardTitle>
-            <CardDescription>Are you a seller or a delivery partner?</CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Link href="/seller/login" className="w-full">
-              <Button variant="outline" className="w-full">
-                <Store className="mr-2 h-4 w-4" />
-                Seller
-              </Button>
-            </Link>
-            <Link href="/delivery-partner/login" className="w-full">
-              <Button variant="outline" className="w-full">
-                <Bike className="mr-2 h-4 w-4" />
-                Delivery
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-      <p className="mt-8 text-center text-sm text-gray-500">
-        &copy; {year} GrubyGo. All rights reserved.
-      </p>
     </div>
   );
 }
