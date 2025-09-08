@@ -57,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         variant: 'destructive',
       });
       console.error("Google Sign-In Error:", error);
+      // Re-throw the error so the calling component knows about the failure
+      throw error;
     }
   };
   
