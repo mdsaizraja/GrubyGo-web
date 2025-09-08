@@ -23,28 +23,22 @@ export default function Header() {
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="relative flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-20">
           
-          {/* Left aligned logo on all screen sizes */}
-          <div className="flex items-center">
+          {/* Left-aligned content */}
+          <div className="flex items-center gap-4">
              <Link href="/dashboard" passHref>
                 <div className="cursor-pointer">
                   <Logo />
                 </div>
               </Link>
-          </div>
-
-          {/* Centered on Desktop, Left-aligned on Mobile */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:relative md:left-auto md:top-auto md:-translate-x-0 md:-translate-y-0">
-             <div className="flex flex-col items-center py-1">
-                <div className="flex flex-col text-sm -mt-1 py-1 items-center">
-                  <div className="flex items-center font-semibold">
-                    <span className="text-primary text-xs">Delivery in 10 mins</span>
-                  </div>
-                  <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
-                    <span>Current Location</span>
-                    <MapPin className="h-3 w-3 ml-1" />
-                  </div>
+             <div className="hidden md:flex flex-col items-start">
+                <div className="flex items-center font-semibold">
+                  <span className="text-primary text-xs">Delivery in 10 mins</span>
+                </div>
+                <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
+                  <span>Current Location</span>
+                  <MapPin className="h-3 w-3 ml-1" />
                 </div>
             </div>
           </div>
@@ -93,6 +87,16 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+        </div>
+        {/* Mobile-only location/delivery */}
+        <div className="flex md:hidden flex-col items-start pb-4 -mt-4">
+            <div className="flex items-center font-semibold">
+              <span className="text-primary text-xs">Delivery in 10 mins</span>
+            </div>
+            <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
+              <span>Current Location</span>
+              <MapPin className="h-3 w-3 ml-1" />
+            </div>
         </div>
         <div className="flex items-center w-full pb-4">
           <div className="w-full relative">
