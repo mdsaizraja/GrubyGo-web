@@ -85,52 +85,73 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
     toast({ title: 'Submitting...', description: 'Uploading documents and saving your application. Please wait.' });
 
     try {
-      // Create a list of all files to upload
-      const uploadPromises: Promise<string | undefined>[] = [
-        uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`),
-        uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`),
-        uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`),
-        selfieFile ? uploadFile(selfieFile, `sellers/${user.uid}/selfie-${selfieFile.name}`) : Promise.resolve(undefined),
-      ];
+        const uploadPromises: Promise<{name: string, url: string}>[] = [];
 
-      // Wait for all uploads to complete
-      const [photoIdUrl, shopLicenseUrl, cancelledChequeUrl, selfieUrl] = await Promise.all(uploadPromises);
+        const addUpload = (file: File | null, name: string) => {
+            if (file) {
+                const path = `sellers/${user.uid}/${name}-${file.name}`;
+                uploadPromises.push(
+                    uploadFile(file, path).then(url => ({ name, url }))
+                );
+            }
+        };
 
-      const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
-        // Step 1
-        shopName,
-        ownerName,
-        category,
-        phoneNumber: `+91${phoneNumber}`,
-        address,
-        email: user.email!,
-        cuisineType: category === 'food' ? cuisineType : undefined,
-        openingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? openingTime : undefined,
-        closingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? closingTime : undefined,
-        closedDays: ['food', 'pharmacy', 'grocery'].includes(category) ? closedDays : undefined,
-        groceryTypes: category === 'grocery' ? groceryTypes : undefined,
-        licenseNumber: category === 'pharmacy' ? licenseNumber : undefined,
-        services: category === 'pharmacy' ? services : undefined,
-        // Step 2
-        panNumber,
-        gstin,
-        photoId: photoIdUrl,
-        shopLicense: shopLicenseUrl,
-        selfie: selfieUrl,
-        cancelledCheque: cancelledChequeUrl,
-        // Step 3
-        accountHolderName,
-        bankAccountNumber,
-        bankIfscCode,
-        bankName,
-        upiId,
-        // Step 4
-        termsAccepted,
-      };
-      
-      await saveSellerData(user.uid, sellerData);
-      toast({ title: 'Success', description: 'Your application has been submitted and is under review.' });
-      onSave();
+        addUpload(photoIdFile, 'photoId');
+        addUpload(shopLicenseFile, 'shopLicense');
+        addUpload(cancelledChequeFile, 'cancelledCheque');
+        addUpload(selfieFile, 'selfie');
+
+        const uploadedFiles = await Promise.all(uploadPromises);
+
+        const urls = uploadedFiles.reduce((acc, curr) => {
+            acc[curr.name] = curr.url;
+            return acc;
+        }, {} as { [key: string]: string });
+
+        const dataToSave: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
+            shopName,
+            ownerName,
+            category,
+            phoneNumber: `+91${phoneNumber}`,
+            address,
+            email: user.email!,
+            panNumber,
+            accountHolderName,
+            bankAccountNumber,
+            bankIfscCode,
+            termsAccepted,
+            photoId: urls.photoId,
+            shopLicense: urls.shopLicense,
+            cancelledCheque: urls.cancelledCheque,
+        };
+
+        if (gstin) dataToSave.gstin = gstin;
+        if (urls.selfie) dataToSave.selfie = urls.selfie;
+        if (bankName) dataToSave.bankName = bankName;
+        if (upiId) dataToSave.upiId = upiId;
+
+        if (category === 'food') {
+            if (cuisineType) dataToSave.cuisineType = cuisineType;
+            if (openingTime) dataToSave.openingTime = openingTime;
+            if (closingTime) dataToSave.closingTime = closingTime;
+            if (closedDays) dataToSave.closedDays = closedDays;
+        } else if (category === 'grocery') {
+            if (groceryTypes) dataToSave.groceryTypes = groceryTypes;
+            if (openingTime) dataToSave.openingTime = openingTime;
+            if (closingTime) dataToSave.closingTime = closingTime;
+            if (closedDays) dataToSave.closedDays = closedDays;
+        } else if (category === 'pharmacy') {
+            if (licenseNumber) dataToSave.licenseNumber = licenseNumber;
+            if (services) dataToSave.services = services;
+            if (openingTime) dataToSave.openingTime = openingTime;
+            if (closingTime) dataToSave.closingTime = closingTime;
+            if (closedDays) dataToSave.closedDays = closedDays;
+        }
+
+        await saveSellerData(user.uid, dataToSave);
+        toast({ title: 'Success', description: 'Your application has been submitted and is under review.' });
+        onSave();
+
     } catch (error) {
       console.error('Error saving seller data:', error);
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
@@ -483,3 +504,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    

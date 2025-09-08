@@ -54,17 +54,8 @@ export const uploadFile = async (file: File, path: string): Promise<string> => {
 // Save seller data to Firestore
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
-  // Explicitly remove undefined keys before sending to Firestore
-  const cleanData: { [key: string]: any } = {};
-  for (const key in data) {
-    if ((data as any)[key] !== undefined) {
-      cleanData[key] = (data as any)[key];
-    }
-  }
-
-
   await setDoc(sellerRef, {
-    ...cleanData,
+    ...data,
     approvalStatus: 'pending',
     submittedAt: serverTimestamp(),
   }, { merge: true });
@@ -98,3 +89,5 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
+
+    
