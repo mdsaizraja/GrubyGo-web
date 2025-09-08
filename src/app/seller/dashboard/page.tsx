@@ -68,6 +68,28 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
       setIsSubmitting(false);
     }
   };
+  
+  const ClosedDaysSelect = ({ value, onChange }: { value: string, onChange: (value: string) => void }) => (
+    <div className="space-y-2">
+      <Label htmlFor="closedDays">Closed Days</Label>
+      <Select onValueChange={onChange} value={value}>
+        <SelectTrigger id="closedDays">
+          <SelectValue placeholder="Select closed day" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Open 7 Days">Open 7 Days</SelectItem>
+          <SelectItem value="Sunday">Sunday</SelectItem>
+          <SelectItem value="Monday">Monday</SelectItem>
+          <SelectItem value="Tuesday">Tuesday</SelectItem>
+          <SelectItem value="Wednesday">Wednesday</SelectItem>
+          <SelectItem value="Thursday">Thursday</SelectItem>
+          <SelectItem value="Friday">Friday</SelectItem>
+          <SelectItem value="Saturday">Saturday</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+
 
   const renderCategorySpecificFields = () => {
     switch (category) {
@@ -86,10 +108,7 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Label htmlFor="closingTime">Closing Time</Label>
               <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
-              <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
-            </div>
+            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
           </>
         );
       case 'grocery':
@@ -107,10 +126,7 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Label htmlFor="closingTime">Closing Time</Label>
               <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
-              <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
-            </div>
+            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
           </>
         );
       case 'pharmacy':
@@ -128,10 +144,7 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               <Label htmlFor="closingTime">Closing Time</Label>
               <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
             </div>
-             <div className="space-y-2">
-                <Label htmlFor="closedDays">Closed Days (e.g., Sunday)</Label>
-                <Input id="closedDays" value={closedDays} onChange={(e) => setClosedDays(e.target.value)} />
-            </div>
+            <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
               <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
