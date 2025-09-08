@@ -25,22 +25,22 @@ export interface SellerData {
   electronicsTypes?: string;
 
   // Step 2: Compliance Info
-  panNumber?: string;
-  gstin?: string;
-  photoId?: string; // Will store URL
-  shopLicense?: string; // Will store URL
-  selfie?: string; // Will store URL
-  cancelledCheque?: string; // Will store URL
+  panNumber: string;
+  gstin: string;
+  photoId: string; // Will store URL
+  shopLicense: string; // Will store URL
+  selfie: string; // Will store URL
+  cancelledCheque: string; // Will store URL
 
   // Step 3: Bank Details
-  accountHolderName?: string;
-  bankAccountNumber?: string;
-  bankIfscCode?: string;
-  bankName?: string;
-  upiId?: string;
+  accountHolderName: string;
+  bankAccountNumber: string;
+  bankIfscCode: string;
+  bankName: string;
+  upiId: string;
 
   // Step 4: Consent
-  termsAccepted?: boolean;
+  termsAccepted: boolean;
 }
 
 // Upload a file to Firebase Storage and get the URL
@@ -90,5 +90,7 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
+
+    
 
     

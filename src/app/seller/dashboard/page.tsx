@@ -77,8 +77,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       return;
     }
 
-    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile) {
-      toast({ title: 'Missing Documents', description: 'Please upload all required documents: Photo ID, Shop License, and Cancelled Cheque.', variant: 'destructive' });
+    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile || !selfieFile) {
+      toast({ title: 'Missing Documents', description: 'Please upload all required documents: Photo ID, Shop License, Selfie and Cancelled Cheque.', variant: 'destructive' });
       return;
     }
     
@@ -124,35 +124,34 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             photoId: urls.photoId,
             shopLicense: urls.shopLicense,
             cancelledCheque: urls.cancelledCheque,
+            selfie: urls.selfie,
+            bankName,
+            upiId,
+            gstin,
         };
 
-        if (gstin) dataToSave.gstin = gstin;
-        if (urls.selfie) dataToSave.selfie = urls.selfie;
-        if (bankName) dataToSave.bankName = bankName;
-        if (upiId) dataToSave.upiId = upiId;
-
         if (category === 'food') {
-            if (cuisineType) dataToSave.cuisineType = cuisineType;
-            if (openingTime) dataToSave.openingTime = openingTime;
-            if (closingTime) dataToSave.closingTime = closingTime;
-            if (closedDays) dataToSave.closedDays = closedDays;
+            dataToSave.cuisineType = cuisineType;
+            dataToSave.openingTime = openingTime;
+            dataToSave.closingTime = closingTime;
+            dataToSave.closedDays = closedDays;
         } else if (category === 'grocery') {
-            if (groceryTypes) dataToSave.groceryTypes = groceryTypes;
-            if (openingTime) dataToSave.openingTime = openingTime;
-            if (closingTime) dataToSave.closingTime = closingTime;
-            if (closedDays) dataToSave.closedDays = closedDays;
+            dataToSave.groceryTypes = groceryTypes;
+            dataToSave.openingTime = openingTime;
+            dataToSave.closingTime = closingTime;
+            dataToSave.closedDays = closedDays;
         } else if (category === 'pharmacy') {
-            if (licenseNumber) dataToSave.licenseNumber = licenseNumber;
-            if (services) dataToSave.services = services;
-            if (openingTime) dataToSave.openingTime = openingTime;
-            if (closingTime) dataToSave.closingTime = closingTime;
-            if (closedDays) dataToSave.closedDays = closedDays;
+            dataToSave.licenseNumber = licenseNumber;
+            dataToSave.services = services;
+            dataToSave.openingTime = openingTime;
+            dataToSave.closingTime = closingTime;
+            dataToSave.closedDays = closedDays;
         } else if (category === 'electronics') {
-            if (electronicsTypes) dataToSave.electronicsTypes = electronicsTypes;
-            if (services) dataToSave.services = services;
-            if (openingTime) dataToSave.openingTime = openingTime;
-            if (closingTime) dataToSave.closingTime = closingTime;
-            if (closedDays) dataToSave.closedDays = closedDays;
+            dataToSave.electronicsTypes = electronicsTypes;
+            dataToSave.services = services;
+            dataToSave.openingTime = openingTime;
+            dataToSave.closingTime = closingTime;
+            dataToSave.closedDays = closedDays;
         }
 
         await saveSellerData(user.uid, dataToSave);
@@ -168,10 +167,10 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
     }
   };
 
-  const ClosedDaysSelect = ({ value, onChange }: { value: string, onChange: (value: string) => void }) => (
+  const ClosedDaysSelect = ({ value, onChange, required }: { value: string, onChange: (value: string) => void, required?: boolean }) => (
     <div className="space-y-2">
-      <Label htmlFor="closedDays">Closed Days</Label>
-      <Select onValueChange={onChange} value={value}>
+      <Label htmlFor="closedDays">Closed Days{required && <span className="text-destructive">*</span>}</Label>
+      <Select onValueChange={onChange} value={value} required={required}>
         <SelectTrigger id="closedDays">
           <SelectValue placeholder="Select closed day" />
         </SelectTrigger>
@@ -274,7 +273,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="closingTime">Closing Time</Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                       </>
                     )}
                     {category === 'grocery' && (
@@ -291,7 +290,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="closingTime">Closing Time</Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                       </>
                     )}
                     {category === 'pharmacy' && (
@@ -308,10 +307,10 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="closingTime">Closing Time</Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
-                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
+                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
                         </div>
                       </>
                     )}
@@ -329,10 +328,10 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Label htmlFor="closingTime">Closing Time</Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
-                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} />
+                        <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="services">Services Offered (e.g., Repairs, Warranty)</Label>
-                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} />
+                          <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
                         </div>
                       </>
                     )}
@@ -351,12 +350,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Input id="panNumber" value={panNumber} onChange={(e) => setPanNumber(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="gstin">GSTIN (if applicable)</Label>
-                    <Input id="gstin" value={gstin} onChange={(e) => setGstin(e.target.value)} />
+                    <Label htmlFor="gstin">GSTIN</Label>
+                    <Input id="gstin" value={gstin} onChange={(e) => setGstin(e.target.value)} required />
                 </div>
                 <FileInput id="photoId" label="Photo ID (Aadhaar, Voter ID, PAN)" required onChange={e => setPhotoIdFile(e.target.files?.[0] || null)} fileName={photoIdFile?.name} />
                 <FileInput id="shopLicense" label="Shop Registration / License" required onChange={e => setShopLicenseFile(e.target.files?.[0] || null)} fileName={shopLicenseFile?.name}/>
-                <FileInput id="selfie" label="Selfie Upload (optional)" onChange={e => setSelfieFile(e.target.files?.[0] || null)} fileName={selfieFile?.name} />
+                <FileInput id="selfie" label="Selfie Upload" required onChange={e => setSelfieFile(e.target.files?.[0] || null)} fileName={selfieFile?.name} />
                 <FileInput id="cancelledCheque" label="Cancelled Cheque or Passbook" required onChange={e => setCancelledChequeFile(e.target.files?.[0] || null)} fileName={cancelledChequeFile?.name} />
              </div>
           )}
@@ -379,12 +378,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Input id="bankIfscCode" value={bankIfscCode} onChange={(e) => setBankIfscCode(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="bankName">Bank Name (optional)</Label>
-                    <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} />
+                    <Label htmlFor="bankName">Bank Name</Label>
+                    <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} required />
                 </div>
                 <div className="sm:col-span-2 space-y-2">
-                    <Label htmlFor="upiId">UPI ID (optional)</Label>
-                    <Input id="upiId" value={upiId} onChange={(e) => setUpiId(e.target.value)} />
+                    <Label htmlFor="upiId">UPI ID</Label>
+                    <Input id="upiId" value={upiId} onChange={(e) => setUpiId(e.target.value)} required />
                 </div>
              </div>
           )}
@@ -533,3 +532,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    
