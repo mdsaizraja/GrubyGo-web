@@ -10,7 +10,6 @@ export interface SellerData {
   phoneNumber: string;
   email: string;
   address: string;
-  gstNumber?: string;
   approvalStatus: 'pending' | 'approved' | 'rejected';
   submittedAt: Timestamp;
 
@@ -65,5 +64,3 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
         approvalStatus: status
     });
 };
-
-    

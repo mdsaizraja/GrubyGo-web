@@ -24,7 +24,6 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [ownerName, setOwnerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
-  const [gstNumber, setGstNumber] = useState('');
 
   // Category-specific fields
   const [cuisineType, setCuisineType] = useState('');
@@ -51,7 +50,6 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
         phoneNumber,
         address,
         email: user.email!,
-        gstNumber,
         cuisineType: category === 'food' ? cuisineType : undefined,
         openingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? openingTime : undefined,
         closingTime: ['food', 'pharmacy', 'grocery'].includes(category) ? closingTime : undefined,
@@ -191,11 +189,6 @@ function ShopDetailsForm({ user, onSave }: { user: any, onSave: () => void }) {
               </div>
               
               {renderCategorySpecificFields()}
-              
-              <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="gstNumber">GST No (Optional)</Label>
-                <Input id="gstNumber" value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} />
-              </div>
 
               <div className="md:col-span-2">
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -316,5 +309,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    
