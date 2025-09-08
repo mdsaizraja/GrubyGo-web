@@ -56,7 +56,7 @@ export default function AdminDashboardPage() {
     }
   };
   
-  const getStatusVariant = (status: 'pending' | 'approved' | 'rejected') => {
+  const getStatusVariant = (status: 'pending' | 'approved' | 'rejected'): 'secondary' | 'default' | 'destructive' => {
     switch (status) {
       case 'approved':
         return 'default';
@@ -65,21 +65,18 @@ export default function AdminDashboardPage() {
       case 'rejected':
         return 'destructive';
       default:
-        return 'outline';
+        return 'secondary';
     }
   }
-
-  const DocumentLink = ({ url }: { url?: string }) => {
-    if (!url) return <span className="text-muted-foreground">N/A</span>;
-    return (
-      <Link href={url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-        <span className="flex items-center gap-1">
-            View
-            <ExternalLink className="h-3 w-3" />
-        </span>
-      </Link>
-    );
-  };
+  
+  const getVerificationStatus = (seller: SellerData): {text: string, variant: "default" | "secondary" | "destructive"} => {
+      const requiredDocs = [seller.photoId, seller.shopLicense, seller.cancelledCheque];
+      const isComplete = requiredDocs.every(doc => !!doc);
+      if (isComplete) {
+          return {text: "Complete", variant: "default"}
+      }
+      return {text: "Incomplete", variant: "destructive"}
+  }
 
 
   if (loading || !user) {
@@ -120,35 +117,33 @@ export default function AdminDashboardPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[150px]">Shop Name</TableHead>
-                      <TableHead>Owner Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Phone</TableHead>
-                      <TableHead>PAN</TableHead>
-                      <TableHead>Bank Acc Name</TableHead>
-                      <TableHead>Photo ID</TableHead>
-                      <TableHead>Shop License</TableHead>
-                      <TableHead>Selfie</TableHead>
-                      <TableHead>Cheque</TableHead>
-                      <TableHead>Submitted At</TableHead>
+                      <TableHead>Seller Name</TableHead>
+                      <TableHead>Shop Name</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Contact Email</TableHead>
+                      <TableHead>Contact Phone</TableHead>
+                      <TableHead>Application Date</TableHead>
+                      <TableHead className="text-center">Verification</TableHead>
                       <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-right w-[180px]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sellers.map((seller) => (
+                    {sellers.map((seller) => {
+                      const verification = getVerificationStatus(seller);
+                      return (
                       <TableRow key={seller.uid}>
-                        <TableCell className="font-medium">{seller.shopName}</TableCell>
-                        <TableCell>{seller.ownerName}</TableCell>
+                        <TableCell className="font-medium">{seller.ownerName}</TableCell>
+                        <TableCell>{seller.shopName}</TableCell>
+                        <TableCell className="capitalize">{seller.category}</TableCell>
                         <TableCell>{seller.email}</TableCell>
                         <TableCell>{seller.phoneNumber}</TableCell>
-                        <TableCell>{seller.panNumber || 'N/A'}</TableCell>
-                        <TableCell>{seller.accountHolderName || 'N/A'}</TableCell>
-                        <TableCell><DocumentLink url={seller.photoId} /></TableCell>
-                        <TableCell><DocumentLink url={seller.shopLicense} /></TableCell>
-                        <TableCell><DocumentLink url={seller.selfie} /></TableCell>
-                        <TableCell><DocumentLink url={seller.cancelledCheque} /></TableCell>
                         <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
+                        <TableCell className="text-center">
+                           <Badge variant={verification.variant} className="capitalize">
+                            {verification.text}
+                          </Badge>
+                        </TableCell>
                         <TableCell className="text-center">
                            <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
                             {seller.approvalStatus}
@@ -163,7 +158,7 @@ export default function AdminDashboardPage() {
                           )}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    )})}
                   </TableBody>
                 </Table>
               </div>
