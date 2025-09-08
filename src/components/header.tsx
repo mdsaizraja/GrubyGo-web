@@ -24,16 +24,19 @@ export default function Header() {
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="relative flex items-center justify-between h-20">
-          <div className="flex-1 flex items-center justify-start">
-             {/* This empty div can be used for a mobile menu trigger if needed in the future */}
+          
+          {/* Left aligned logo on all screen sizes */}
+          <div className="flex items-center">
+             <Link href="/dashboard" passHref>
+                <div className="cursor-pointer">
+                  <Logo />
+                </div>
+              </Link>
           </div>
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="flex flex-col items-center py-1">
-                <Link href="/dashboard" passHref>
-                  <div className="cursor-pointer">
-                    <Logo />
-                  </div>
-                </Link>
+
+          {/* Centered on Desktop, Left-aligned on Mobile */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:relative md:left-auto md:top-auto md:-translate-x-0 md:-translate-y-0">
+             <div className="flex flex-col items-center py-1">
                 <div className="flex flex-col text-sm -mt-1 py-1 items-center">
                   <div className="flex items-center font-semibold">
                     <span className="text-primary text-xs">Delivery in 10 mins</span>
@@ -45,7 +48,8 @@ export default function Header() {
                 </div>
             </div>
           </div>
-          <div className="flex-1 flex items-center justify-end">
+          
+          <div className="flex items-center">
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
