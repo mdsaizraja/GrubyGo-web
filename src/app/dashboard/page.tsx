@@ -35,33 +35,9 @@ const categories = [
       href: '/pharmacy',
     },
     {
-      title: 'Tobacco',
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="16" y1="12" x2="22" y2="12" />
-          <polyline points="18 10 20 12 18 14" />
-          <path d="M2 12h2" />
-          <path d="M6 12h2" />
-          <path d="M10 12h2" />
-          <path d="M18 8V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
-        </svg>
-      ),
-      href: '/tobacco',
-    },
-    {
-        title: 'Electronics',
-        icon: <Laptop className="h-10 w-10" />,
-        href: '/electronics',
+      title: 'Electronics',
+      icon: <Laptop className="h-10 w-10" />,
+      href: '/electronics',
     }
 ];
 
@@ -126,7 +102,7 @@ export default function CustomerDashboardPage() {
                   <CarouselNext />
               </Carousel>
             
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
               {categories.map((category, index) => (
                 <CategoryCard
                   key={category.title}

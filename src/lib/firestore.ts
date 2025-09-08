@@ -1,6 +1,6 @@
 
 import { db, storage } from './firebase';
-import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export interface SellerData {
@@ -123,6 +123,18 @@ export const saveProduct = async (productData: Omit<Product, 'id' | 'createdAt'>
     });
 };
 
+// Get products by category for the customer view
+export const getProductsByCategory = async (category: string): Promise<Product[]> => {
+    const productsCollection = collection(db, 'products');
+    const q = query(productsCollection, where("category", "==", category));
+    const productSnapshot = await getDocs(q);
+    const productList = productSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+    } as Product));
+    return productList;
+};
+
 
 // Save seller data to Firestore
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
@@ -201,5 +213,3 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
-
-    
