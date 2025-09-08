@@ -39,8 +39,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [ownerName, setOwnerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
-  const [latitude, setLatitude] = useState<number | null>(null);
-  const [longitude, setLongitude] = useState<number | null>(null);
+  const [latitude, setLatitude] = useState<number | string>('');
+  const [longitude, setLongitude] = useState<number | string>('');
   const [cuisineType, setCuisineType] = useState('');
   const [openingTime, setOpeningTime] = useState('');
   const [closingTime, setClosingTime] = useState('');
@@ -73,7 +73,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       setLatitude(location.latitude);
       setLongitude(location.longitude);
       setAddress(fetchedAddress);
-      toast({ title: 'Location Captured', description: 'Address and coordinates have been updated.' });
+      toast({ title: 'Location Captured', description: 'Address and coordinates have been populated.' });
     }
   }, [location, fetchedAddress, toast]);
 
@@ -88,7 +88,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         'Owner Name': ownerName,
         'Phone Number': phoneNumber,
         'Address': address,
-        'Location': latitude && longitude,
+        'Latitude': latitude,
+        'Longitude': longitude,
     };
 
     if (category === 'food') {
@@ -126,11 +127,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
     if (isValid && phoneNumber.length !== 10) {
       toast({title: "Invalid Phone Number", description: "Please enter a 10-digit phone number.", variant: "destructive"});
       isValid = false;
-    }
-    
-     if (isValid && (!latitude || !longitude)) {
-        toast({ title: 'Location Required', description: "Please fetch your shop's location using the button.", variant: 'destructive' });
-        isValid = false;
     }
 
     return isValid;
@@ -234,8 +230,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             category,
             phoneNumber: `+91${phoneNumber}`,
             address,
-            latitude: latitude!,
-            longitude: longitude!,
+            latitude: Number(latitude),
+            longitude: Number(longitude),
             email: user.email!,
             panNumber,
             accountHolderName,
@@ -376,18 +372,30 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Label htmlFor="email">Contact Email</Label>
                     <Input id="email" type="email" value={user.email ?? ''} disabled />
                   </div>
+                  
                   <div className="sm:col-span-2 space-y-2">
                     <Label htmlFor="address">Shop Address <span className="text-destructive">*</span></Label>
-                     <div className="flex flex-col sm:flex-row gap-2">
-                         <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required className="flex-grow"/>
-                         <Button type="button" onClick={requestLocation} disabled={locationLoading} className="w-full sm:w-auto shrink-0">
-                            {locationLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
-                            Use Current Location
-                         </Button>
-                     </div>
-                     {locationError && <p className="text-sm text-destructive mt-1">{locationError}</p>}
-                     {latitude && longitude && <p className="text-sm text-muted-foreground mt-1">Location captured successfully.</p>}
+                    <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="latitude">Latitude <span className="text-destructive">*</span></Label>
+                    <Input id="latitude" type="number" value={latitude} onChange={e => setLatitude(e.target.value)} required />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="longitude">Longitude <span className="text-destructive">*</span></Label>
+                    <Input id="longitude" type="number" value={longitude} onChange={e => setLongitude(e.target.value)} required />
+                  </div>
+
+                  <div className="sm:col-span-2 space-y-2">
+                     <Button type="button" onClick={requestLocation} disabled={locationLoading} className="w-full sm:w-auto">
+                        {locationLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
+                        Fetch Current Location & Address
+                     </Button>
+                     {locationError && <p className="text-sm text-destructive mt-1">{locationError}</p>}
+                  </div>
+
                    {category === 'food' && (
                       <>
                         <div className="space-y-2">
@@ -454,8 +462,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                           <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
-                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
+                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>                          <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
