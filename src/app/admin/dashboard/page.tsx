@@ -113,6 +113,10 @@ export default function AdminDashboardPage() {
                       <TableHead>Phone</TableHead>
                       <TableHead>PAN</TableHead>
                       <TableHead>Bank Acc Name</TableHead>
+                      <TableHead>Photo ID</TableHead>
+                      <TableHead>Shop License</TableHead>
+                      <TableHead>Selfie</TableHead>
+                      <TableHead>Cheque</TableHead>
                       <TableHead>Submitted At</TableHead>
                       <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-right w-[180px]">Actions</TableHead>
@@ -127,6 +131,10 @@ export default function AdminDashboardPage() {
                         <TableCell>{seller.phoneNumber}</TableCell>
                         <TableCell>{seller.panNumber || 'N/A'}</TableCell>
                         <TableCell>{seller.accountHolderName || 'N/A'}</TableCell>
+                        <TableCell>{seller.photoId || 'N/A'}</TableCell>
+                        <TableCell>{seller.shopLicense || 'N/A'}</TableCell>
+                        <TableCell>{seller.selfie || 'N/A'}</TableCell>
+                        <TableCell>{seller.cancelledCheque || 'N/A'}</TableCell>
                         <TableCell>{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
                         <TableCell className="text-center">
                            <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
