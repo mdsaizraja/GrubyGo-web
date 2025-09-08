@@ -25,19 +25,21 @@ export default function Header() {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-20">
           <div className="flex items-center space-x-2 sm:space-x-4">
-            <Link href="/dashboard" passHref>
-              <div className="cursor-pointer">
-                <Logo />
-              </div>
-            </Link>
-            <div className="hidden sm:flex flex-col text-sm ml-4">
-              <div className="flex items-center font-semibold">
-                <span className="text-primary">Delivery in 10 mins</span>
-              </div>
-              <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer">
-                <span>Current Location</span>
-                <MapPin className="h-4 w-4 ml-1" />
-              </div>
+            <div className="flex flex-col">
+                <Link href="/dashboard" passHref>
+                  <div className="cursor-pointer">
+                    <Logo />
+                  </div>
+                </Link>
+                <div className="flex flex-col text-sm -mt-1">
+                  <div className="flex items-center font-semibold">
+                    <span className="text-primary text-xs">Delivery in 10 mins</span>
+                  </div>
+                  <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
+                    <span>Current Location</span>
+                    <MapPin className="h-3 w-3 ml-1" />
+                  </div>
+                </div>
             </div>
           </div>
           <div className="flex items-center">
