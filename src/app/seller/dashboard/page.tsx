@@ -66,7 +66,54 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
 
   const totalSteps = 4;
   
-  const nextStep = () => setStep(prev => (prev < totalSteps ? prev + 1 : prev));
+  const validateStep1 = () => {
+    if (!category || !shopName || !ownerName || !phoneNumber || !address) {
+      return false;
+    }
+    if (phoneNumber.length !== 10) {
+      toast({title: "Invalid Phone Number", description: "Please enter a 10-digit phone number.", variant: "destructive"});
+      return false;
+    }
+    if (category === 'food' && (!cuisineType || !openingTime || !closingTime || !closedDays)) {
+      return false;
+    }
+    if (category === 'grocery' && (!groceryTypes || !openingTime || !closingTime || !closedDays)) {
+      return false;
+    }
+    if (category === 'pharmacy' && (!licenseNumber || !services || !openingTime || !closingTime || !closedDays)) {
+      return false;
+    }
+    if (category === 'electronics' && (!electronicsTypes || !services || !openingTime || !closingTime || !closedDays)) {
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep2 = () => {
+    return panNumber && gstin && photoIdFile && shopLicenseFile && selfieFile && cancelledChequeFile;
+  };
+
+  const validateStep3 = () => {
+    return accountHolderName && bankAccountNumber && bankIfscCode && bankName && upiId;
+  };
+  
+  const nextStep = () => {
+    let isValid = false;
+    if (step === 1) isValid = validateStep1();
+    if (step === 2) isValid = validateStep2();
+    if (step === 3) isValid = validateStep3();
+
+    if (isValid) {
+      setStep(prev => (prev < totalSteps ? prev + 1 : prev));
+    } else {
+      toast({
+        title: 'Incomplete Information',
+        description: `Please fill out all required fields in Step ${step}.`,
+        variant: 'destructive',
+      });
+    }
+  };
+
   const prevStep = () => setStep(prev => (prev > 1 ? prev - 1 : prev));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,9 +124,9 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       return;
     }
 
-    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile || !selfieFile) {
-      toast({ title: 'Missing Documents', description: 'Please upload all required documents: Photo ID, Shop License, Selfie and Cancelled Cheque.', variant: 'destructive' });
-      return;
+    if (!validateStep1() || !validateStep2() || !validateStep3()) {
+        toast({ title: 'Incomplete Form', description: 'Please go back and fill out all required fields in all steps.', variant: 'destructive' });
+        return;
     }
     
     setIsSubmitting(true);
@@ -207,7 +254,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                  <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 1: Shop Details</h3>
               </div>
               <div className="sm:col-span-2 space-y-2">
-                <Label htmlFor="category">Shop Category</Label>
+                <Label htmlFor="category">Shop Category <span className="text-destructive">*</span></Label>
                 <Select onValueChange={setCategory} value={category} required>
                   <SelectTrigger id="category">
                     <SelectValue placeholder="Select a category" />
@@ -223,15 +270,15 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
               {category && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="shopName">Shop Name</Label>
+                    <Label htmlFor="shopName">Shop Name <span className="text-destructive">*</span></Label>
                     <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ownerName">Owner Name</Label>
+                    <Label htmlFor="ownerName">Owner Name <span className="text-destructive">*</span></Label>
                     <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber">Contact Phone Number</Label>
+                    <Label htmlFor="phoneNumber">Contact Phone Number <span className="text-destructive">*</span></Label>
                      <div className="relative flex items-center">
                         <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
                         <span className="pl-10 pr-2 text-sm text-muted-foreground border-r">+91</span>
@@ -256,21 +303,21 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Input id="email" type="email" value={user.email ?? ''} disabled />
                   </div>
                   <div className="sm:col-span-2 space-y-2">
-                    <Label htmlFor="address">Shop Address</Label>
+                    <Label htmlFor="address">Shop Address <span className="text-destructive">*</span></Label>
                     <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
                   </div>
                    {category === 'food' && (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian)</Label>
+                          <Label htmlFor="cuisineType">Cuisine Type (e.g., Italian, Indian) <span className="text-destructive">*</span></Label>
                           <Input id="cuisineType" value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
                           <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
@@ -279,15 +326,15 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     {category === 'grocery' && (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce)</Label>
+                          <Label htmlFor="groceryTypes">Grocery Types (e.g., Organic, Fresh Produce) <span className="text-destructive">*</span></Label>
                           <Input id="groceryTypes" value={groceryTypes} onChange={(e) => setGroceryTypes(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
                           <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
@@ -296,20 +343,20 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     {category === 'pharmacy' && (
                        <>
                         <div className="space-y-2">
-                          <Label htmlFor="licenseNumber">Pharmacy License Number</Label>
+                          <Label htmlFor="licenseNumber">Pharmacy License Number <span className="text-destructive">*</span></Label>
                           <Input id="licenseNumber" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
                           <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
-                          <Label htmlFor="services">Services Offered (e.g., Prescription, OTC)</Label>
+                          <Label htmlFor="services">Services Offered (e.g., Prescription, OTC) <span className="text-destructive">*</span></Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
                         </div>
                       </>
@@ -317,20 +364,20 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     {category === 'electronics' && (
                        <>
                         <div className="space-y-2">
-                          <Label htmlFor="electronicsTypes">Electronics Types (e.g., Mobiles, Laptops)</Label>
+                          <Label htmlFor="electronicsTypes">Electronics Types (e.g., Mobiles, Laptops) <span className="text-destructive">*</span></Label>
                           <Input id="electronicsTypes" value={electronicsTypes} onChange={(e) => setElectronicsTypes(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="openingTime">Opening Time</Label>
+                          <Label htmlFor="openingTime">Opening Time <span className="text-destructive">*</span></Label>
                           <Input id="openingTime" type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="closingTime">Closing Time</Label>
+                          <Label htmlFor="closingTime">Closing Time <span className="text-destructive">*</span></Label>
                           <Input id="closingTime" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} required />
                         </div>
                         <ClosedDaysSelect value={closedDays} onChange={setClosedDays} required/>
                         <div className="sm:col-span-2 space-y-2">
-                          <Label htmlFor="services">Services Offered (e.g., Repairs, Warranty)</Label>
+                          <Label htmlFor="services">Services Offered (e.g., Repairs, Warranty) <span className="text-destructive">*</span></Label>
                           <Textarea id="services" value={services} onChange={(e) => setServices(e.target.value)} required/>
                         </div>
                       </>
@@ -346,11 +393,11 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 2: Business Compliance & Verification</h3>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="panNumber">Business PAN Number</Label>
+                    <Label htmlFor="panNumber">Business PAN Number <span className="text-destructive">*</span></Label>
                     <Input id="panNumber" value={panNumber} onChange={(e) => setPanNumber(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="gstin">GSTIN</Label>
+                    <Label htmlFor="gstin">GSTIN <span className="text-destructive">*</span></Label>
                     <Input id="gstin" value={gstin} onChange={(e) => setGstin(e.target.value)} required />
                 </div>
                 <FileInput id="photoId" label="Photo ID (Aadhaar, Voter ID, PAN)" required onChange={e => setPhotoIdFile(e.target.files?.[0] || null)} fileName={photoIdFile?.name} />
@@ -366,23 +413,23 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <h3 className="text-lg font-semibold border-b pb-2 mb-4">Step 3: Bank and Payment Details</h3>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="accountHolderName">Account Holder Name</Label>
+                    <Label htmlFor="accountHolderName">Account Holder Name <span className="text-destructive">*</span></Label>
                     <Input id="accountHolderName" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="bankAccountNumber">Bank Account Number</Label>
+                    <Label htmlFor="bankAccountNumber">Bank Account Number <span className="text-destructive">*</span></Label>
                     <Input id="bankAccountNumber" value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} required />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="bankIfscCode">Bank IFSC Code</Label>
+                    <Label htmlFor="bankIfscCode">Bank IFSC Code <span className="text-destructive">*</span></Label>
                     <Input id="bankIfscCode" value={bankIfscCode} onChange={(e) => setBankIfscCode(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="bankName">Bank Name</Label>
+                    <Label htmlFor="bankName">Bank Name <span className="text-destructive">*</span></Label>
                     <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} required />
                 </div>
                 <div className="sm:col-span-2 space-y-2">
-                    <Label htmlFor="upiId">UPI ID</Label>
+                    <Label htmlFor="upiId">UPI ID <span className="text-destructive">*</span></Label>
                     <Input id="upiId" value={upiId} onChange={(e) => setUpiId(e.target.value)} required />
                 </div>
              </div>
@@ -532,5 +579,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    
