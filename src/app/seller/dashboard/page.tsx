@@ -69,65 +69,120 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   useEffect(() => {
-    if (location) {
+    if (location && fetchedAddress) {
       setLatitude(location.latitude);
       setLongitude(location.longitude);
-    }
-    if (fetchedAddress) {
       setAddress(fetchedAddress);
+      toast({ title: 'Location Captured', description: 'Address and coordinates have been updated.' });
     }
-  }, [location, fetchedAddress]);
+  }, [location, fetchedAddress, toast]);
+
 
   const totalSteps = 4;
   
   const validateStep1 = () => {
-    if (!category || !shopName || !ownerName || !phoneNumber || !address || !latitude || !longitude) {
-       if (!latitude || !longitude) {
-         toast({title: "Location Required", description: "Please fetch your shop's location using the button.", variant: "destructive"});
-       }
-      return false;
+    let isValid = true;
+    const requiredFields: { [key: string]: any } = {
+        'Shop Category': category,
+        'Shop Name': shopName,
+        'Owner Name': ownerName,
+        'Phone Number': phoneNumber,
+        'Address': address,
+        'Location': latitude && longitude,
+    };
+
+    if (category === 'food') {
+        requiredFields['Cuisine Type'] = cuisineType;
+        requiredFields['Opening Time'] = openingTime;
+        requiredFields['Closing Time'] = closingTime;
+        requiredFields['Closed Days'] = closedDays;
+    } else if (category === 'grocery') {
+        requiredFields['Grocery Types'] = groceryTypes;
+        requiredFields['Opening Time'] = openingTime;
+        requiredFields['Closing Time'] = closingTime;
+        requiredFields['Closed Days'] = closedDays;
+    } else if (category === 'pharmacy') {
+        requiredFields['License Number'] = licenseNumber;
+        requiredFields['Services Offered'] = services;
+        requiredFields['Opening Time'] = openingTime;
+        requiredFields['Closing Time'] = closingTime;
+        requiredFields['Closed Days'] = closedDays;
+    } else if (category === 'electronics') {
+        requiredFields['Electronics Types'] = electronicsTypes;
+        requiredFields['Services Offered'] = services;
+        requiredFields['Opening Time'] = openingTime;
+        requiredFields['Closing Time'] = closingTime;
+        requiredFields['Closed Days'] = closedDays;
     }
-    if (phoneNumber.length !== 10) {
+
+    for (const [fieldName, value] of Object.entries(requiredFields)) {
+        if (!value) {
+            toast({ title: 'Missing Information', description: `Please fill out the '${fieldName}' field.`, variant: 'destructive' });
+            isValid = false;
+            break; 
+        }
+    }
+    
+    if (isValid && phoneNumber.length !== 10) {
       toast({title: "Invalid Phone Number", description: "Please enter a 10-digit phone number.", variant: "destructive"});
-      return false;
+      isValid = false;
     }
-    if (category === 'food' && (!cuisineType || !openingTime || !closingTime || !closedDays)) {
-      return false;
+    
+     if (isValid && (!latitude || !longitude)) {
+        toast({ title: 'Location Required', description: "Please fetch your shop's location using the button.", variant: 'destructive' });
+        isValid = false;
     }
-    if (category === 'grocery' && (!groceryTypes || !openingTime || !closingTime || !closedDays)) {
-      return false;
-    }
-    if (category === 'pharmacy' && (!licenseNumber || !services || !openingTime || !closingTime || !closedDays)) {
-      return false;
-    }
-    if (category === 'electronics' && (!electronicsTypes || !services || !openingTime || !closingTime || !closedDays)) {
-      return false;
+
+    return isValid;
+  };
+
+  const validateStep2 = () => {
+     const requiredFields: { [key: string]: any } = {
+        'Business PAN Number': panNumber,
+        'GSTIN': gstin,
+        'Photo ID': photoIdFile,
+        'Shop License': shopLicenseFile,
+        'Selfie': selfieFile,
+        'Cancelled Cheque': cancelledChequeFile,
+    };
+    for (const [fieldName, value] of Object.entries(requiredFields)) {
+        if (!value) {
+            toast({ title: 'Missing Information', description: `Please upload the '${fieldName}'.`, variant: 'destructive' });
+            return false;
+        }
     }
     return true;
   };
 
-  const validateStep2 = () => {
-    return panNumber && gstin && photoIdFile && shopLicenseFile && selfieFile && cancelledChequeFile;
-  };
-
   const validateStep3 = () => {
-    return accountHolderName && bankAccountNumber && bankIfscCode && bankName && upiId;
+    const requiredFields: { [key: string]: any } = {
+        'Account Holder Name': accountHolderName,
+        'Bank Account Number': bankAccountNumber,
+        'Bank IFSC Code': bankIfscCode,
+        'Bank Name': bankName,
+        'UPI ID': upiId,
+    };
+     for (const [fieldName, value] of Object.entries(requiredFields)) {
+        if (!value) {
+            toast({ title: 'Missing Information', description: `Please fill out the '${fieldName}' field.`, variant: 'destructive' });
+            return false;
+        }
+    }
+    return true;
   };
   
   const nextStep = () => {
     let isValid = false;
     if (step === 1) isValid = validateStep1();
-    if (step === 2) isValid = validateStep2();
-    if (step === 3) isValid = validateStep3();
+    else if (step === 2) isValid = validateStep2();
+    else if (step === 3) isValid = validateStep3();
+    else if (step > 3) {
+        setStep(prev => (prev < totalSteps ? prev + 1 : prev));
+        return;
+    };
 
     if (isValid) {
       setStep(prev => (prev < totalSteps ? prev + 1 : prev));
-    } else {
-      toast({
-        title: 'Incomplete Information',
-        description: `Please fill out all required fields in Step ${step}.`,
-        variant: 'destructive',
-      });
     }
   };
 
@@ -331,7 +386,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                          </Button>
                      </div>
                      {locationError && <p className="text-sm text-destructive mt-1">{locationError}</p>}
-                     {location && <p className="text-sm text-muted-foreground mt-1">Location captured successfully.</p>}
+                     {latitude && longitude && <p className="text-sm text-muted-foreground mt-1">Location captured successfully.</p>}
                   </div>
                    {category === 'food' && (
                       <>
@@ -606,3 +661,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    
