@@ -104,7 +104,7 @@ export default function NewProductPage() {
     defaultValues: {
       productName: '',
       price: 0,
-      stockQuantity: undefined,
+      stockQuantity: '' as unknown as undefined,
       shortDescription: '',
       // food
       availability: [],
@@ -475,5 +475,3 @@ export default function NewProductPage() {
     </div>
   );
 }
-
-    
