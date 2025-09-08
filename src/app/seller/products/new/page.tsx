@@ -265,7 +265,7 @@ export default function NewProductPage() {
                         <FormItem>
                             <FormLabel>Unit of Measure (optional)</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g., For 1, 500g, Pack of 6" {...field} />
+                                <Input placeholder="e.g., For 1, 500g, Pack of 6" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -443,7 +443,7 @@ export default function NewProductPage() {
                     <FormItem>
                       <FormLabel>Stock Quantity (optional)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 100" {...field} />
+                        <Input type="number" placeholder="e.g., 100" {...field} value={field.value ?? ''} />
                       </FormControl>
                        <FormDescription>Leave blank if you don't track inventory.</FormDescription>
                       <FormMessage />
@@ -458,7 +458,7 @@ export default function NewProductPage() {
                     <FormItem className="sm:col-span-2">
                       <FormLabel>Short Description (optional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., Freshly picked from the farm..." {...field} />
+                        <Textarea placeholder="e.g., Freshly picked from the farm..." {...field} value={field.value ?? ''}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -479,5 +479,3 @@ export default function NewProductPage() {
     </div>
   );
 }
-
-    
