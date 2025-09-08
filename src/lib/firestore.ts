@@ -55,7 +55,13 @@ export const uploadFile = async (file: File, path: string): Promise<string> => {
 export const saveSellerData = async (uid: string, data: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
   const sellerRef = doc(db, 'sellers', uid);
   // Explicitly remove undefined keys before sending to Firestore
-  const cleanData = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+  const cleanData: { [key: string]: any } = {};
+  for (const key in data) {
+    if ((data as any)[key] !== undefined) {
+      cleanData[key] = (data as any)[key];
+    }
+  }
+
 
   await setDoc(sellerRef, {
     ...cleanData,
