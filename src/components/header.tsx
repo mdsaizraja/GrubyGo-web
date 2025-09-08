@@ -23,15 +23,18 @@ export default function Header() {
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-20">
-          <div className="flex items-center space-x-2 sm:space-x-4">
-            <div className="flex flex-col">
+        <div className="relative flex items-center justify-between h-20">
+          <div className="flex-1 flex items-center justify-start">
+             {/* This empty div can be used for a mobile menu trigger if needed in the future */}
+          </div>
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="flex flex-col items-center py-1">
                 <Link href="/dashboard" passHref>
                   <div className="cursor-pointer">
                     <Logo />
                   </div>
                 </Link>
-                <div className="flex flex-col text-sm -mt-1 py-1">
+                <div className="flex flex-col text-sm -mt-1 py-1 items-center">
                   <div className="flex items-center font-semibold">
                     <span className="text-primary text-xs">Delivery in 10 mins</span>
                   </div>
@@ -42,7 +45,7 @@ export default function Header() {
                 </div>
             </div>
           </div>
-          <div className="flex items-center">
+          <div className="flex-1 flex items-center justify-end">
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
