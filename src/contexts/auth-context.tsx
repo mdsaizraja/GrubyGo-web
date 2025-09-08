@@ -51,9 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signInWithPopup(auth, provider);
     } catch (error: any) {
+       let description = error.message;
+      // Provide a more user-friendly message for common, non-critical errors.
+      if (error.code === 'auth/popup-closed-by-user') {
+        description = 'Sign-in was cancelled. Please try again.';
+      }
       toast({
         title: 'Authentication Error',
-        description: error.message,
+        description: description,
         variant: 'destructive',
       });
       console.error("Google Sign-In Error:", error);
