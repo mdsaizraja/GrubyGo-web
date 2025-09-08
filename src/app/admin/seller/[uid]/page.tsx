@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { getSellerData, type SellerData } from '@/lib/firestore';
-import { Loader2, ArrowLeft, ExternalLink } from 'lucide-react';
+import { Loader2, ArrowLeft, ExternalLink, MapPin } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -83,6 +83,10 @@ export default function SellerDetailPage() {
         )
     }
 
+    const mapUrl = seller.latitude && seller.longitude
+    ? `https://www.google.com/maps/search/?api=1&query=${seller.latitude},${seller.longitude}`
+    : null;
+
     return (
         <div className="min-h-screen bg-background p-4 sm:p-6 md:p-8">
             <div className="w-full max-w-4xl mx-auto space-y-6">
@@ -106,7 +110,18 @@ export default function SellerDetailPage() {
                         <DetailItem label="Application Date" value={seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleString() : 'N/A'} />
                         <DetailItem label="Status" value={seller.approvalStatus} />
                          <div className="sm:col-span-2 lg:col-span-3">
-                            <DetailItem label="Address" value={seller.address} />
+                            <p className="text-sm font-medium text-muted-foreground">Address</p>
+                            <div className="flex items-start justify-between">
+                                <p className="text-base break-words flex-grow pr-4">{seller.address}</p>
+                                {mapUrl && (
+                                    <Link href={mapUrl} target="_blank" rel="noopener noreferrer">
+                                        <Button variant="outline" size="sm">
+                                            <MapPin className="mr-2 h-4 w-4" />
+                                            View Map
+                                        </Button>
+                                    </Link>
+                                )}
+                            </div>
                          </div>
                     </CardContent>
                 </Card>

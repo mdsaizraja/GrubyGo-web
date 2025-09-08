@@ -11,6 +11,8 @@ export interface SellerData {
   phoneNumber: string;
   email: string;
   address: string;
+  latitude: number;
+  longitude: number;
   approvalStatus: 'pending' | 'approved' | 'rejected';
   submittedAt: Timestamp;
 

@@ -9,12 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, PackagePlus, Info, Hourglass, Phone } from 'lucide-react';
+import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin } from 'lucide-react';
 import { saveSellerData, getSellerData, type SellerData, uploadFile } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
+import { useLocation } from '@/hooks/use-location';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -28,6 +29,7 @@ function FileInput({ id, label, required, onChange, fileName }: { id: string; la
 
 function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const { toast } = useToast();
+  const { location, address: fetchedAddress, requestLocation, loading: locationLoading, error: locationError } = useLocation();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -37,6 +39,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [ownerName, setOwnerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [cuisineType, setCuisineType] = useState('');
   const [openingTime, setOpeningTime] = useState('');
   const [closingTime, setClosingTime] = useState('');
@@ -64,10 +68,23 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   // Step 4: Consent
   const [termsAccepted, setTermsAccepted] = useState(false);
 
+  useEffect(() => {
+    if (location) {
+      setLatitude(location.latitude);
+      setLongitude(location.longitude);
+    }
+    if (fetchedAddress) {
+      setAddress(fetchedAddress);
+    }
+  }, [location, fetchedAddress]);
+
   const totalSteps = 4;
   
   const validateStep1 = () => {
-    if (!category || !shopName || !ownerName || !phoneNumber || !address) {
+    if (!category || !shopName || !ownerName || !phoneNumber || !address || !latitude || !longitude) {
+       if (!latitude || !longitude) {
+         toast({title: "Location Required", description: "Please fetch your shop's location using the button.", variant: "destructive"});
+       }
       return false;
     }
     if (phoneNumber.length !== 10) {
@@ -162,6 +179,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             category,
             phoneNumber: `+91${phoneNumber}`,
             address,
+            latitude: latitude!,
+            longitude: longitude!,
             email: user.email!,
             panNumber,
             accountHolderName,
@@ -304,7 +323,15 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                   </div>
                   <div className="sm:col-span-2 space-y-2">
                     <Label htmlFor="address">Shop Address <span className="text-destructive">*</span></Label>
-                    <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
+                     <div className="flex flex-col sm:flex-row gap-2">
+                         <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required className="flex-grow"/>
+                         <Button type="button" onClick={requestLocation} disabled={locationLoading} className="w-full sm:w-auto shrink-0">
+                            {locationLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
+                            Use Current Location
+                         </Button>
+                     </div>
+                     {locationError && <p className="text-sm text-destructive mt-1">{locationError}</p>}
+                     {location && <p className="text-sm text-muted-foreground mt-1">Location captured successfully.</p>}
                   </div>
                    {category === 'food' && (
                       <>
