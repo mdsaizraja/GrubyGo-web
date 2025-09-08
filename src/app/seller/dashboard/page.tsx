@@ -74,27 +74,31 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       toast({ title: "Acceptance Required", description: "You must accept the terms and conditions.", variant: "destructive" });
       return;
     }
+    
+    // Explicitly check for required files before doing anything else
+    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile) {
+        toast({ title: "Missing Documents", description: "Please upload all required documents: Photo ID, Shop License, and Cancelled Cheque.", variant: "destructive" });
+        return;
+    }
+
     setIsSubmitting(true);
     toast({ title: "Submitting...", description: "Uploading documents and saving your application. Please wait." });
 
     try {
-      // Helper to upload a file if it exists
+      // Helper to upload a file only if it exists
       const uploadOptionalFile = async (file: File | null, pathName: string): Promise<string | undefined> => {
         if (!file) return undefined;
         return await uploadFile(file, `sellers/${user.uid}/${pathName}-${file.name}`);
       };
 
-      // Upload files and get URLs
-      const photoIdUrl = await uploadOptionalFile(photoIdFile, 'photoId');
-      const shopLicenseUrl = await uploadOptionalFile(shopLicenseFile, 'shopLicense');
-      const selfieUrl = await uploadOptionalFile(selfieFile, 'selfie');
-      const cancelledChequeUrl = await uploadOptionalFile(cancelledChequeFile, 'cancelledCheque');
+      // All required files are guaranteed to exist here because of the check above
+      const photoIdUrl = await uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`);
+      const shopLicenseUrl = await uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`);
+      const cancelledChequeUrl = await uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`);
       
-      // All required files must be uploaded
-      if (!photoIdUrl || !shopLicenseUrl || !cancelledChequeUrl) {
-          throw new Error("A required document was not uploaded. Please check Photo ID, Shop License, and Cancelled Cheque.");
-      }
-
+      // Selfie is optional
+      const selfieUrl = await uploadOptionalFile(selfieFile, 'selfie');
+      
       const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
         // Step 1
         shopName,
@@ -482,7 +486,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    
-
-    
