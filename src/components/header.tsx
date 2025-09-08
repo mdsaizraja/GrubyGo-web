@@ -16,31 +16,31 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/use-auth';
+import { useLocation } from '@/hooks/use-location';
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const { location, address, requestLocation } = useLocation();
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-20">
           
-          {/* Left-aligned content */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 md:gap-8">
              <Link href="/dashboard" passHref>
                 <div className="cursor-pointer">
                   <Logo />
                 </div>
               </Link>
-             <div className="hidden md:flex flex-col items-start">
-                <div className="flex items-center font-semibold">
-                  <span className="text-primary text-xs">Delivery in 10 mins</span>
-                </div>
-                <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
-                  <span>Current Location</span>
-                  <MapPin className="h-3 w-3 ml-1" />
-                </div>
-            </div>
+          </div>
+
+          <div className="hidden md:flex flex-col items-center cursor-pointer" onClick={requestLocation}>
+              <span className="font-semibold text-primary">Delivery in 10 mins</span>
+              <div className="flex items-center text-sm text-muted-foreground hover:text-foreground">
+                <span className="truncate max-w-60">{address || 'Current Location'}</span>
+                <MapPin className="h-4 w-4 ml-1 flex-shrink-0" />
+              </div>
           </div>
           
           <div className="flex items-center">
@@ -88,17 +88,8 @@ export default function Header() {
             </DropdownMenu>
           </div>
         </div>
-        {/* Mobile-only location/delivery */}
-        <div className="flex md:hidden flex-col items-start pb-4 -mt-4">
-            <div className="flex items-center font-semibold">
-              <span className="text-primary text-xs">Delivery in 10 mins</span>
-            </div>
-            <div className="flex items-center text-muted-foreground hover:text-foreground cursor-pointer text-xs">
-              <span>Current Location</span>
-              <MapPin className="h-3 w-3 ml-1" />
-            </div>
-        </div>
-        <div className="flex items-center w-full pb-4">
+        
+        <div className="flex items-center pb-4">
           <div className="w-full relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input

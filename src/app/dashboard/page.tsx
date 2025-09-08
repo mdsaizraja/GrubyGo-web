@@ -7,7 +7,6 @@ import { useEffect } from 'react';
 import { Loader2, ShoppingCart, UtensilsCrossed, Pill, Laptop } from 'lucide-react';
 import Header from '@/components/header';
 import CategoryCard from '@/components/category-card';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
@@ -16,6 +15,8 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import Image from 'next/image';
+import LocationRequestDialog from '@/components/location-request-dialog';
+import { useLocation } from '@/hooks/use-location';
 
 const categories = [
     {
@@ -72,14 +73,17 @@ const banners = [
 
 
 export default function CustomerDashboardPage() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { location, loading: locationLoading } = useLocation();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       router.push('/login');
     }
-  }, [user, loading, router]);
+  }, [user, authLoading, router]);
+
+  const loading = authLoading || locationLoading;
 
   if (loading || !user) {
     return (
@@ -90,45 +94,48 @@ export default function CustomerDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header />
-      <main className="flex-grow">
-         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
-            <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
-                <CarouselContent>
-                    {banners.map((banner, index) => (
-                    <CarouselItem key={index}>
-                        <div className="relative aspect-[12/5] w-full">
-                            <Image 
-                                src={banner.src} 
-                                alt={banner.alt} 
-                                fill 
-                                priority={index === 0}
-                                className="object-cover"
-                                data-ai-hint={banner.hint}
-                            />
-                        </div>
-                    </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-            </Carousel>
-          
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
-            {categories.map((category, index) => (
-              <CategoryCard
-                key={category.title}
-                href={category.href}
-                icon={category.icon}
-                title={category.title}
-                className="animate-fade-in-up"
-                style={{ animationDelay: `${index * 100}ms` }}
-              />
-            ))}
+    <>
+      <LocationRequestDialog isOpen={!location && !locationLoading} />
+      <div className="flex min-h-screen flex-col bg-background">
+        <Header />
+        <main className="flex-grow">
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
+              <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
+                  <CarouselContent>
+                      {banners.map((banner, index) => (
+                      <CarouselItem key={index}>
+                          <div className="relative aspect-[12/5] w-full">
+                              <Image 
+                                  src={banner.src} 
+                                  alt={banner.alt} 
+                                  fill 
+                                  priority={index === 0}
+                                  className="object-cover"
+                                  data-ai-hint={banner.hint}
+                              />
+                          </div>
+                      </CarouselItem>
+                      ))}
+                  </CarouselContent>
+                  <CarouselPrevious />
+                  <CarouselNext />
+              </Carousel>
+            
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
+              {categories.map((category, index) => (
+                <CategoryCard
+                  key={category.title}
+                  href={category.href}
+                  icon={category.icon}
+                  title={category.title}
+                  className="animate-fade-in-up"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </>
   );
 }
