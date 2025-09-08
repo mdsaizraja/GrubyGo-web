@@ -70,35 +70,32 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!termsAccepted) {
-      toast({ title: "Acceptance Required", description: "You must accept the terms and conditions.", variant: "destructive" });
+      toast({ title: 'Acceptance Required', description: 'You must accept the terms and conditions.', variant: 'destructive' });
+      return;
+    }
+
+    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile) {
+      toast({ title: 'Missing Documents', description: 'Please upload all required documents: Photo ID, Shop License, and Cancelled Cheque.', variant: 'destructive' });
       return;
     }
     
-    // Explicitly check for required files before doing anything else
-    if (!photoIdFile || !shopLicenseFile || !cancelledChequeFile) {
-        toast({ title: "Missing Documents", description: "Please upload all required documents: Photo ID, Shop License, and Cancelled Cheque.", variant: "destructive" });
-        return;
-    }
-
     setIsSubmitting(true);
-    toast({ title: "Submitting...", description: "Uploading documents and saving your application. Please wait." });
+    toast({ title: 'Submitting...', description: 'Uploading documents and saving your application. Please wait.' });
 
     try {
-      // Helper to upload a file only if it exists
-      const uploadOptionalFile = async (file: File | null, pathName: string): Promise<string | undefined> => {
-        if (!file) return undefined;
-        return await uploadFile(file, `sellers/${user.uid}/${pathName}-${file.name}`);
-      };
+      // Create a list of all files to upload
+      const uploadPromises: Promise<string | undefined>[] = [
+        uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`),
+        uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`),
+        uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`),
+        selfieFile ? uploadFile(selfieFile, `sellers/${user.uid}/selfie-${selfieFile.name}`) : Promise.resolve(undefined),
+      ];
 
-      // All required files are guaranteed to exist here because of the check above
-      const photoIdUrl = await uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`);
-      const shopLicenseUrl = await uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`);
-      const cancelledChequeUrl = await uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`);
-      
-      // Selfie is optional
-      const selfieUrl = await uploadOptionalFile(selfieFile, 'selfie');
-      
+      // Wait for all uploads to complete
+      const [photoIdUrl, shopLicenseUrl, cancelledChequeUrl, selfieUrl] = await Promise.all(uploadPromises);
+
       const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
         // Step 1
         shopName,
@@ -132,12 +129,12 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       };
       
       await saveSellerData(user.uid, sellerData);
-      toast({ title: "Success", description: "Your application has been submitted and is under review." });
+      toast({ title: 'Success', description: 'Your application has been submitted and is under review.' });
       onSave();
     } catch (error) {
-      console.error("Error saving seller data:", error);
-      const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-      toast({ title: "Error", description: `Failed to submit application. ${errorMessage}`, variant: "destructive" });
+      console.error('Error saving seller data:', error);
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+      toast({ title: 'Error', description: `Failed to submit application. ${errorMessage}`, variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
