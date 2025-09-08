@@ -4,7 +4,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Loader2, ShoppingCart, UtensilsCrossed, Pill } from 'lucide-react';
+import { Loader2, ShoppingCart, UtensilsCrossed, Pill, Laptop } from 'lucide-react';
 import Header from '@/components/header';
 import CategoryCard from '@/components/category-card';
 import { Card, CardContent } from '@/components/ui/card';
@@ -57,6 +57,11 @@ const categories = [
       ),
       href: '/tobacco',
     },
+    {
+        title: 'Electronics',
+        icon: <Laptop className="h-10 w-10" />,
+        href: '/electronics',
+    }
 ];
 
 const banners = [
@@ -110,7 +115,7 @@ export default function CustomerDashboardPage() {
                 <CarouselNext />
             </Carousel>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
             {categories.map((category, index) => (
               <CategoryCard
                 key={category.title}
@@ -127,4 +132,3 @@ export default function CustomerDashboardPage() {
     </div>
   );
 }
-
