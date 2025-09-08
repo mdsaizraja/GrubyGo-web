@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, PackagePlus, Info, Hourglass } from 'lucide-react';
+import { Loader2, PackagePlus, Info, Hourglass, Phone } from 'lucide-react';
 import { saveSellerData, getSellerData, type SellerData, uploadFile } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
@@ -89,7 +89,7 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         shopName,
         ownerName,
         category,
-        phoneNumber,
+        phoneNumber: `+91${phoneNumber}`,
         address,
         email: user.email!,
         cuisineType: category === 'food' ? cuisineType : undefined,
@@ -191,7 +191,24 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phoneNumber">Contact Phone Number</Label>
-                    <Input id="phoneNumber" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                     <div className="relative flex items-center">
+                        <Phone className="absolute left-3 h-4 w-4 text-muted-foreground" />
+                        <span className="pl-10 pr-2 text-sm text-muted-foreground">+91</span>
+                        <Input 
+                            id="phoneNumber" 
+                            type="tel" 
+                            value={phoneNumber} 
+                            onChange={(e) => {
+                                const numericValue = e.target.value.replace(/\D/g, '');
+                                if (numericValue.length <= 10) {
+                                    setPhoneNumber(numericValue);
+                                }
+                            }} 
+                            required 
+                            className="pl-2 w-full"
+                            maxLength={10}
+                        />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Contact Email</Label>
@@ -453,5 +470,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    
