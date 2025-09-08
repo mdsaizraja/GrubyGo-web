@@ -78,11 +78,22 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
     toast({ title: "Submitting...", description: "Uploading documents and saving your application. Please wait." });
 
     try {
+      // Helper to upload a file if it exists
+      const uploadOptionalFile = async (file: File | null, pathName: string): Promise<string | undefined> => {
+        if (!file) return undefined;
+        return await uploadFile(file, `sellers/${user.uid}/${pathName}-${file.name}`);
+      };
+
       // Upload files and get URLs
-      const photoIdUrl = photoIdFile ? await uploadFile(photoIdFile, `sellers/${user.uid}/photoId-${photoIdFile.name}`) : undefined;
-      const shopLicenseUrl = shopLicenseFile ? await uploadFile(shopLicenseFile, `sellers/${user.uid}/shopLicense-${shopLicenseFile.name}`) : undefined;
-      const selfieUrl = selfieFile ? await uploadFile(selfieFile, `sellers/${user.uid}/selfie-${selfieFile.name}`) : undefined;
-      const cancelledChequeUrl = cancelledChequeFile ? await uploadFile(cancelledChequeFile, `sellers/${user.uid}/cancelledCheque-${cancelledChequeFile.name}`) : undefined;
+      const photoIdUrl = await uploadOptionalFile(photoIdFile, 'photoId');
+      const shopLicenseUrl = await uploadOptionalFile(shopLicenseFile, 'shopLicense');
+      const selfieUrl = await uploadOptionalFile(selfieFile, 'selfie');
+      const cancelledChequeUrl = await uploadOptionalFile(cancelledChequeFile, 'cancelledCheque');
+      
+      // All required files must be uploaded
+      if (!photoIdUrl || !shopLicenseUrl || !cancelledChequeUrl) {
+          throw new Error("A required document was not uploaded. Please check Photo ID, Shop License, and Cancelled Cheque.");
+      }
 
       const sellerData: Omit<SellerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
         // Step 1
@@ -121,7 +132,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       onSave();
     } catch (error) {
       console.error("Error saving seller data:", error);
-      toast({ title: "Error", description: "Failed to submit application. Please check your connection and try again.", variant: "destructive" });
+      const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+      toast({ title: "Error", description: `Failed to submit application. ${errorMessage}`, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -470,5 +482,7 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    
 
     
