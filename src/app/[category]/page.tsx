@@ -11,6 +11,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
 import { haversineDistance } from '@/lib/utils';
 import ShopCard from '@/components/shop-card';
+import ProductCard from '@/components/product-card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 export default function CategoryPage() {
   const params = useParams();
@@ -74,6 +77,10 @@ export default function CategoryPage() {
       });
     }
   }, [nearbySellers, productsBySeller]);
+  
+  const allProducts = useMemo(() => {
+    return Object.values(productsBySeller).flat();
+  }, [productsBySeller])
 
 
   const pageTitle = category ? `${category.charAt(0).toUpperCase() + category.slice(1)}` : 'Products';
@@ -101,23 +108,48 @@ export default function CategoryPage() {
                 </div>
             </div>
 
-            {nearbySellers.length > 0 ? (
-                <div className="space-y-8">
-                    {nearbySellers.map(seller => (
-                        <ShopCard 
-                            key={seller.uid} 
-                            seller={seller} 
-                            products={productsBySeller[seller.uid] || []} 
-                            distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <div className="text-center py-16">
-                    <h2 className="text-xl font-medium">No Nearby Shops Found</h2>
-                    <p className="text-muted-foreground mt-2">There are currently no shops available in this category near you.</p>
-                </div>
-            )}
+            <Tabs defaultValue="shops" className="w-full">
+                 <TabsList className="grid w-full grid-cols-2 mb-6">
+                    <TabsTrigger value="shops">View by Shop</TabsTrigger>
+                    <TabsTrigger value="products">View by Product</TabsTrigger>
+                </TabsList>
+                
+                 <TabsContent value="shops">
+                    {nearbySellers.length > 0 ? (
+                        <div className="space-y-8">
+                            {nearbySellers.map(seller => (
+                                <ShopCard 
+                                    key={seller.uid} 
+                                    seller={seller} 
+                                    products={productsBySeller[seller.uid] || []} 
+                                    distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center py-16">
+                            <h2 className="text-xl font-medium">No Nearby Shops Found</h2>
+                            <p className="text-muted-foreground mt-2">There are currently no shops available in this category near you.</p>
+                        </div>
+                    )}
+                 </TabsContent>
+
+                 <TabsContent value="products">
+                    {allProducts.length > 0 ? (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                            {allProducts.map(product => (
+                                <ProductCard key={product.id} product={product} />
+                            ))}
+                        </div>
+                    ) : (
+                         <div className="text-center py-16">
+                            <h2 className="text-xl font-medium">No Products Found</h2>
+                            <p className="text-muted-foreground mt-2">There are currently no products available from shops near you.</p>
+                        </div>
+                    )}
+                </TabsContent>
+
+            </Tabs>
         </div>
       </main>
     </div>
