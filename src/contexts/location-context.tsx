@@ -64,6 +64,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setError(null);
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
+        // Clear old location/address if only pincode is set
+        localStorage.removeItem('userLocation');
+        setLocation(null);
+        localStorage.removeItem('userAddress');
+        setAddress(null);
         await checkServiceability(newPincode);
         setLoading(false);
     } else {
@@ -116,18 +121,25 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       async (position) => {
         const { latitude, longitude } = position.coords;
         const newLocation: Location = { latitude, longitude };
-        setLocation(newLocation);
-        localStorage.setItem('userLocation', JSON.stringify(newLocation));
-
+        
         toast({ title: 'Finding Pincode', description: 'Using AI to determine your pincode for better accuracy.' });
 
         try {
             const aiResult = await pincodeLookup({ latitude, longitude });
             if (aiResult.pincode && /^\d{6}$/.test(aiResult.pincode)) {
-                await setPincode(aiResult.pincode);
+                
+                setLocation(newLocation);
+                localStorage.setItem('userLocation', JSON.stringify(newLocation));
+
+                setPincodeState(aiResult.pincode);
+                localStorage.setItem('userPincode', aiResult.pincode);
+
                 const fetchedAddress = `Pincode: ${aiResult.pincode}`;
                 setAddress(fetchedAddress);
                 localStorage.setItem('userAddress', fetchedAddress);
+
+                await checkServiceability(aiResult.pincode);
+                
                 toast({ title: 'Location Updated', description: `Serviceability checked for pincode ${aiResult.pincode}.` });
             } else {
                 throw new Error("AI returned an invalid pincode format.");
@@ -161,7 +173,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         toast({ title: 'Location Error', description: errorMsg, variant: 'destructive' });
       }
     );
-  }, [toast, setPincode]);
+  }, [toast, checkServiceability]);
 
   const value = {
     location,
