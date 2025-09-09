@@ -11,13 +11,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, Order, updateDeliveryPartnerAvailability, getOrdersByDeliveryPartner, assignDeliveryPartnerToOrder } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Timestamp } from 'firebase/firestore';
+import { Switch } from '@/components/ui/switch';
+import { doc, onSnapshot, query, collection, where, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import NewOrderDialog from '@/components/new-order-dialog';
+
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -90,7 +93,7 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
         const aadhaarUrl = await uploadFile(aadhaarFile!, `delivery-partners/${user.uid}/aadhaar-${aadhaarFile!.name}`);
         const dlUrl = await uploadFile(dlFile!, `delivery-partners/${user.uid}/dl-${dlFile!.name}`);
         
-        const dataToSave: Omit<DeliveryPartnerData, 'uid' | 'approvalStatus' | 'submittedAt'> = {
+        const dataToSave: Omit<DeliveryPartnerData, 'uid' | 'approvalStatus' | 'submittedAt' | 'availability'> = {
             name,
             age: Number(age),
             phoneNumber: `+91${phoneNumber}`,
@@ -200,66 +203,71 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
   )
 }
 
-function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }) {
+function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData: DeliveryPartnerData, onAvailabilityChange: (newAvailability: 'online' | 'offline') => void }) {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [assignedOrders, setAssignedOrders] = useState<Order[]>([]);
   const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
-
-  const isInitialLoad = useRef(true);
+  const [isLoading, setIsLoading] = useState(true);
   const displayedNotifications = useRef(new Set<string>());
 
-  const fetchAvailableOrders = useCallback(async () => {
-    if (isInitialLoad.current) {
-        setIsLoading(true);
-    }
-    try {
-      const newOrders = await getOrdersByStatus('Awaiting Delivery Partner', partnerData.pincode);
-      
-      const sixtySecondsAgo = Timestamp.now().seconds - 60;
-      const validNewOrders = newOrders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
-
-      setAvailableOrders(validNewOrders);
-
-      // Check if there's a truly new order that we haven't shown a notification for yet.
-      if (validNewOrders.length > 0 && !notificationOrder) {
-          const orderToShow = validNewOrders.find(o => !displayedNotifications.current.has(o.id));
-          if (orderToShow) {
-              setNotificationOrder(orderToShow);
-              displayedNotifications.current.add(orderToShow.id);
-          }
-      }
-
-    } catch(err) {
-      console.error("Failed to fetch available orders:", err);
-      if (isInitialLoad.current) {
-        toast({ title: "Error", description: "Could not load available orders.", variant: "destructive" });
-      }
-    } finally {
-      if (isInitialLoad.current) {
-        setIsLoading(false);
-        isInitialLoad.current = false;
-      }
-    }
-  }, [partnerData.pincode, toast, notificationOrder]);
-
   useEffect(() => {
-    if (user) {
-        fetchAvailableOrders();
-        const interval = setInterval(fetchAvailableOrders, 15000); 
-        return () => clearInterval(interval);
+    if (!user || partnerData.availability === 'offline') {
+      setIsLoading(false);
+      setAssignedOrders([]);
+      return;
     }
-  }, [user, fetchAvailableOrders]); 
 
-  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
-      setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-      setNotificationOrder(null);
+    const q = query(
+      collection(db, 'orders'),
+      where('pincode', '==', partnerData.pincode),
+      where('status', '==', 'Awaiting Delivery Partner')
+    );
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+        
+        const newOrder = availableOrders.find(order => !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId);
+
+        if (newOrder && !notificationOrder) {
+            setNotificationOrder(newOrder);
+            displayedNotifications.current.add(newOrder.id);
+        }
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error listening to available orders:", error);
+        toast({ title: "Error", description: "Could not listen for new delivery requests.", variant: "destructive" });
+        setIsLoading(false);
+    });
+
+    const assignedQ = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
+    const unsubscribeAssigned = onSnapshot(assignedQ, (snapshot) => {
+        const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+        setAssignedOrders(myOrders);
+    });
+
+    return () => {
+        unsubscribe();
+        unsubscribeAssigned();
+    };
+
+  }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
+
+
+  const handleAvailabilityToggle = async (isOnline: boolean) => {
+      if (!user) return;
+      const newStatus = isOnline ? 'online' : 'offline';
+      await updateDeliveryPartnerAvailability(user.uid, newStatus);
+      onAvailabilityChange(newStatus);
+  };
+  
+  const handleOrderAction = (orderId: string) => {
+    setNotificationOrder(null);
   };
 
   return (
      <Card className="w-full max-w-6xl shadow-lg">
-       <NewOrderDialog
+        <NewOrderDialog
             order={notificationOrder}
             isOpen={!!notificationOrder}
             onClose={() => setNotificationOrder(null)}
@@ -268,7 +276,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
                 try {
                     await assignDeliveryPartnerToOrder(orderId, user.uid);
                     toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-                    handleOrderAction(orderId, 'accepted');
+                    handleOrderAction(orderId);
                 } catch (err: any) {
                     toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
                     setNotificationOrder(null);
@@ -276,35 +284,47 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
             }}
             onReject={async (orderId) => {
                 toast({ title: "Order Rejected", description: "You have rejected this delivery." });
-                handleOrderAction(orderId, 'rejected');
-                await Promise.resolve(); // To satisfy async
+                handleOrderAction(orderId);
+                // Note: The cloud function would ideally re-assign, but for now we just close the dialog.
+                await Promise.resolve();
             }}
             onTimeout={(orderId) => {
                 toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
-                handleOrderAction(orderId, 'timedOut');
+                handleOrderAction(orderId);
             }}
             type="delivery-partner"
         />
 
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle>Available Deliveries</CardTitle>
-            <CardDescription>Accept a delivery to start. New deliveries will appear here automatically.</CardDescription>
+            <CardTitle>Your Deliveries</CardTitle>
+            <CardDescription>Manage your assigned deliveries.</CardDescription>
           </div>
-           <Link href="/delivery-partner/orders">
-            <Button variant="outline">My Accepted Deliveries</Button>
-          </Link>
+           <div className="flex items-center space-x-2">
+              <Switch 
+                id="availability-toggle" 
+                checked={partnerData.availability === 'online'}
+                onCheckedChange={handleAvailabilityToggle}
+              />
+              <Label htmlFor="availability-toggle" className="text-base font-medium">
+                {partnerData.availability === 'online' ? "You are Online" : "You are Offline"}
+              </Label>
+            </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
              <div className="flex justify-center items-center h-40">
                 <Loader2 className="h-8 w-8 animate-spin" />
              </div>
-          ) : availableOrders.length === 0 ? (
+          ) : assignedOrders.length === 0 ? (
              <div className="text-center py-12">
                 <Bike className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-medium">No deliveries available</h3>
-                <p className="text-muted-foreground mt-2 text-sm">Check back soon for new delivery requests in your area ({partnerData.pincode}).</p>
+                <h3 className="mt-4 text-lg font-medium">No deliveries assigned</h3>
+                 {partnerData.availability === 'online' ? (
+                     <p className="text-muted-foreground mt-2 text-sm">You're online and ready. New delivery requests will appear here as a pop-up.</p>
+                 ) : (
+                     <p className="text-muted-foreground mt-2 text-sm">Go online to receive new delivery requests.</p>
+                 )}
             </div>
           ) : (
              <div className="overflow-x-auto">
@@ -318,7 +338,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {availableOrders.map(order => (
+                        {assignedOrders.map(order => (
                             <TableRow key={order.id}>
                                 <TableCell>
                                   <p className="font-bold">{order.orderId}</p>
@@ -338,13 +358,11 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
                                     </div>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Button size="sm" onClick={() => {
-                                        setNotificationOrder(order);
-                                        displayedNotifications.current.add(order.id);
-                                    }}>
-                                        <Check className="mr-2 h-4 w-4" />
-                                        <span className="hidden sm:inline">View Request</span>
-                                    </Button>
+                                    <Link href={`/delivery-partner/orders/${order.id}`}>
+                                        <Button size="sm">
+                                            <span className="hidden sm:inline">View Details</span>
+                                        </Button>
+                                    </Link>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -363,11 +381,6 @@ export default function DeliveryPartnerDashboardPage() {
   const router = useRouter();
   const [partnerData, setPartnerData] = useState<DeliveryPartnerData | null | undefined>(undefined);
 
-  const fetchPartnerStatus = useCallback(async (uid: string) => {
-    const data = await getDeliveryPartnerData(uid);
-    setPartnerData(data);
-  }, []);
-
   useEffect(() => {
     if (!loading) {
       if (!user) {
@@ -375,11 +388,24 @@ export default function DeliveryPartnerDashboardPage() {
       } else if (userType && userType !== 'delivery-partner') {
         router.push(`/${userType}/dashboard`);
       } else if (user) {
-        fetchPartnerStatus(user.uid);
+         const unsub = onSnapshot(doc(db, "delivery-partners", user.uid), (doc) => {
+              if (doc.exists()) {
+                  setPartnerData({ uid: doc.id, ...doc.data() } as DeliveryPartnerData);
+              } else {
+                  setPartnerData(null);
+              }
+          });
+          return () => unsub();
       }
     }
-  }, [user, userType, loading, router, fetchPartnerStatus]);
+  }, [user, userType, loading, router]);
   
+  const handleAvailabilityChange = (newAvailability: 'online' | 'offline') => {
+      if (partnerData) {
+          setPartnerData({...partnerData, availability: newAvailability });
+      }
+  }
+
   const renderContent = () => {
      if (partnerData === undefined || loading) {
        return (
@@ -389,17 +415,17 @@ export default function DeliveryPartnerDashboardPage() {
        );
     }
     if (partnerData === null) {
-      return <OnboardingForm user={user} onSave={() => fetchPartnerStatus(user!.uid)} />;
+      return <OnboardingForm user={user} onSave={() => { /* Realtime listener will handle update */ }} />;
     }
      switch (partnerData.approvalStatus) {
       case 'approved':
-        return <ApprovedDashboard partnerData={partnerData} />;
+        return <ApprovedDashboard partnerData={partnerData} onAvailabilityChange={handleAvailabilityChange} />;
       case 'pending':
         return <StatusCard status="pending" message="Your application is under review. We'll notify you soon." />;
       case 'rejected':
         return <StatusCard status="rejected" message="Your application has been rejected. Please contact support." />;
       default:
-        return <OnboardingForm user={user} onSave={() => fetchPartnerStatus(user!.uid)} />;
+        return <OnboardingForm user={user} onSave={() => { /* Realtime listener will handle update */ }} />;
     }
   }
 
