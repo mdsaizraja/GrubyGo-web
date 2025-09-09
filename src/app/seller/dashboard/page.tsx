@@ -555,7 +555,7 @@ function ApprovedSellerDashboard() {
   useEffect(() => {
     if (user) {
       fetchSellerData(); // Initial fetch
-      const interval = setInterval(fetchSellerData, 15000); // Poll for new data every 15 seconds
+      const interval = setInterval(fetchSellerData, 10000); // Poll every 10 seconds
       return () => clearInterval(interval);
     }
   }, [user]);

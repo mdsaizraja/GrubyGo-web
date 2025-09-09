@@ -197,8 +197,8 @@ function ApprovedDashboard() {
   const [isAccepting, setIsAccepting] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const isInitialLoad = useRef(true);
   const previousOrderCount = useRef(0);
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -238,10 +238,12 @@ function ApprovedDashboard() {
   }, [availableOrders]);
 
   useEffect(() => {
-    fetchAvailableOrders();
-    const interval = setInterval(fetchAvailableOrders, 10000); 
-    return () => clearInterval(interval);
-  }, []); 
+    if (user) {
+        fetchAvailableOrders();
+        const interval = setInterval(fetchAvailableOrders, 10000); 
+        return () => clearInterval(interval);
+    }
+  }, [user]); 
 
   const handleAcceptOrder = async (orderId: string) => {
     if (!user) return;
@@ -249,8 +251,7 @@ function ApprovedDashboard() {
     try {
         await assignDeliveryPartnerToOrder(orderId, user.uid);
         toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-        // Refetch orders to get the latest list
-        fetchAvailableOrders();
+        setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
     } catch (err: any) {
         console.error("Failed to accept order:", err);
         toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
@@ -260,9 +261,6 @@ function ApprovedDashboard() {
   };
 
   const handleRejectOrder = (orderId: string) => {
-    // For now, just hide it from the UI for this session.
-    // A more robust solution might involve writing to a subcollection
-    // on the order to track rejections per partner.
     setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
     toast({ title: "Order Rejected", description: "You have rejected this delivery." });
   }
