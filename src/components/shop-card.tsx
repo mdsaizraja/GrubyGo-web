@@ -60,7 +60,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
 
     return (
         <Link href={`/seller/${seller.uid}`} passHref className="group">
-            <Card className="w-full h-56 md:h-64 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out">
+            <Card className="w-full h-56 md:h-64 overflow-hidden rounded-xl shadow-lg duration-300 ease-in-out">
                 <div className="relative w-full h-full">
                     {productImages.length > 0 ? (
                         <Carousel
