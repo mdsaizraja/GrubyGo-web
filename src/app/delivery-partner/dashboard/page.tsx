@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Timestamp } from 'firebase/firestore';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -210,7 +211,11 @@ function ApprovedDashboard() {
     }
     try {
       const orders = await getOrdersByStatus('Awaiting Delivery Partner');
-      setAvailableOrders(orders);
+      
+      const sixtySecondsAgo = Timestamp.now().seconds - 60;
+      const validOrders = orders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
+
+      setAvailableOrders(validOrders);
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
       if (isInitialLoad.current) {

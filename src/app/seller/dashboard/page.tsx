@@ -20,6 +20,7 @@ import { useLocation } from '@/hooks/use-location';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { Timestamp } from 'firebase/firestore';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -527,8 +528,17 @@ function ApprovedSellerDashboard() {
             getProductsBySeller(user.uid),
             getOrdersBySeller(user.uid)
           ]);
+
+          const sixtySecondsAgo = Timestamp.now().seconds - 60;
+          const validOrders = orderData.filter(order => {
+              if (order.status === 'Pending Confirmation') {
+                  return order.orderDate.seconds > sixtySecondsAgo;
+              }
+              return true;
+          });
+
           setProducts(productData);
-          setOrders(orderData);
+          setOrders(validOrders);
         } catch (error) {
             console.error("Failed to fetch seller dashboard data:", error);
         } finally {
@@ -543,7 +553,7 @@ function ApprovedSellerDashboard() {
   }, [user]);
 
   useEffect(() => {
-    const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation' || order.status === 'Awaiting Delivery Partner').length;
+    const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation').length;
     if (newOrdersCount > previousOrderCount.current) {
         audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
     }

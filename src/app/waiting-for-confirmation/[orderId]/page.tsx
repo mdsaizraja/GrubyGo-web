@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import CountdownTimer from '@/components/countdown-timer';
 import { Button } from '@/components/ui/button';
 
-const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled'];
+const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled', 'Awaiting Delivery Partner'];
 
 export default function WaitingForConfirmationPage() {
     const params = useParams();
@@ -33,9 +33,18 @@ export default function WaitingForConfirmationPage() {
         }
 
         if (order && terminalStatuses.includes(order.status)) {
+             let toastMessage = 'Your order is being processed.';
+            if (order.status === 'Rejected' || order.status === 'Cancelled') {
+                toastMessage = `Your order was ${order.status.toLowerCase()}.`;
+            } else if (order.status === 'Awaiting Delivery Partner') {
+                toastMessage = 'Seller has accepted! Waiting for a delivery partner.';
+            } else if (order.status === 'Processing') {
+                toastMessage = 'Order confirmed! A delivery partner is on the way.';
+            }
+
             toast({
-                title: 'Order Confirmed!',
-                description: 'Your order is being processed.',
+                title: 'Order Status Updated',
+                description: toastMessage,
                 variant: 'default',
             });
             router.replace(`/order-status/${orderId}`);
