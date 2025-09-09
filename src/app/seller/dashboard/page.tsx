@@ -42,8 +42,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [ownerName, setOwnerName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
-  const [latitude, setLatitude] = useState<number | string>('');
-  const [longitude, setLongitude] = useState<number | string>('');
   const [cuisineType, setCuisineType] = useState('');
   const [openingTime, setOpeningTime] = useState('');
   const [closingTime, setClosingTime] = useState('');
@@ -72,13 +70,11 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   useEffect(() => {
-    if (location && fetchedAddress) {
-      setLatitude(location.latitude);
-      setLongitude(location.longitude);
+    if (fetchedAddress) {
       setAddress(fetchedAddress);
-      toast({ title: 'Location Captured', description: 'Address and coordinates have been populated.' });
+      toast({ title: 'Location Captured', description: 'Address has been populated.' });
     }
-  }, [location, fetchedAddress, toast]);
+  }, [fetchedAddress, toast]);
 
 
   const totalSteps = 4;
@@ -91,8 +87,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
         'Owner Name': ownerName,
         'Phone Number': phoneNumber,
         'Address': address,
-        'Latitude': latitude,
-        'Longitude': longitude,
         'Opening Time': openingTime,
         'Closing Time': closingTime,
         'Closed Days': closedDays,
@@ -123,11 +117,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
       isValid = false;
     }
     
-    if (isValid && (latitude === '' || longitude === '')) {
-        toast({ title: 'Missing Location', description: 'Please use the location capture button.', variant: 'destructive' });
-        isValid = false;
-    }
-
     return isValid;
   };
 
@@ -229,8 +218,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             category,
             phoneNumber: `+91${phoneNumber}`,
             address,
-            latitude: Number(latitude),
-            longitude: Number(longitude),
             email: user.email!,
             panNumber,
             accountHolderName,
@@ -368,16 +355,6 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
                     <Textarea id="address" value={address} onChange={(e) => setAddress(e.target.value)} required />
                      {location && <p className="text-xs text-green-600 mt-1">Location captured successfully!</p>}
                      {locationError && <p className="text-xs text-destructive mt-1">{locationError}</p>}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="latitude">Latitude <span className="text-destructive">*</span></Label>
-                    <Input id="latitude" type="number" value={latitude} onChange={e => setLatitude(e.target.value)} required />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="longitude">Longitude <span className="text-destructive">*</span></Label>
-                    <Input id="longitude" type="number" value={longitude} onChange={e => setLongitude(e.target.value)} required />
                   </div>
 
                   <div className="sm:col-span-2 space-y-2">
@@ -590,7 +567,9 @@ function ApprovedSellerDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button>View All Orders</Button>
+          <Link href="/seller/orders" passHref>
+            <Button>View All Orders</Button>
+          </Link>
           <Link href="/seller/products/new" passHref>
             <Button variant="outline">
               <PackagePlus className="mr-2 h-4 w-4" />
@@ -745,5 +724,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    

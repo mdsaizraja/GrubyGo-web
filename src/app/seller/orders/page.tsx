@@ -1,0 +1,167 @@
+
+'use client';
+
+import { useEffect, useState, useMemo } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { getOrdersBySeller, updateOrderStatus, type Order } from '@/lib/firestore';
+import { Loader2, ArrowLeft, Search } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+
+function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { orderId: string, currentStatus: Order['status'], onStatusChange: (orderId: string, newStatus: Order['status']) => void }) {
+    const [status, setStatus] = useState(currentStatus);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const { toast } = useToast();
+
+    const handleStatusChange = async (newStatus: Order['status']) => {
+        setIsUpdating(true);
+        setStatus(newStatus);
+        try {
+            await updateOrderStatus(orderId, newStatus);
+            onStatusChange(orderId, newStatus);
+            toast({ title: "Success", description: `Order status updated to ${newStatus}.` });
+        } catch (error) {
+            console.error("Failed to update status", error);
+            toast({ title: "Error", description: "Failed to update order status.", variant: "destructive" });
+            setStatus(currentStatus); // Revert on error
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    return (
+        <Select onValueChange={handleStatusChange} value={status} disabled={isUpdating}>
+            <SelectTrigger className="w-full sm:w-[140px]">
+                <SelectValue placeholder="Update status" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="Processing">Processing</SelectItem>
+                <SelectItem value="Delivered">Delivered</SelectItem>
+                <SelectItem value="Cancelled">Cancelled</SelectItem>
+            </SelectContent>
+        </Select>
+    );
+}
+
+
+export default function AllOrdersPage() {
+    const { user, loading: authLoading } = useAuth();
+    const router = useRouter();
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        if (!authLoading && user) {
+            setLoading(true);
+            getOrdersBySeller(user.uid)
+                .then(setOrders)
+                .catch(err => console.error("Failed to fetch orders:", err))
+                .finally(() => setLoading(false));
+        } else if (!authLoading && !user) {
+            router.push('/seller/login');
+        }
+    }, [user, authLoading, router]);
+
+    const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+        setOrders(prevOrders =>
+            prevOrders.map(order =>
+                order.id === orderId ? { ...order, status: newStatus } : order
+            )
+        );
+    };
+
+    const filteredOrders = useMemo(() => {
+        if (!searchTerm) return orders;
+        return orders.filter(order =>
+            order.orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            order.customerName.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [orders, searchTerm]);
+
+
+    if (authLoading || loading) {
+        return (
+            <div className="flex h-screen w-screen items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        );
+    }
+    
+    return (
+        <div className="min-h-screen bg-background p-4 sm:p-6 md:p-8">
+            <div className="w-full max-w-7xl mx-auto space-y-6">
+                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <Link href="/seller/dashboard">
+                            <Button variant="outline">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Back to Dashboard
+                            </Button>
+                        </Link>
+                    </div>
+                 </div>
+
+                 <Card>
+                    <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                        <div>
+                            <CardTitle>All Orders</CardTitle>
+                            <CardDescription>View and manage all orders for your shop.</CardDescription>
+                        </div>
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                placeholder="Search by Order ID or Customer..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full pl-10"
+                            />
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                       <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Order ID</TableHead>
+                                        <TableHead>Customer Name</TableHead>
+                                        <TableHead className="hidden md:table-cell">Date</TableHead>
+                                        <TableHead className="hidden sm:table-cell text-right">Amount</TableHead>
+                                        <TableHead className="text-center">Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredOrders.length > 0 ? (
+                                        filteredOrders.map((order) => (
+                                            <TableRow key={order.id}>
+                                                <TableCell className="font-medium">{order.orderId}</TableCell>
+                                                <TableCell>{order.customerName}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{new Date(order.date.seconds * 1000).toLocaleDateString()}</TableCell>
+                                                <TableCell className="hidden sm:table-cell text-right">₹{order.amount.toFixed(2)}</TableCell>
+                                                <TableCell className="text-center">
+                                                    <OrderStatusSelector orderId={order.id} currentStatus={order.status} onStatusChange={handleStatusChange} />
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={5} className="h-24 text-center">
+                                                {loading ? 'Loading orders...' : 'No orders found.'}
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                       </div>
+                    </CardContent>
+                 </Card>
+            </div>
+        </div>
+    );
+}

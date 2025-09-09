@@ -12,8 +12,6 @@ export interface SellerData {
   phoneNumber: string;
   email: string;
   address: string;
-  latitude: number;
-  longitude: number;
   approvalStatus: 'pending' | 'approved' | 'rejected';
   submittedAt: Timestamp;
 
@@ -139,7 +137,7 @@ export const saveProduct = async (productData: Omit<Product, 'id' | 'createdAt'>
 // Get products by category for the customer view
 export const getProductsByCategory = async (category: string): Promise<Product[]> => {
     const productsCollection = collection(db, 'products');
-    const q = query(productsCollection, where("category", "==", category));
+    const q = query(productsCollection, where("category", "==", category), where("approvalStatus", "==", "approved"));
     const productSnapshot = await getDocs(q);
     const productList = productSnapshot.docs.map(doc => ({
         id: doc.id,
@@ -170,6 +168,14 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
     }
     const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
     return orderList;
+};
+
+// Update an order's status
+export const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    const orderRef = doc(db, 'orders', orderId);
+    await updateDoc(orderRef, {
+        status: status
+    });
 };
 
 
@@ -250,5 +256,3 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
-
-    
