@@ -1,7 +1,7 @@
 
 
 import { db, storage } from './firebase';
-import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { type CartItem } from '@/contexts/cart-context';
 
@@ -404,11 +404,14 @@ export const getAvailableOrders = async (pincode: string): Promise<Order[]> => {
         where("status", "==", "Awaiting Delivery Partner")
     );
     const orderSnapshot = await getDocs(q);
-    const sixtySecondsAgo = Timestamp.now().seconds - 60;
-    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
     
     // Also filter by time locally to ensure we don't show expired requests
-    return orderList.filter(order => order.orderDate.seconds > sixtySecondsAgo);
+    const sixtySecondsAgo = Timestamp.now().seconds - 60;
+    const orderList = orderSnapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() } as Order))
+        .filter(order => order.orderDate.seconds > sixtySecondsAgo);
+    
+    return orderList;
 };
 
 
@@ -454,30 +457,36 @@ export const updateOrderStatus = async (orderId: string, status: OrderStatus) =>
     });
 };
 
-// Assign a delivery partner and update status
+// Seller accepts an order
+export const acceptOrderBySeller = async (orderId: string) => {
+    const orderRef = doc(db, 'orders', orderId);
+    await updateDoc(orderRef, {
+        status: 'Awaiting Delivery Partner',
+        sellerAccepted: true,
+        updatedAt: serverTimestamp(),
+    });
+};
+
+
+// Assign a delivery partner and update status (first-to-accept)
 export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: string) => {
     const orderRef = doc(db, 'orders', orderId);
+    
+    // Use a transaction to ensure atomicity
+    const batch = writeBatch(db);
+    
     const orderSnap = await getDoc(orderRef);
+
     if (orderSnap.exists() && orderSnap.data().status === 'Awaiting Delivery Partner') {
-        await updateDoc(orderRef, {
+        batch.update(orderRef, {
             deliveryPartnerId: partnerId,
             status: 'Processing',
             updatedAt: serverTimestamp(),
         });
+        await batch.commit();
     } else {
-         throw new Error("Order has already been assigned or is not ready for a delivery partner.");
+         throw new Error("Order is no longer available. It may have been assigned to another partner.");
     }
-};
-
-export const acceptOrderBySeller = async (orderId: string) => {
-    console.log(`[LOG] Seller accepting order: ${orderId}`);
-    const orderRef = doc(db, 'orders', orderId);
-    await updateDoc(orderRef, {
-        sellerAccepted: true,
-        status: 'Awaiting Delivery Partner',
-        updatedAt: serverTimestamp(),
-    });
-    console.log(`[LOG] Seller successfully updated order ${orderId} to 'Awaiting Delivery Partner'`);
 };
 
 

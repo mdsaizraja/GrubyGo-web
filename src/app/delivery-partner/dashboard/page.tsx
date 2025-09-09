@@ -206,60 +206,63 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
 function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData: DeliveryPartnerData, onAvailabilityChange: (newAvailability: 'online' | 'offline') => void }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  
   const [assignedOrders, setAssignedOrders] = useState<Order[]>([]);
   const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
+  
   const [isLoading, setIsLoading] = useState(true);
+  
   const displayedNotifications = useRef(new Set<string>());
-  const isInitialLoad = useRef(true);
 
-
+  // Unified real-time listener for both assigned orders and available requests
   useEffect(() => {
-    if (!user || partnerData.availability === 'offline') {
-        setIsLoading(false);
-        setAssignedOrders([]);
-        return;
+    if (!user) return;
+    
+    setIsLoading(true);
+
+    // Listener for orders assigned to this partner
+    const assignedOrdersQuery = query(
+      collection(db, 'orders'),
+      where('deliveryPartnerId', '==', user.uid)
+    );
+    const unsubscribeAssigned = onSnapshot(assignedOrdersQuery, (snapshot) => {
+      const ordersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+      setAssignedOrders(ordersData);
+      setIsLoading(false); // Stop loading once we get the initial list
+    });
+
+    // Listener for available requests if partner is online
+    let unsubscribeAvailable: (() => void) | null = null;
+    if (partnerData.availability === 'online') {
+      const availableOrdersQuery = query(
+        collection(db, 'orders'),
+        where('pincode', '==', partnerData.pincode),
+        where('status', '==', 'Awaiting Delivery Partner')
+      );
+      
+      unsubscribeAvailable = onSnapshot(availableOrdersQuery, (snapshot) => {
+        const availableOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+        
+        // Find a new order to notify about that isn't already assigned or shown
+        const newOrder = availableOrders.find(order => 
+          !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
+        );
+
+        if (newOrder && !notificationOrder) {
+          setNotificationOrder(newOrder);
+          displayedNotifications.current.add(newOrder.id);
+        }
+      });
     }
-  
-    const fetchAndCheckOrders = async () => {
-        console.log(`[${new Date().toLocaleTimeString()}] Fetching orders for partner ${user.uid} in pincode ${partnerData.pincode}`);
-        if (isInitialLoad.current) {
-            setIsLoading(true);
-        }
 
-        try {
-            const [myOrders, availableRequests] = await Promise.all([
-                getOrdersByDeliveryPartner(user.uid),
-                getAvailableOrders(partnerData.pincode)
-            ]);
-
-            setAssignedOrders(myOrders);
-
-            console.log(`[${new Date().toLocaleTimeString()}] Found ${availableRequests.length} available requests.`);
-
-            const newOrder = availableRequests.find(order => !displayedNotifications.current.has(order.id));
-            
-            if (newOrder && !notificationOrder) {
-                console.log(`[${new Date().toLocaleTimeString()}] New order found: ${newOrder.id}. Triggering notification.`);
-                setNotificationOrder(newOrder);
-                displayedNotifications.current.add(newOrder.id);
-            }
-
-        } catch (error) {
-            console.error("Error fetching orders:", error);
-            toast({ title: "Error", description: "Could not fetch delivery data.", variant: "destructive" });
-        } finally {
-            if (isInitialLoad.current) {
-                setIsLoading(false);
-                isInitialLoad.current = false;
-            }
-        }
+    // Cleanup listeners on component unmount or when dependencies change
+    return () => {
+      unsubscribeAssigned();
+      if (unsubscribeAvailable) {
+        unsubscribeAvailable();
+      }
     };
-  
-    fetchAndCheckOrders(); // Initial fetch
-    const interval = setInterval(fetchAndCheckOrders, 15000); // Poll every 15 seconds
-  
-    return () => clearInterval(interval);
-  }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
+  }, [user, partnerData.availability, partnerData.pincode, notificationOrder]);
 
 
   const handleAvailabilityToggle = async (isOnline: boolean) => {
@@ -269,11 +272,10 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
       onAvailabilityChange(newStatus);
   };
   
-  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
-     if (action === 'accepted') {
-        // Refetch assigned orders immediately after accepting
-        getOrdersByDeliveryPartner(user!.uid).then(setAssignedOrders);
-    }
+  const handleOrderAction = () => {
+    // When a dialog is closed (accepted, rejected, or timed out),
+    // we simply close the dialog. The real-time listener will automatically
+    // update the UI if the order status changes.
     setNotificationOrder(null);
   };
 
@@ -282,25 +284,25 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
         <NewOrderDialog
             order={notificationOrder}
             isOpen={!!notificationOrder}
-            onClose={() => setNotificationOrder(null)}
+            onClose={handleOrderAction}
             onAccept={async (orderId) => {
                 if (!user) return;
                 try {
                     await assignDeliveryPartnerToOrder(orderId, user.uid);
                     toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-                    handleOrderAction(orderId, 'accepted');
+                    handleOrderAction(); // Dialog will close, listener will update list
                 } catch (err: any) {
-                    toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
-                    setNotificationOrder(null);
+                    toast({ title: "Error", description: err.message || "Could not accept the order. It may have been taken.", variant: "destructive" });
+                    handleOrderAction();
                 }
             }}
-            onReject={async () => {
-                toast({ title: "Order Rejected", description: "You have rejected this delivery." });
-                handleOrderAction(notificationOrder!.id, 'rejected');
+            onReject={() => {
+                toast({ title: "Order Skipped", description: "You have skipped this delivery request." });
+                handleOrderAction(); // Just close the dialog
             }}
-            onTimeout={(orderId) => {
-                toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
-                handleOrderAction(orderId, 'timedOut');
+            onTimeout={() => {
+                // The dialog will close, no action needed as the order is still available for others
+                handleOrderAction();
             }}
             type="delivery-partner"
         />
@@ -468,6 +470,3 @@ export default function DeliveryPartnerDashboardPage() {
     </div>
   );
 }
-
-
-

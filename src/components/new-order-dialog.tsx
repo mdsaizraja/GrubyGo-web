@@ -22,7 +22,7 @@ interface NewOrderDialogProps {
     onClose: () => void;
     onAccept: (orderId: string) => Promise<void>;
     onReject: (orderId: string) => Promise<void>;
-    onTimeout: (orderId: string) => void;
+    onTimeout: () => void;
     type: 'seller' | 'delivery-partner';
 }
 
@@ -48,28 +48,22 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
         if (!order) return;
         setIsProcessing(true);
         await onAccept(order.id);
-        setIsProcessing(false);
+        // isProcessing will be reset when dialog closes
     }
     
     const handleReject = async () => {
         if (!order) return;
         setIsProcessing(true);
         await onReject(order.id);
-        setIsProcessing(false);
+         // isProcessing will be reset when dialog closes
     }
 
     if (!order) {
         return null;
     }
 
-    const onDialogTimeout = () => {
-        if(order) {
-            onTimeout(order.id);
-        }
-    }
-
     return (
-        <AlertDialog open={isOpen} onOpenChange={onClose}>
+        <AlertDialog open={isOpen} onOpenChange={!isProcessing ? onClose : undefined}>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle className="text-center text-2xl">
@@ -84,7 +78,7 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
                     <CountdownTimer 
                         key={order.id} 
                         duration={60} 
-                        onComplete={onDialogTimeout} 
+                        onComplete={onTimeout} 
                         className="h-28 w-28" 
                     />
                      <div>

@@ -20,8 +20,9 @@ import { useLocation } from '@/hooks/use-location';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp, query, collection, where, onSnapshot } from 'firebase/firestore';
 import NewOrderDialog from '@/components/new-order-dialog';
+import { db } from '@/lib/firebase';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -513,69 +514,61 @@ function ApprovedSellerDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
-  
-  const isInitialLoad = useRef(true);
   const displayedNotifications = useRef(new Set<string>());
 
-  const fetchSellerData = async () => {
-      if (!user) return;
-      if (isInitialLoad.current) {
-        setLoading(true);
-      }
-      try {
-        const [productData, orderData] = await Promise.all([
-          getProductsBySeller(user.uid),
-          getOrdersBySeller(user.uid)
-        ]);
-
-        const sixtySecondsAgo = Timestamp.now().seconds - 60;
-        
-        const newPendingOrders = orderData.filter(order => 
-            order.status === 'Pending Confirmation' &&
-            order.orderDate.seconds > sixtySecondsAgo &&
-            !displayedNotifications.current.has(order.id)
-        );
-
-        if (newPendingOrders.length > 0 && !notificationOrder) {
-            const orderToShow = newPendingOrders[0];
-            setNotificationOrder(orderToShow);
-            displayedNotifications.current.add(orderToShow.id);
-        }
-
-        setProducts(productData);
-        setOrders(orderData);
-      } catch (error) {
-          console.error("Failed to fetch seller dashboard data:", error);
-      } finally {
-         if (isInitialLoad.current) {
-            setLoading(false);
-            isInitialLoad.current = false;
-        }
-      }
-  }
-
   useEffect(() => {
-    if (user) {
-      fetchSellerData(); // Initial fetch
-      const interval = setInterval(fetchSellerData, 15000); // Poll every 15 seconds
-      return () => clearInterval(interval);
-    }
-  }, [user]);
+    if (!user) return;
 
-  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
-    if (action === 'accepted') {
-        setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Awaiting Delivery Partner'} : o));
-    } else if (action === 'rejected') {
-        setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Rejected'} : o));
-    } else if (action === 'timedOut') {
-        setOrders(prev => prev.filter(o => o.id !== orderId));
-    }
+    setLoading(true);
+
+    // Real-time listener for all data
+    const ordersQuery = query(collection(db, 'orders'), where('sellerUid', '==', user.uid));
+    const productsQuery = query(collection(db, 'products'), where('sellerUid', '==', user.uid));
+
+    const unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
+      const ordersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+      setOrders(ordersData.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds));
+      
+      const newPendingOrder = ordersData.find(order => 
+        order.status === 'Pending Confirmation' &&
+        !displayedNotifications.current.has(order.id)
+      );
+
+      if (newPendingOrder && !notificationOrder) {
+        setNotificationOrder(newPendingOrder);
+        displayedNotifications.current.add(newPendingOrder.id);
+      }
+      
+      setLoading(false); // Set loading to false after initial fetch
+    }, (error) => {
+      console.error("Error fetching orders:", error);
+      toast({ title: "Error", description: "Could not fetch orders.", variant: "destructive" });
+      setLoading(false);
+    });
+
+    const unsubscribeProducts = onSnapshot(productsQuery, (snapshot) => {
+      const productsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+      setProducts(productsData);
+    }, (error) => {
+        console.error("Error fetching products:", error);
+        toast({ title: "Error", description: "Could not fetch products.", variant: "destructive" });
+    });
+
+    return () => {
+      unsubscribeOrders();
+      unsubscribeProducts();
+    };
+  }, [user, toast, notificationOrder]);
+
+
+  const handleOrderAction = () => {
+    // The real-time listener will automatically update the UI.
+    // We just need to close the dialog.
     setNotificationOrder(null);
   };
 
-
   const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
-  const newOrdersCount = orders.filter(o => o.status === 'Pending Confirmation' && o.orderDate.seconds > (Timestamp.now().seconds - 60)).length;
+  const newOrdersCount = orders.filter(o => o.status === 'Pending Confirmation').length;
 
   
   const summaryCards = [
@@ -613,30 +606,31 @@ function ApprovedSellerDashboard() {
         <NewOrderDialog 
             order={notificationOrder}
             isOpen={!!notificationOrder}
-            onClose={() => setNotificationOrder(null)}
+            onClose={handleOrderAction}
             onAccept={async (orderId) => {
                  try {
                     await acceptOrderBySeller(orderId);
                     toast({ title: "Success", description: `Order accepted. Waiting for delivery partner.` });
-                    handleOrderAction(orderId, 'accepted');
+                    handleOrderAction();
                 } catch (error) {
                     toast({ title: "Error", description: "Failed to accept order.", variant: "destructive" });
-                    setNotificationOrder(null);
+                    handleOrderAction();
                 }
             }}
             onReject={async (orderId) => {
                 try {
                     await updateOrderStatus(orderId, 'Rejected');
                     toast({ title: "Order Rejected", description: `You have rejected order ${notificationOrder?.orderId}.`});
-                    handleOrderAction(orderId, 'rejected');
+                    handleOrderAction();
                 } catch(error) {
                      toast({ title: "Error", description: "Failed to reject order.", variant: "destructive" });
-                     setNotificationOrder(null);
+                     handleOrderAction();
                 }
             }}
-            onTimeout={(orderId) => {
-                toast({ title: "Order Expired", description: `Order ${notificationOrder?.orderId} was not accepted in time.`});
-                handleOrderAction(orderId, 'timedOut');
+            onTimeout={() => {
+                // If it times out on the seller's screen, we just close the dialog.
+                // The order remains in 'Pending Confirmation' state until acted upon.
+                handleOrderAction();
             }}
             type="seller"
         />
