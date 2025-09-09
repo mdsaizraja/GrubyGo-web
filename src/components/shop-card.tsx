@@ -60,7 +60,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
 
     return (
         <Link href={`/seller/${seller.uid}`} passHref>
-            <Card className="w-full h-64 md:h-80 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 group">
+            <Card className="w-full h-56 md:h-64 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 group">
                 <div className="relative w-full h-full">
                     {productImages.length > 0 ? (
                         <Carousel
@@ -76,7 +76,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                             <CarouselContent>
                                 {productImages.map((src, index) => (
                                     <CarouselItem key={index}>
-                                        <div className="relative w-full h-64 md:h-80">
+                                        <div className="relative w-full h-56 md:h-64">
                                             <Image
                                                 src={src}
                                                 alt={`${seller.shopName} product ${index + 1}`}
@@ -90,7 +90,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                             </CarouselContent>
                         </Carousel>
                     ) : (
-                         <div className="relative w-full h-64 md:h-80 bg-muted">
+                         <div className="relative w-full h-56 md:h-64 bg-muted">
                             <Image
                                 src={`https://picsum.photos/600/400?grayscale&blur=2&random=${seller.uid}`}
                                 alt={`${seller.shopName} placeholder`}
@@ -101,11 +101,8 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                         </div>
                     )}
 
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-
                     {/* Content Overlay */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white bg-black/70">
                         <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
                         <p className="text-sm text-white/90 capitalize truncate">{descriptionText()}</p>
                         
