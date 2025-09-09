@@ -42,7 +42,7 @@ export default function Header() {
               </div>
           </div>
           
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
              <div className="md:hidden flex flex-col items-end cursor-pointer" onClick={requestLocation}>
                   <span className="font-semibold text-primary text-xs">Delivery to</span>
                   <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
@@ -52,7 +52,7 @@ export default function Header() {
               </div>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full ml-2">
+                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">
                   <Avatar className="h-9 w-9 md:h-10 md:w-10 border">
                     {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName ?? 'User'} />}
                     <AvatarFallback>
@@ -101,7 +101,7 @@ export default function Header() {
             <Input
               type="search"
               placeholder="Search restaurants, cuisines..."
-              className="w-full pl-10 h-10 md:h-11 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
+              className="w-full pl-10 h-10 md:h-11 text-base md:text-sm rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
             />
           </div>
         </div>
