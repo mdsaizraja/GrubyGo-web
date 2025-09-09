@@ -19,26 +19,37 @@ export const useOrder = (orderId: string) => {
     }
 
     const orderRef = doc(db, 'orders', orderId);
-    const unsubscribe = onSnapshot(
-      orderRef,
-      (docSnap) => {
-        if (docSnap.exists()) {
-          setOrder({ id: docSnap.id, ...docSnap.data() } as Order);
-        } else {
-          setError("Order not found.");
-          setOrder(null);
+    
+    // Add a small delay before starting the listener to account for write propagation
+    const timer = setTimeout(() => {
+        const unsubscribe = onSnapshot(
+        orderRef,
+        (docSnap) => {
+            if (docSnap.exists()) {
+            setOrder({ id: docSnap.id, ...docSnap.data() } as Order);
+            setError(null); // Clear previous errors if found
+            } else {
+            // Keep loading for a bit in case it's just replication delay
+             if (loading) {
+                // Don't set an error immediately
+             } else {
+                setError("Order not found.");
+                setOrder(null);
+             }
+            }
+            setLoading(false);
+        },
+        (err) => {
+            console.error("Error fetching order:", err);
+            setError("Failed to listen to order updates.");
+            setLoading(false);
         }
-        setLoading(false);
-      },
-      (err) => {
-        console.error("Error fetching order:", err);
-        setError("Failed to listen to order updates.");
-        setLoading(false);
-      }
-    );
+        );
+        return () => unsubscribe();
+    }, 500); // 500ms delay
 
-    return () => unsubscribe();
-  }, [orderId]);
+    return () => clearTimeout(timer);
+  }, [orderId, loading]);
 
   return { order, loading, error };
 };
