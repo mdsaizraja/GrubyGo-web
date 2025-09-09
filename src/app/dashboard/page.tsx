@@ -3,7 +3,7 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Loader2, ShoppingCart, UtensilsCrossed, Pill, Laptop } from 'lucide-react';
 import Header from '@/components/header';
 import CategoryCard from '@/components/category-card';
@@ -17,6 +17,8 @@ import {
 import Image from 'next/image';
 import LocationRequestDialog from '@/components/location-request-dialog';
 import { useLocation } from '@/hooks/use-location';
+import Autoplay from 'embla-carousel-autoplay';
+
 
 const categories = [
     {
@@ -53,6 +55,10 @@ export default function CustomerDashboardPage() {
   const { location, loading: locationLoading } = useLocation();
   const router = useRouter();
 
+  const plugin = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: true })
+  )
+
   useEffect(() => {
     if (!authLoading) {
       if (!user) {
@@ -80,7 +86,12 @@ export default function CustomerDashboardPage() {
         <Header />
         <main className="flex-grow">
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-12">
-              <Carousel className="w-full rounded-lg overflow-hidden shadow-lg">
+              <Carousel 
+                  plugins={[plugin.current]}
+                  className="w-full rounded-lg overflow-hidden shadow-lg"
+                  onMouseEnter={plugin.current.stop}
+                  onMouseLeave={plugin.current.reset}
+                >
                   <CarouselContent>
                       {banners.map((banner, index) => (
                       <CarouselItem key={index}>
