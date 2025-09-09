@@ -30,7 +30,7 @@ const prompt = ai.definePrompt({
   name: 'pincodeLookupPrompt',
   input: { schema: PincodeLookupInputSchema },
   output: { schema: PincodeLookupOutputSchema },
-  prompt: `Based on the following coordinates, determine the 6-digit postal code (pincode). Return only the 6-digit pincode.
+  prompt: `You are an expert reverse geocoding system. Your task is to determine the most accurate 6-digit postal code (also known as a PIN code or pincode) for the given geographical coordinates. Be very precise. The pincode should be for the exact location, not a nearby area. Return only the 6-digit pincode in the output.
 
 Latitude: {{{latitude}}}
 Longitude: {{{longitude}}}`,
