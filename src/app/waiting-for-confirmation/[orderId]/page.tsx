@@ -2,63 +2,46 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useOrder } from '@/hooks/use-order';
 import { Loader2, Hourglass } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { type OrderStatus } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
+// These are the statuses that mean the waiting period is over.
 const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled', 'Shipped', 'Delivered'];
 
 export default function WaitingForConfirmationPage() {
     const params = useParams();
     const router = useRouter();
+    const { toast } = useToast();
     const orderId = params.orderId as string;
     const { order, loading, error } = useOrder(orderId);
-    const [hasAttemptedRedirect, setHasAttemptedRedirect] = useState(false);
 
     useEffect(() => {
-        // Prevent redirecting until we are sure there is an error
-        if (error && !loading && !order) {
-            console.error("Redirecting due to error:", error);
+        // If a hard error occurs fetching the document, inform user and redirect.
+        if (error) {
+            toast({
+                title: 'Error Loading Order',
+                description: 'Could not find the order you placed. Please check "My Orders".',
+                variant: 'destructive',
+            });
             router.push('/dashboard');
             return;
         }
 
-        // Redirect only once, and only if the order is in a terminal state
-        if (order && terminalStatuses.includes(order.status) && !hasAttemptedRedirect) {
-            setHasAttemptedRedirect(true);
+        // If the order is successfully loaded and its status is terminal, redirect to the main status page.
+        if (order && terminalStatuses.includes(order.status)) {
             router.replace(`/order-status/${orderId}`);
         }
-    }, [order, error, loading, orderId, router, hasAttemptedRedirect]);
-    
-    // This is the main loading state for the page itself, before the hook returns anything.
-    if (loading && !order) {
-        return (
-            <div className="flex h-screen w-screen items-center justify-center">
-                <Loader2 className="h-12 w-12 animate-spin" />
-                <p className="ml-4 text-lg">Locating your new order...</p>
-            </div>
-        );
-    }
+        
+        // While loading, or if the order is found but not in a terminal state, this component will continue to render the waiting UI.
+        // No 'else' block is needed because we want to stay on this page by default.
 
-    // If there's an error and we're not loading, it's a real error.
-    if (error && !loading) {
-        return (
-             <div className="flex h-screen w-screen items-center justify-center p-4">
-                 <Card className="w-full max-w-md text-center">
-                     <CardHeader>
-                        <CardTitle>Error</CardTitle>
-                    </CardHeader>
-                     <CardContent>
-                        <p className="text-muted-foreground">{error}</p>
-                    </CardContent>
-                 </Card>
-            </div>
-        )
-    }
+    }, [order, error, orderId, router, toast]);
     
-    // The primary waiting UI
+    // The primary waiting UI. This is shown while loading, or while the order is in a non-terminal state.
     return (
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
             <Card className="w-full max-w-md shadow-xl text-center">

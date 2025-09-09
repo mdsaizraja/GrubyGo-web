@@ -19,39 +19,29 @@ export const useOrder = (orderId: string) => {
     }
 
     const orderRef = doc(db, 'orders', orderId);
-    let attempts = 0;
     
     const unsubscribe = onSnapshot(
-    orderRef,
-    (docSnap) => {
-        if (docSnap.exists()) {
-            setOrder({ id: docSnap.id, ...docSnap.data() } as Order);
-            setError(null);
-        } else {
-            // Order doesn't exist. It might be due to replication lag.
-            // We don't set an error immediately. We let the loading state persist.
-            setOrder(null);
-        }
-        setLoading(false);
-    },
-    (err) => {
-        console.error("Error fetching order:", err);
-        setError("Failed to listen to order updates.");
-        setLoading(false);
-    }
-    );
-
-    // After a delay, if we are still loading and have no order, we assume it's an error.
-    const timeout = setTimeout(() => {
-        if (loading && !order) {
-            setError("Could not find the order. It may not have been created correctly.");
+        orderRef,
+        (docSnap) => {
+            if (docSnap.exists()) {
+                setOrder({ id: docSnap.id, ...docSnap.data() } as Order);
+                setError(null); // Clear any previous error if data is found
+            } else {
+                // Keep loading, as the document might not have replicated yet.
+                // The component using this hook will decide when to time out.
+                setOrder(null);
+            }
+            setLoading(false); // Set loading to false only after the first snapshot is received
+        },
+        (err) => {
+            console.error("Error fetching order:", err);
+            setError("Failed to listen to order updates.");
             setLoading(false);
         }
-    }, 5000); // Wait for 5 seconds before timing out
+    );
 
     return () => {
         unsubscribe();
-        clearTimeout(timeout);
     };
   }, [orderId]);
 
