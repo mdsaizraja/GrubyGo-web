@@ -87,7 +87,7 @@ export default function CheckoutPage() {
             const orderId = await createOrder(user!.uid, cartItems, checkoutDetails);
             
             clearCart();
-            router.push(`/order-status/${orderId}`);
+            router.push(`/waiting-for-confirmation/${orderId}`);
 
         } catch (error) {
             console.error("Error placing order: ", error);
