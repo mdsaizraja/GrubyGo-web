@@ -24,7 +24,7 @@ interface CartContextType {
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
 type LastAction = {
-    type: 'add' | 'update' | 'remove' | 'clear' | null;
+    type: 'add' | 'update' | 'remove' | null;
     productName?: string;
 };
 
@@ -58,7 +58,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // Save cart to localStorage whenever it changes
     localStorage.setItem('cart', JSON.stringify(cartItems));
 
-    // Show toast based on the last action
+    // Show toast based on the last action, except for clear which is handled directly
     if (lastAction.current.type) {
         switch(lastAction.current.type) {
             case 'add':
@@ -69,9 +69,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 break;
             case 'remove':
                 toast({ title: "Item removed from cart" });
-                break;
-            case 'clear':
-                toast({ title: "Cart cleared" });
                 break;
         }
         lastAction.current = { type: null }; // Reset after showing toast
@@ -119,11 +116,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = (showToast = true) => {
     if (cartItems.length > 0 && showToast) {
-      lastAction.current = { type: 'clear' };
-    } else {
-      lastAction.current = { type: null };
+        toast({ title: "Cart Cleared", description: "Your order has been placed successfully." });
     }
     setCartItems([]);
+    // Reset any pending actions since the cart is now empty
+    lastAction.current = { type: null };
   };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
