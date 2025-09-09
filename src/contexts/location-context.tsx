@@ -91,6 +91,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('userPincode', newPincode);
         await checkServiceability(newPincode);
         toast({ title: "Pincode Updated", description: `Serviceability checked for ${newPincode}.`});
+        setError(null); // Clear previous errors
     } else {
         toast({ title: "Invalid Pincode", description: "Please enter a valid 6-digit pincode.", variant: "destructive"});
     }
@@ -119,24 +120,21 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (fetchedPincode) {
         await setPincode(fetchedPincode);
       } else {
-        const existingPincode = localStorage.getItem('userPincode');
-        if (existingPincode) {
-            await checkServiceability(existingPincode);
-        } else {
-            setIsServiceable(false);
-            setError("Could not determine your pincode. Please enter it manually.");
-        }
+        setPincodeState(null);
+        localStorage.removeItem('userPincode');
+        setIsServiceable(false);
+        setError("Could not determine your pincode. Please enter it manually.");
       }
       
     } catch (err) {
       console.error('Error fetching address:', err);
       setAddress('Could not retrieve address');
-      setError('Could not retrieve address information.');
+      setError('Could not retrieve address information. Please try entering your pincode manually.');
       setIsServiceable(false);
     } finally {
         setLoading(false);
     }
-  }, [checkServiceability, setPincode]);
+  }, [setPincode]);
   
   const requestLocation = useCallback(() => {
     setError(null);
@@ -161,21 +159,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         let errorMsg = 'An unknown error occurred.';
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            errorMsg = 'You denied the request for Geolocation.';
+            errorMsg = 'You denied the request for Geolocation. Please enter your pincode manually.';
             break;
           case err.POSITION_UNAVAILABLE:
-            errorMsg = 'Location information is unavailable.';
+            errorMsg = 'Location information is unavailable. Please enter your pincode manually.';
             break;
           case err.TIMEOUT:
-            errorMsg = 'The request to get user location timed out.';
+            errorMsg = 'The request to get user location timed out. Please enter your pincode manually.';
             break;
         }
         setError(errorMsg);
-        toast({
-          title: 'Location Error',
-          description: 'Could not get your location. Please allow access in your browser settings or enter a pincode manually.',
-          variant: 'destructive',
-        });
         setLoading(false);
       }
     );

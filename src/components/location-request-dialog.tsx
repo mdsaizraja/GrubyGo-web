@@ -17,10 +17,10 @@ import { MapPin, Loader2 } from 'lucide-react';
 import { useLocation } from '@/hooks/use-location';
 
 export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
-  const { requestLocation, setPincode, loading, error, pincode } = useLocation();
+  const { requestLocation, setPincode, loading, error } = useLocation();
   const [manualPincode, setManualPincode] = useState('');
 
-  const showPincodeInput = !loading && !pincode;
+  const showManualInput = !!error;
 
   const handleManualPincodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,12 +33,10 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center justify-center text-center">
             <MapPin className="h-6 w-6 mr-2 text-primary" />
-            {!showPincodeInput ? 'Enable Location to Continue' : 'Enter Your Pincode'}
+            Enable Location to Continue
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center pt-2">
-            {!showPincodeInput
-              ? 'To provide you with the best delivery experience, we need to know where you are. Please allow location access to find shops and services near you.'
-              : 'We couldn\'t automatically detect your pincode. Please enter it manually to check for serviceability.'}
+            To provide you with the best delivery experience, we need to know where you are. Please allow location access to find shops and services near you.
           </AlertDialogDescription>
         </AlertDialogHeader>
         
@@ -46,7 +44,7 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
             <p className="text-sm text-center text-destructive bg-destructive/10 p-3 rounded-md">{error}</p>
         )}
 
-        {showPincodeInput ? (
+        {showManualInput ? (
           <form onSubmit={handleManualPincodeSubmit} className="space-y-4 pt-2">
             <div className="space-y-2">
               <Label htmlFor="pincode">6-Digit Pincode</Label>
@@ -59,7 +57,8 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
                 required
               />
             </div>
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Check Serviceability
             </Button>
           </form>
