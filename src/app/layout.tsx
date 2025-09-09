@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/contexts/auth-context';
 import SplashScreenProvider from '@/components/splash-screen-provider';
 import { LocationProvider } from '@/contexts/location-context';
+import { CartProvider } from '@/contexts/cart-context';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -25,7 +26,9 @@ export default function RootLayout({
       <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
         <AuthProvider>
           <LocationProvider>
-            <SplashScreenProvider>{children}</SplashScreenProvider>
+            <CartProvider>
+              <SplashScreenProvider>{children}</SplashScreenProvider>
+            </CartProvider>
           </LocationProvider>
         </AuthProvider>
         <Toaster />

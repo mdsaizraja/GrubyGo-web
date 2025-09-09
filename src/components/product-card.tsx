@@ -5,9 +5,10 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type Product, type FoodProduct, type ElectronicsProduct } from '@/lib/firestore';
-import { ShoppingCart, Clock } from 'lucide-react';
+import { ShoppingCart, Clock, Minus, Plus } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useEffect, useState } from 'react';
+import { useCart } from '@/contexts/cart-context';
 
 interface ProductCardProps {
   product: Product;
@@ -45,7 +46,10 @@ const isProductAvailable = (product: FoodProduct, currentTime: Date): { availabl
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [availability, setAvailability] = useState({ available: true, message: '' });
+  const { addToCart, cartItems, updateQuantity } = useCart();
   
+  const cartItem = cartItems.find(item => item.product.id === product.id);
+
   useEffect(() => {
     if (product.category === 'food' && 'availabilityType' in product && product.availabilityType === 'range') {
         const checkAvailability = () => {
@@ -91,6 +95,40 @@ export default function ProductCard({ product }: ProductCardProps) {
     }
   }
 
+  const renderAddToCartButton = () => {
+    if (!availability.available) {
+       return (
+            <div className="text-right flex flex-col items-end">
+                <Button size="xs" disabled className="shrink-0 h-8 w-8">
+                    <Clock className="h-4 w-4" />
+                </Button>
+                {availability.message && <p className="text-[10px] text-muted-foreground mt-1">{availability.message}</p>}
+            </div>
+        );
+    }
+    
+    if (cartItem) {
+        return (
+            <div className="flex items-center gap-1">
+                 <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => updateQuantity(product.id, cartItem.quantity - 1)}>
+                    <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-8 text-center font-bold">{cartItem.quantity}</span>
+                 <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => updateQuantity(product.id, cartItem.quantity + 1)}>
+                    <Plus className="h-4 w-4" />
+                </Button>
+            </div>
+        )
+    }
+
+    return (
+        <Button size="sm" onClick={() => addToCart(product)}>
+            <ShoppingCart className="h-4 w-4 md:mr-2"/>
+            <span className="hidden md:inline">Add</span>
+        </Button>
+    )
+  }
+
   return (
     <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
         <div className="border-b">
@@ -115,19 +153,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <p className="font-bold text-sm md:text-base">
             ₹{formatPrice(product.price)}
           </p>
-          {availability.available ? (
-              <Button size="sm">
-                  <ShoppingCart className="h-4 w-4 md:mr-2"/>
-                  <span className="hidden md:inline">Add</span>
-              </Button>
-          ) : (
-              <div className="text-right flex flex-col items-end">
-                  <Button size="xs" disabled className="shrink-0 h-8 w-8">
-                      <Clock className="h-4 w-4" />
-                  </Button>
-                  {availability.message && <p className="text-[10px] text-muted-foreground mt-1">{availability.message}</p>}
-              </div>
-          )}
+          {renderAddToCartButton()}
         </div>
       </CardContent>
     </Card>

@@ -17,10 +17,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
+import { useCart } from '@/contexts/cart-context';
+import { Badge } from './ui/badge';
 
 export default function Header() {
   const { user, logout } = useAuth();
   const { location, address, requestLocation } = useLocation();
+  const { cartCount } = useCart();
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
@@ -50,6 +53,16 @@ export default function Header() {
                     <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
                   </div>
               </div>
+              <Link href="/cart">
+                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">
+                    <ShoppingBag className="h-5 w-5" />
+                    {cartCount > 0 && (
+                        <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 text-xs p-0 flex items-center justify-center">
+                            {cartCount}
+                        </Badge>
+                    )}
+                </Button>
+              </Link>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">

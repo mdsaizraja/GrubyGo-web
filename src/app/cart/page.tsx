@@ -1,0 +1,129 @@
+
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useCart } from '@/contexts/cart-context';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
+import Header from '@/components/header';
+import { Separator } from '@/components/ui/separator';
+
+export default function CartPage() {
+  const { cartItems, updateQuantity, removeFromCart, clearCart, totalPrice, cartCount } = useCart();
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+    }).format(price);
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
+        <Header />
+        <main className="flex-grow container mx-auto px-4 sm:px-6 py-8">
+            <div className="mb-6">
+                <Link href="/dashboard">
+                    <Button variant="outline">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Continue Shopping
+                    </Button>
+                </Link>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3">
+                                <ShoppingBag className="h-6 w-6" />
+                                Your Shopping Cart ({cartCount} items)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {cartItems.length === 0 ? (
+                                <div className="text-center py-16">
+                                    <p className="text-xl font-medium">Your cart is empty.</p>
+                                    <p className="text-muted-foreground mt-2">Looks like you haven't added anything yet.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {cartItems.map(item => (
+                                        <div key={item.product.id} className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border rounded-lg">
+                                            <div className="flex items-center gap-4 w-full sm:w-auto">
+                                                <Image
+                                                    src={item.product.productImage}
+                                                    alt={item.product.productName}
+                                                    width={80}
+                                                    height={80}
+                                                    className="rounded-md object-cover aspect-square"
+                                                />
+                                                <div className="flex-grow">
+                                                    <p className="font-semibold">{item.product.productName}</p>
+                                                    <p className="text-sm text-muted-foreground">{formatPrice(item.product.price)}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-1 border rounded-md">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
+                                                        <Minus className="h-4 w-4" />
+                                                    </Button>
+                                                    <span className="w-8 text-center font-bold text-sm">{item.quantity}</span>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
+                                                        <Plus className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                                <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    <div className="text-right mt-4">
+                                        <Button variant="outline" onClick={clearCart}>Clear Cart</Button>
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="lg:col-span-1 sticky top-24">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Order Summary</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <div className="flex justify-between">
+                                <span>Subtotal</span>
+                                <span>{formatPrice(totalPrice)}</span>
+                             </div>
+                              <div className="flex justify-between text-muted-foreground">
+                                <span>Delivery Fee</span>
+                                <span>{formatPrice(totalPrice > 0 ? 40 : 0)}</span>
+                             </div>
+                             <div className="flex justify-between text-muted-foreground">
+                                <span>Platform Fee</span>
+                                <span>{formatPrice(totalPrice > 0 ? 5 : 0)}</span>
+                             </div>
+                             <Separator />
+                             <div className="flex justify-between font-bold text-lg">
+                                <span>To Pay</span>
+                                <span>{formatPrice(totalPrice > 0 ? totalPrice + 45 : 0)}</span>
+                             </div>
+                        </CardContent>
+                        <CardFooter>
+                            <Button className="w-full" disabled={cartItems.length === 0}>
+                                Proceed to Checkout
+                            </Button>
+                        </CardFooter>
+                     </Card>
+                </div>
+            </div>
+        </main>
+    </div>
+  )
+}
