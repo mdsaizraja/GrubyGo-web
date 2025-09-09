@@ -4,6 +4,7 @@
 import { createContext, useState, useEffect, ReactNode, useCallback, useContext } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { isLocationServiceable } from '@/lib/firestore';
+import { pincodeLookup } from '@/ai/flows/pincode-lookup';
 
 interface Location {
   latitude: number;
@@ -41,11 +42,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     try {
       const serviceable = await isLocationServiceable(pincodeToCheck);
       setIsServiceable(serviceable);
-      if (!serviceable) {
-        setError("Service is not available in this area.");
-      } else {
-        setError(null);
-      }
+       if (!serviceable) {
+          setError("Service is not available for this pincode.");
+       } else {
+          setError(null);
+       }
       return serviceable;
     } catch (e) {
       console.error("Failed to check serviceability", e);
@@ -61,9 +62,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     if (/^\d{6}$/.test(newPincode)) {
         setLoading(true);
         setError(null);
-        await checkServiceability(newPincode);
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
+        await checkServiceability(newPincode);
         setLoading(false);
     } else {
         setError("Invalid pincode format.");
@@ -85,12 +86,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           const storedAddress = localStorage.getItem('userAddress');
           if (storedAddress) setAddress(storedAddress);
           
-          // Always re-check serviceability on load
           await checkServiceability(storedPincode);
-
-        } else {
-            // If no pincode, we are not serviceable by default and not loading
-            setIsServiceable(false);
         }
       } catch (err) {
         console.error("Initialization error:", err);
@@ -137,16 +133,34 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             setAddress(fetchedAddress);
             localStorage.setItem('userAddress', fetchedAddress);
 
+            // Attempt to find pincode from Google Geocoding response
+            let foundPincode: string | null = null;
             const postalCodeComponent = data.results[0].address_components.find((component: any) =>
                 component.types.includes("postal_code")
             );
-            const foundPincode = postalCodeComponent ? postalCodeComponent.long_name : null;
+            if (postalCodeComponent && /^\d{6}$/.test(postalCodeComponent.long_name)) {
+                foundPincode = postalCodeComponent.long_name;
+            } else {
+                // Fallback to regex on full address if component is not found or invalid
+                const pincodeMatch = fetchedAddress.match(/\b\d{6}\b/);
+                if (pincodeMatch) {
+                    foundPincode = pincodeMatch[0];
+                }
+            }
 
             if (foundPincode) {
                 await setPincode(foundPincode);
                 toast({ title: 'Location Updated', description: 'Your location has been successfully updated.' });
             } else {
-                throw new Error("Could not automatically determine your pincode. Please set it manually.");
+                 // If no pincode from Google, use AI fallback
+                toast({ title: 'Determining Pincode', description: 'Geocoding was inconclusive, using AI to find your pincode.' });
+                const aiResult = await pincodeLookup({ latitude, longitude });
+                if (aiResult.pincode) {
+                    await setPincode(aiResult.pincode);
+                    toast({ title: 'Location Updated', description: 'Your location has been successfully updated via AI.' });
+                } else {
+                    throw new Error("Could not automatically determine your pincode. Please set it manually.");
+                }
             }
         } catch (err: any) {
             console.error('Error during location processing:', err);
