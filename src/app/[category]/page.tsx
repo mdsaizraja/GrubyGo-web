@@ -9,7 +9,7 @@ import Header from '@/components/header';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
 import { haversineDistance } from '@/lib/utils';
-import ShopCard from '@/components/shop-card';
+import ProductCard from '@/components/product-card';
 
 export default function CategoryPage() {
   const params = useParams();
@@ -92,21 +92,16 @@ export default function CategoryPage() {
       <main className="flex-grow">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
             <div className="mt-6">
-                {nearbySellers.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {nearbySellers.map(seller => (
-                            <ShopCard 
-                                key={seller.uid} 
-                                seller={seller} 
-                                products={productsBySeller[seller.uid] || []} 
-                                distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
-                            />
+                {allNearbyProducts.length > 0 ? (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        {allNearbyProducts.map(product => (
+                           <ProductCard key={product.id} product={product} />
                         ))}
                     </div>
                 ) : (
                     <div className="text-center py-16">
-                        <h2 className="text-xl font-medium">No Nearby Shops Found</h2>
-                        <p className="text-muted-foreground mt-2">There are currently no shops available in this category near you.</p>
+                        <h2 className="text-xl font-medium">No Nearby Products Found</h2>
+                        <p className="text-muted-foreground mt-2">There are currently no products available in this category near you.</p>
                     </div>
                 )}
             </div>
