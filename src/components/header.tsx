@@ -27,33 +27,32 @@ export default function Header() {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16 md:h-20">
           
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-x-8">
+          <div className="flex items-center gap-x-4 md:gap-x-8">
              <Link href="/dashboard" passHref>
-                <div className="cursor-pointer md:pl-0">
+                <div className="cursor-pointer">
                   <Logo />
                 </div>
               </Link>
-               <div className="md:hidden flex flex-col items-start cursor-pointer -mt-1" onClick={requestLocation}>
-                  <span className="font-semibold text-primary text-xs">Delivery in 10 mins</span>
-                  <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
-                    <span className="truncate max-w-40">{address || 'Select Location'}</span>
-                    <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
+              <div className="hidden md:flex flex-col items-start cursor-pointer" onClick={requestLocation}>
+                  <span className="font-semibold text-primary text-sm">Delivery in 10 mins</span>
+                  <div className="flex items-center text-sm text-muted-foreground hover:text-foreground">
+                    <span className="truncate max-w-60">{address || 'Current Location'}</span>
+                    <MapPin className="h-4 w-4 ml-1 flex-shrink-0" />
                   </div>
-              </div>
-          </div>
-
-          <div className="hidden md:flex flex-col items-center cursor-pointer" onClick={requestLocation}>
-              <span className="font-semibold text-primary text-sm">Delivery in 10 mins</span>
-              <div className="flex items-center text-sm text-muted-foreground hover:text-foreground">
-                <span className="truncate max-w-60">{address || 'Current Location'}</span>
-                <MapPin className="h-4 w-4 ml-1 flex-shrink-0" />
               </div>
           </div>
           
           <div className="flex items-center">
+             <div className="md:hidden flex flex-col items-end cursor-pointer" onClick={requestLocation}>
+                  <span className="font-semibold text-primary text-xs">Delivery to</span>
+                  <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
+                    <span className="truncate max-w-32 text-right">{address || 'Select...'}</span>
+                    <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
+                  </div>
+              </div>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">
+                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full ml-2">
                   <Avatar className="h-9 w-9 md:h-10 md:w-10 border">
                     {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName ?? 'User'} />}
                     <AvatarFallback>

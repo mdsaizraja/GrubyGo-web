@@ -33,9 +33,9 @@ const isProductAvailable = (product: FoodProduct, currentTime: Date): { availabl
         if (currentTime >= startTime && currentTime <= endTime) {
           return { available: true };
         } else if (currentTime < startTime) {
-           return { available: false, message: `Available at ${formatTime(startTime)}` };
+           return { available: false, message: `At ${formatTime(startTime)}` };
         } else {
-           return { available: false, message: `Not available now` };
+           return { available: false, message: `Unavailable` };
         }
     }
 
@@ -66,16 +66,16 @@ export default function ProductCard({ product }: ProductCardProps) {
   const getProductSpecifics = () => {
     switch (product.category) {
       case 'food':
-        return 'cuisine' in product ? <p className="text-xs md:text-sm text-muted-foreground">{product.cuisine}</p> : null;
+        return 'cuisine' in product ? <p className="text-xs text-muted-foreground">{product.cuisine}</p> : null;
       case 'electronics':
-        return 'brand' in product ? <p className="text-xs md:text-sm text-muted-foreground">{product.brand}</p> : null;
+        return 'brand' in product ? <p className="text-xs text-muted-foreground">{product.brand}</p> : null;
       case 'grocery':
-         return 'unitOfMeasure' in product ? <p className="text-xs md:text-sm text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
+         return 'unitOfMeasure' in product ? <p className="text-xs text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
       case 'pharmacy':
         return (
           'manufacturer' in product && (
             <div className="flex items-center gap-2">
-              <p className="text-xs md:text-sm text-muted-foreground">{product.manufacturer}</p>
+              <p className="text-xs text-muted-foreground">{product.manufacturer}</p>
               {product.prescriptionRequired && <Badge variant="destructive" className="text-xs">Rx</Badge>}
             </div>
           )
@@ -103,7 +103,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.productName}
         </h3>
         {getProductSpecifics()}
-        <p className="text-xs md:text-sm text-muted-foreground mt-1 line-clamp-2">
+        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
           {product.shortDescription}
         </p>
       </CardContent>
@@ -113,15 +113,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         </p>
          {availability.available ? (
             <Button size="sm">
-                <ShoppingCart className="mr-0 md:mr-2 h-4 w-4"/>
+                <ShoppingCart className="h-4 w-4 md:mr-2"/>
                 <span className="hidden md:inline">Add</span>
             </Button>
          ) : (
             <div className="text-right flex flex-col items-end">
-                <Button size="icon" disabled className="shrink-0 h-9 w-9">
+                <Button size="xs" disabled className="shrink-0 h-8 w-8">
                     <Clock className="h-4 w-4" />
                 </Button>
-                {availability.message && <p className="text-xs text-muted-foreground mt-1">{availability.message}</p>}
+                {availability.message && <p className="text-[10px] text-muted-foreground mt-1">{availability.message}</p>}
             </div>
          )}
       </CardFooter>
