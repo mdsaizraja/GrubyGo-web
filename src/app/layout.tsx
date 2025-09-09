@@ -8,6 +8,7 @@ import { AuthProvider } from '@/contexts/auth-context';
 import SplashScreenProvider from '@/components/splash-screen-provider';
 import { LocationProvider } from '@/contexts/location-context';
 import { CartProvider } from '@/contexts/cart-context';
+import FloatingCartButton from '@/components/floating-cart-button';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -28,6 +29,7 @@ export default function RootLayout({
           <LocationProvider>
             <CartProvider>
               <SplashScreenProvider>{children}</SplashScreenProvider>
+              <FloatingCartButton />
             </CartProvider>
           </LocationProvider>
         </AuthProvider>
