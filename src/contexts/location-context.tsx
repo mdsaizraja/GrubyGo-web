@@ -43,7 +43,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       const serviceable = await isLocationServiceable(pincodeToCheck);
       setIsServiceable(serviceable);
        if (!serviceable) {
-          setError("Service is not available for this pincode.");
+          setError("Sorry, we don't deliver to this pincode yet.");
        } else {
           setError(null);
        }
@@ -65,6 +65,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
         
+        // When setting pincode manually, clear precise coordinates
         localStorage.removeItem('userLocation');
         setLocation(null);
         
@@ -75,10 +76,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         await checkServiceability(newPincode);
         setLoading(false);
     } else {
-        setError("Invalid pincode format.");
-        setIsServiceable(false);
+        toast({ title: "Invalid Pincode", description: "Please enter a valid 6-digit pincode.", variant: "destructive" });
     }
-  }, [checkServiceability]);
+  }, [checkServiceability, toast]);
 
   const requestLocation = useCallback(() => {
     setLoading(true);
@@ -107,7 +107,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 setPincodeState(aiResult.pincode);
                 localStorage.setItem('userPincode', aiResult.pincode);
 
-                const fetchedAddress = `Pincode: ${aiResult.pincode}`;
+                const fetchedAddress = `Near you (Pincode: ${aiResult.pincode})`;
                 setAddress(fetchedAddress);
                 localStorage.setItem('userAddress', fetchedAddress);
 
@@ -119,7 +119,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             }
         } catch (aiErr: any) {
             console.error("AI Pincode lookup error:", aiErr);
-            const errorMsg = "Could not determine your pincode. Please set it manually.";
+            const errorMsg = "Could not determine your pincode automatically. Please enter it manually.";
             setError(errorMsg);
             setIsServiceable(false);
             toast({ title: 'Pincode Error', description: errorMsg, variant: 'destructive' });
@@ -131,7 +131,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         let errorMsg = 'An unknown error occurred.';
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            errorMsg = 'You denied the request for Geolocation. Please enable it in your browser settings.';
+            errorMsg = 'You denied the request for Geolocation.';
             break;
           case err.POSITION_UNAVAILABLE:
             errorMsg = 'Location information is unavailable.';
@@ -143,7 +143,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setError(errorMsg);
         setIsServiceable(false);
         setLoading(false);
-        toast({ title: 'Location Error', description: errorMsg, variant: 'destructive' });
+        toast({ title: 'Location Error', description: `${errorMsg} Please enter your pincode manually.`, variant: 'destructive' });
       }
     );
   }, [toast, checkServiceability]);
@@ -164,21 +164,18 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           
           await checkServiceability(storedPincode);
         } else {
-            // Only request location automatically if nothing is stored
-            // This happens on the very first visit
-            requestLocation();
+            // If no pincode, we just wait for user interaction, so we are not "loading"
+            setLoading(false);
         }
       } catch (err) {
         console.error("Initialization error:", err);
         setError("Could not initialize location settings.");
         setIsServiceable(false);
-      } finally {
         setLoading(false);
       }
     };
     initializeLocation();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkServiceability]);
 
   const value = {
     location,
