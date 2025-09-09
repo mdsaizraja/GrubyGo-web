@@ -72,13 +72,13 @@ export default function CustomerDashboardPage() {
   }, [user, userType, authLoading, router]);
 
   useEffect(() => {
-    // Open the dialog if location details are missing
-    if (!locationLoading && !pincode) {
+    // Open the dialog if location details are missing and not loading
+    if (!locationLoading && (!pincode || !address)) {
         setIsLocationDialogOpen(true);
     } else {
         setIsLocationDialogOpen(false);
     }
-  }, [pincode, locationLoading])
+  }, [pincode, address, locationLoading])
 
   const loading = authLoading || locationLoading || userType !== 'customer';
 
@@ -101,9 +101,8 @@ export default function CustomerDashboardPage() {
                 <Frown className="h-16 w-16 text-muted-foreground mb-4" />
                 <h2 className="text-2xl font-semibold">Service Unavailable</h2>
                 <p className="text-muted-foreground mt-2 max-w-md">
-                    We're sorry, but we don't currently offer delivery services in your selected area. We're working on expanding our reach!
+                    We're sorry, but we don't currently offer delivery services in your selected area. Please change your location from the header to continue.
                 </p>
-                 <Button onClick={() => requestLocation()} className="mt-6">Change Location</Button>
             </div>
           ) : (
             <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
