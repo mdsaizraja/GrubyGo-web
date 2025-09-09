@@ -1,7 +1,7 @@
 
 'use client';
 
-import { type SellerData, type Product } from '@/lib/firestore';
+import { type SellerData, type Product, type FoodProduct } from '@/lib/firestore';
 import { Card } from './ui/card';
 import {
   Carousel,
@@ -33,6 +33,25 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
             default:
                 return seller.category;
         }
+    }
+
+    const calculateDeliveryTime = () => {
+        if (seller.category !== 'food') {
+            return '25-30 min';
+        }
+        const foodProducts = products.filter(p => p.category === 'food') as FoodProduct[];
+        if (foodProducts.length === 0) {
+            return '25-30 min';
+        }
+
+        const totalMakingTime = foodProducts.reduce((sum, p) => sum + (p.makingTime || 0), 0);
+        const avgMakingTime = totalMakingTime / foodProducts.length;
+
+        const baseDeliveryTime = 15; // A base time for the delivery partner travel
+        const minTime = Math.round(avgMakingTime + baseDeliveryTime - 5);
+        const maxTime = Math.round(avgMakingTime + baseDeliveryTime + 5);
+
+        return `${minTime}-${maxTime} min`;
     }
 
     const productImages = products
@@ -97,7 +116,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                             </div>
                             <div className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
-                                <span>{seller.deliveryTime || '25-30 min'}</span>
+                                <span>{calculateDeliveryTime()}</span>
                             </div>
                            {distance !== undefined && (
                                 <div className="flex items-center gap-1">

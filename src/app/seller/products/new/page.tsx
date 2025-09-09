@@ -40,6 +40,7 @@ const electronicsSchema = baseProductSchema.extend({
 
 const foodSchema = baseProductSchema.extend({
   cuisine: z.string().min(3, 'Cuisine is required'),
+  makingTime: z.coerce.number().min(0, "Making time can't be negative").optional(),
   unitOfMeasure: z.string().optional(),
   availabilityType: z.enum(['always', 'range'], { required_error: "You must select an availability type." }),
   availabilityStartTime: z.string().optional(),
@@ -119,6 +120,7 @@ export default function NewProductPage() {
       brand: '',
       warrantyPeriod: '',
       cuisine: '',
+      makingTime: undefined,
       availabilityType: 'always',
       availabilityStartTime: '',
       availabilityEndTime: '',
@@ -165,6 +167,7 @@ export default function NewProductPage() {
                       category: 'food', 
                       restaurantName: sellerData.shopName, 
                       cuisine: values.cuisine, 
+                      makingTime: values.makingTime,
                       unitOfMeasure: values.unitOfMeasure,
                       availabilityType: values.availabilityType,
                       availabilityStartTime: values.availabilityStartTime,
@@ -294,6 +297,20 @@ export default function NewProductPage() {
                             <FormMessage />
                         </FormItem>
                     )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="makingTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Making Time (in minutes)</FormLabel>
+                      <FormControl>
+                        <Input type="number" min="0" placeholder="e.g., 15" {...field} value={field.value ?? ''} />
+                      </FormControl>
+                       <FormDescription>Time it takes to prepare this dish.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                 <FormField
                     control={form.control}

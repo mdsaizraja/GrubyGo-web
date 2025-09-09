@@ -39,6 +39,7 @@ const electronicsSchema = baseProductSchema.extend({
 
 const foodSchema = baseProductSchema.extend({
   cuisine: z.string().min(3, 'Cuisine is required'),
+  makingTime: z.coerce.number().min(0, "Making time can't be negative").optional(),
   unitOfMeasure: z.string().optional(),
   availabilityType: z.enum(['always', 'range'], { required_error: "You must select an availability type." }),
   availabilityStartTime: z.string().optional(),
@@ -126,6 +127,7 @@ export default function EditProductPage() {
       brand: '',
       warrantyPeriod: '',
       cuisine: '',
+      makingTime: undefined,
       availabilityType: 'always',
       availabilityStartTime: '',
       availabilityEndTime: '',
@@ -141,22 +143,25 @@ export default function EditProductPage() {
 
   useEffect(() => {
       if(product) {
-          const defaults = {
+          const defaults: any = {
               productName: product.productName ?? '',
               price: product.price ?? 0,
               stockQuantity: product.stockQuantity ?? undefined,
               shortDescription: product.shortDescription ?? '',
-              unitOfMeasure: 'unitOfMeasure' in product ? product.unitOfMeasure : '',
-              subcategory: 'subcategory' in product ? product.subcategory : '',
-              brand: 'brand' in product ? product.brand : '',
-              warrantyPeriod: 'warrantyPeriod' in product ? product.warrantyPeriod : '',
-              cuisine: 'cuisine' in product ? product.cuisine : '',
-              availabilityType: 'availabilityType' in product ? product.availabilityType : 'always',
-              availabilityStartTime: 'availabilityStartTime' in product ? product.availabilityStartTime : '',
-              availabilityEndTime: 'availabilityEndTime' in product ? product.availabilityEndTime : '',
-              prescriptionRequired: 'prescriptionRequired' in product ? product.prescriptionRequired : false,
-              manufacturer: 'manufacturer' in product ? product.manufacturer : '',
           };
+
+           if ('unitOfMeasure' in product) defaults.unitOfMeasure = product.unitOfMeasure;
+           if ('subcategory' in product) defaults.subcategory = product.subcategory;
+           if ('brand' in product) defaults.brand = product.brand;
+           if ('warrantyPeriod' in product) defaults.warrantyPeriod = product.warrantyPeriod;
+           if ('cuisine' in product) defaults.cuisine = product.cuisine;
+           if ('makingTime' in product) defaults.makingTime = product.makingTime;
+           if ('availabilityType' in product) defaults.availabilityType = product.availabilityType;
+           if ('availabilityStartTime' in product) defaults.availabilityStartTime = product.availabilityStartTime;
+           if ('availabilityEndTime' in product) defaults.availabilityEndTime = product.availabilityEndTime;
+           if ('prescriptionRequired' in product) defaults.prescriptionRequired = product.prescriptionRequired;
+           if ('manufacturer' in product) defaults.manufacturer = product.manufacturer;
+          
           form.reset(defaults);
       }
   }, [product, form]);
@@ -282,6 +287,20 @@ export default function EditProductPage() {
                             <FormMessage />
                         </FormItem>
                     )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="makingTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Making Time (in minutes)</FormLabel>
+                      <FormControl>
+                        <Input type="number" min="0" placeholder="e.g., 15" {...field} value={field.value ?? ''} />
+                      </FormControl>
+                       <FormDescription>Time it takes to prepare this dish.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                  <FormField
                     control={form.control}

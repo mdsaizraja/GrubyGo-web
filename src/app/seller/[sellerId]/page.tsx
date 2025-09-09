@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getSellerData, getProductsBySeller, type SellerData, type Product } from '@/lib/firestore';
+import { getSellerData, getProductsBySeller, type SellerData, type Product, type FoodProduct } from '@/lib/firestore';
 import { Loader2, ArrowLeft, Star, Clock, MapPin } from 'lucide-react';
 import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
@@ -55,6 +55,25 @@ export default function SellerPage() {
         { latitude: seller.latitude, longitude: seller.longitude }
     );
   }, [location, seller]);
+  
+  const deliveryTime = useMemo(() => {
+    if (seller?.category !== 'food') {
+        return '25-30 min';
+    }
+    const foodProducts = products.filter(p => p.category === 'food') as FoodProduct[];
+    if (foodProducts.length === 0) {
+        return '25-30 min';
+    }
+
+    const totalMakingTime = foodProducts.reduce((sum, p) => sum + (p.makingTime || 0), 0);
+    const avgMakingTime = totalMakingTime / foodProducts.length;
+
+    const baseDeliveryTime = 15;
+    const minTime = Math.round(avgMakingTime + baseDeliveryTime - 5);
+    const maxTime = Math.round(avgMakingTime + baseDeliveryTime + 5);
+
+    return `${minTime}-${maxTime} min`;
+  }, [seller, products]);
 
   if (authLoading || loading || locationLoading) {
     return (
@@ -111,7 +130,7 @@ export default function SellerPage() {
                         <span className="text-muted-foreground/50 hidden sm:inline">|</span>
                          <div className="flex items-center gap-1.5">
                             <Clock className="h-4 w-4" />
-                            <span>{seller.deliveryTime || '25-30 min'}</span>
+                            <span>{deliveryTime}</span>
                         </div>
                          {distance !== undefined && (
                            <>
