@@ -61,6 +61,7 @@ export interface DeliveryPartnerData {
     approvalStatus: 'pending' | 'approved' | 'rejected';
     submittedAt: Timestamp;
     termsAccepted: boolean;
+    availability: 'online' | 'offline';
 }
 
 export interface Product {
@@ -294,11 +295,12 @@ export const updateSellerStatus = async (uid: string, status: 'approved' | 'reje
 };
 
 // Save delivery partner data to Firestore
-export const saveDeliveryPartnerData = async (uid: string, data: Omit<DeliveryPartnerData, 'uid' | 'approvalStatus' | 'submittedAt'>) => {
+export const saveDeliveryPartnerData = async (uid: string, data: Omit<DeliveryPartnerData, 'uid' | 'approvalStatus' | 'submittedAt' | 'availability'>) => {
     const partnerRef = doc(db, 'delivery-partners', uid);
     await setDoc(partnerRef, {
         ...data,
         approvalStatus: 'pending',
+        availability: 'offline', // Default to offline
         submittedAt: serverTimestamp(),
     }, { merge: true });
 };
@@ -331,6 +333,13 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
+
+// Update a delivery partner's availability
+export const updateDeliveryPartnerAvailability = async (uid: string, availability: 'online' | 'offline') => {
+    const partnerRef = doc(db, 'delivery-partners', uid);
+    await updateDoc(partnerRef, { availability });
+};
+
 
 // Add a new serviceable location (pincode)
 export const addServiceableLocation = async (pincode: string): Promise<void> => {
