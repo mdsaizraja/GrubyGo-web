@@ -53,7 +53,7 @@ const banners = [
 
 export default function CustomerDashboardPage() {
   const { user, userType, loading: authLoading } = useAuth();
-  const { pincode, loading: locationLoading, isServiceable, address } = useLocation();
+  const { pincode, loading: locationLoading, isServiceable } = useLocation();
   const router = useRouter();
 
   const plugin = useRef(
@@ -86,10 +86,6 @@ export default function CustomerDashboardPage() {
       <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
         <Header />
         <main className="flex-grow">
-          {/* Temporary Debugging Info */}
-          <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 p-2 text-center text-sm">
-            <p><strong>Debugging Info:</strong> Pincode: {pincode || 'N/A'} | Address: {address || 'N/A'} | Serviceable: {isServiceable === null ? 'Checking...' : String(isServiceable)}</p>
-          </div>
           {isServiceable === false ? (
              <div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center px-4">
                 <Frown className="h-16 w-16 text-muted-foreground mb-4" />
