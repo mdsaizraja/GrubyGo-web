@@ -215,17 +215,19 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
         setIsLoading(true);
     }
     try {
-      const orders = await getOrdersByStatus('Awaiting Delivery Partner', partnerData.pincode);
+      const newOrders = await getOrdersByStatus('Awaiting Delivery Partner', partnerData.pincode);
       
       const sixtySecondsAgo = Timestamp.now().seconds - 60;
-      const validOrders = orders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
-      setAvailableOrders(validOrders);
-      
-      if (validOrders.length > availableOrders.length) {
-          const newOrder = validOrders.find(o => !displayedNotifications.current.has(o.id));
-          if (newOrder) {
-              setNotificationOrder(newOrder);
-              displayedNotifications.current.add(newOrder.id);
+      const validNewOrders = newOrders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
+
+      setAvailableOrders(validNewOrders);
+
+      // Check if there's a truly new order that we haven't shown a notification for yet.
+      if (validNewOrders.length > 0 && !notificationOrder) {
+          const orderToShow = validNewOrders.find(o => !displayedNotifications.current.has(o.id));
+          if (orderToShow) {
+              setNotificationOrder(orderToShow);
+              displayedNotifications.current.add(orderToShow.id);
           }
       }
 
@@ -240,7 +242,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
         isInitialLoad.current = false;
       }
     }
-  }, [partnerData.pincode, toast, availableOrders.length]);
+  }, [partnerData.pincode, toast, notificationOrder]);
 
   useEffect(() => {
     if (user) {
@@ -251,12 +253,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
   }, [user, fetchAvailableOrders]); 
 
   const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
-      if (action === 'accepted') {
-          setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-      } else if (action === 'rejected' || action === 'timedOut') {
-          // If rejected or timed out, just hide it from this partner for this session
-          setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-      }
+      setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
       setNotificationOrder(null);
   };
 
@@ -280,8 +277,6 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
             onReject={async (orderId) => {
                 toast({ title: "Order Rejected", description: "You have rejected this delivery." });
                 handleOrderAction(orderId, 'rejected');
-                // We don't need to call a firestore function here, the order just becomes available to others again.
-                // The dialog will just close for this user.
                 await Promise.resolve(); // To satisfy async
             }}
             onTimeout={(orderId) => {

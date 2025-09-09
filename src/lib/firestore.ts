@@ -2,6 +2,7 @@
 
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { type CartItem } from '@/contexts/cart-context';
 
 export interface SellerData {

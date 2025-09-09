@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -38,6 +39,8 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
     useEffect(() => {
         if (isOpen && audioRef.current) {
             audioRef.current.play().catch(e => console.log("Audio play failed:", e));
+        } else if (!isOpen) {
+             setIsProcessing(false);
         }
     }, [isOpen]);
 
@@ -103,4 +106,3 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
         </AlertDialog>
     );
 }
-
