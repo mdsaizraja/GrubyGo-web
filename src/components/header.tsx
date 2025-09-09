@@ -25,7 +25,7 @@ export default function Header() {
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16 md:h-20">
           
           <div className="flex flex-col md:flex-row items-start md:items-center gap-x-8">
              <Link href="/dashboard" passHref>
@@ -33,17 +33,17 @@ export default function Header() {
                   <Logo />
                 </div>
               </Link>
-               <div className="md:hidden flex flex-col items-start cursor-pointer mt-1" onClick={requestLocation}>
+               <div className="md:hidden flex flex-col items-start cursor-pointer -mt-1" onClick={requestLocation}>
                   <span className="font-semibold text-primary text-xs">Delivery in 10 mins</span>
                   <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
-                    <span className="truncate max-w-60">{address || 'Select Location'}</span>
+                    <span className="truncate max-w-40">{address || 'Select Location'}</span>
                     <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
                   </div>
               </div>
           </div>
 
           <div className="hidden md:flex flex-col items-center cursor-pointer" onClick={requestLocation}>
-              <span className="font-semibold text-primary">Delivery in 10 mins</span>
+              <span className="font-semibold text-primary text-sm">Delivery in 10 mins</span>
               <div className="flex items-center text-sm text-muted-foreground hover:text-foreground">
                 <span className="truncate max-w-60">{address || 'Current Location'}</span>
                 <MapPin className="h-4 w-4 ml-1 flex-shrink-0" />
@@ -54,7 +54,7 @@ export default function Header() {
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                  <Avatar className="h-10 w-10 border">
+                  <Avatar className="h-9 w-9 md:h-10 md:w-10 border">
                     {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName ?? 'User'} />}
                     <AvatarFallback>
                       <User className="h-5 w-5" />
@@ -102,7 +102,7 @@ export default function Header() {
             <Input
               type="search"
               placeholder="Search restaurants, cuisines..."
-              className="w-full pl-10 h-12 text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
+              className="w-full pl-10 h-11 md:h-12 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
             />
           </div>
         </div>
