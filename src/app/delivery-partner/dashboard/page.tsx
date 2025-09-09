@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -211,7 +212,7 @@ function ApprovedDashboard() {
       const orders = await getOrdersByStatus('Awaiting Delivery Partner');
       
       // Play sound only if new orders have arrived since the last check
-      if (orders.length > availableOrders.length && !isInitialLoad.current) {
+      if (!isInitialLoad.current && orders.length > availableOrders.length) {
           audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
       }
 

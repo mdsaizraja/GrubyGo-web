@@ -45,7 +45,7 @@ function OrderStatusUpdater({ order, onStatusChange }: { order: Order; onStatusC
         let badgeVariant: "default" | "secondary" | "destructive" | "outline" = "outline";
         if (order.status === 'Delivered') badgeVariant = 'default';
         if (order.status === 'Cancelled' || order.status === 'Rejected') badgeVariant = 'destructive';
-        if (order.status === 'Processing') badgeVariant = 'secondary';
+        if (order.status === 'Processing') return <Badge variant="secondary">Processing</Badge>;
         
         return <Badge variant={badgeVariant}>{order.status}</Badge>;
     }

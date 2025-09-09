@@ -52,17 +52,17 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
 
     // A map of available statuses to transition to, from the current status
     const allowedTransitions: Partial<Record<OrderStatus, OrderStatus[]>> = {
-        'Awaiting Delivery Partner': ['Processing', 'Cancelled', 'Rejected'],
         'Processing': ['Shipped', 'Cancelled'],
         'Shipped': ['Delivered'],
     };
 
     const nextStatuses = allowedTransitions[order.status];
 
-    if (!nextStatuses || ['Delivered', 'Cancelled', 'Rejected'].includes(order.status)) {
+    if (!nextStatuses || ['Delivered', 'Cancelled', 'Rejected', 'Awaiting Delivery Partner'].includes(order.status)) {
         let badgeVariant: "default" | "secondary" | "destructive" | "outline" = "outline";
         if (order.status === 'Delivered') badgeVariant = 'default';
         if (order.status === 'Cancelled' || order.status === 'Rejected') badgeVariant = 'destructive';
+        if (order.status === 'Awaiting Delivery Partner') return <Badge className="bg-yellow-500">Awaiting Partner</Badge>
         
         return <Badge variant={badgeVariant}>{order.status}</Badge>;
     }
