@@ -2,7 +2,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type Product, type FoodProduct } from '@/lib/firestore';
 import { ShoppingCart, Clock } from 'lucide-react';
@@ -62,6 +62,11 @@ export default function ProductCard({ product }: ProductCardProps) {
     }
   }, [product]);
 
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-IN', {
+        maximumFractionDigits: 2,
+    }).format(price);
+  }
 
   const getProductSpecifics = () => {
     switch (product.category) {
@@ -87,7 +92,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
-        <CardHeader className="p-0 border-b">
+        <div className="border-b">
              <div className="relative aspect-square w-full">
                 <Image
                     src={product.productImage}
@@ -97,7 +102,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
                 />
             </div>
-        </CardHeader>
+        </div>
       <CardContent className="p-3 md:p-4 flex-grow flex flex-col">
         <div className="flex-grow">
           <h3 className="font-semibold text-sm md:text-base leading-tight truncate" title={product.productName}>
@@ -107,7 +112,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
         <div className="mt-4 flex justify-between items-center">
           <p className="text-base md:text-lg font-bold">
-            ₹{product.price.toFixed(2)}
+            ₹{formatPrice(product.price)}
           </p>
           {availability.available ? (
               <Button size="sm">
