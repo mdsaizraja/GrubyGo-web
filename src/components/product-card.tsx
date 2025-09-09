@@ -34,7 +34,6 @@ const isProductAvailable = (product: FoodProduct, currentTime: Date): { availabl
           return { available: true };
         } else {
            const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-           const message = currentTime < startTime ? `Available at ${formatTime(startTime)}` : `Available until ${formatTime(endTime)}`;
            return { available: false, message: currentTime < startTime ? `Available at ${formatTime(startTime)}` : `Not available now` };
         }
     }
@@ -47,7 +46,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const [availability, setAvailability] = useState({ available: true, message: '' });
   
   useEffect(() => {
-    if (product.category === 'food' && product.availabilityType === 'range') {
+    if (product.category === 'food' && 'availabilityType' in product && product.availabilityType === 'range') {
         const checkAvailability = () => {
             const now = new Date();
             const { available, message } = isProductAvailable(product as FoodProduct, now);
@@ -67,17 +66,19 @@ export default function ProductCard({ product }: ProductCardProps) {
   const getProductSpecifics = () => {
     switch (product.category) {
       case 'food':
-        return <p className="text-sm text-muted-foreground">{product.cuisine}</p>;
+        return 'cuisine' in product ? <p className="text-sm text-muted-foreground">{product.cuisine}</p> : null;
       case 'electronics':
-        return <p className="text-sm text-muted-foreground">{product.brand}</p>;
+        return 'brand' in product ? <p className="text-sm text-muted-foreground">{product.brand}</p> : null;
       case 'grocery':
-         return <p className="text-sm text-muted-foreground">Unit: {product.unitOfMeasure}</p>;
+         return 'unitOfMeasure' in product ? <p className="text-sm text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
       case 'pharmacy':
         return (
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-muted-foreground">{product.manufacturer}</p>
-            {product.prescriptionRequired && <Badge variant="destructive" className="text-xs">Rx</Badge>}
-          </div>
+          'manufacturer' in product && (
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground">{product.manufacturer}</p>
+              {product.prescriptionRequired && <Badge variant="destructive" className="text-xs">Rx</Badge>}
+            </div>
+          )
         )
       default:
         return null;
