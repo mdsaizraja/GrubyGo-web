@@ -37,6 +37,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       const serviceable = await isLocationServiceable(pincodeToCheck);
       setIsServiceable(serviceable);
       localStorage.setItem('isServiceable', JSON.stringify(serviceable));
+      if (!serviceable) {
+          setError("Service is not available in this area.");
+      }
     } catch (e) {
       console.error("Failed to check serviceability", e);
       setIsServiceable(false);
@@ -44,24 +47,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
+   useEffect(() => {
     const loadInitialData = async () => {
         setLoading(true);
         try {
-            const locItem = localStorage.getItem('userLocation');
-            const addrItem = localStorage.getItem('userAddress');
             const pinItem = localStorage.getItem('userPincode');
 
             if (pinItem) {
-                setPincodeState(pinItem);
+                const locItem = localStorage.getItem('userLocation');
+                const addrItem = localStorage.getItem('userAddress');
                 if (locItem) setLocation(JSON.parse(locItem));
                 if (addrItem) setAddress(addrItem);
                 
+                setPincodeState(pinItem);
                 await checkServiceability(pinItem);
             }
         } catch (e) {
-            console.error("Failed to parse initial state from localStorage", e);
-            localStorage.clear();
+            console.error("Failed to initialize location from localStorage", e);
+            localStorage.clear(); // Clear potentially corrupted storage
         } finally {
             setLoading(false);
         }
@@ -73,11 +76,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const setPincode = useCallback(async (newPincode: string) => {
     if (/^\d{6}$/.test(newPincode)) {
         setLoading(true);
+        setError(null);
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
         await checkServiceability(newPincode);
         toast({ title: "Pincode Updated", description: `Serviceability checked for ${newPincode}.`});
-        setError(null);
         setLoading(false);
     } else {
         toast({ title: "Invalid Pincode", description: "Please enter a valid 6-digit pincode.", variant: "destructive"});
@@ -104,19 +107,27 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (fetchedPincode) {
         await setPincode(fetchedPincode);
       } else {
-        setError("Could not determine your pincode automatically. Please enter it manually.");
+        // If pincode is not found via reverse geocoding, use existing one if available.
+        const existingPincode = localStorage.getItem('userPincode');
+        if (existingPincode) {
+            await checkServiceability(existingPincode);
+        } else {
+            setError("Could not determine your pincode automatically. Please enter it manually.");
+            setIsServiceable(false); // Can't be serviceable without a pincode
+        }
       }
     } catch (err) {
       console.error('Error fetching address:', err);
       setError('Could not retrieve address information. Please try entering your pincode manually.');
+      setIsServiceable(false);
     } finally {
       setLoading(false);
     }
-  }, [setPincode]);
+  }, [setPincode, checkServiceability]);
 
   const requestLocation = useCallback(() => {
-    setError(null);
     setLoading(true);
+    setError(null);
 
     if (!navigator.geolocation) {
       const errorMsg = 'Geolocation is not supported by your browser.';
