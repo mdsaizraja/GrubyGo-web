@@ -64,11 +64,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setError(null);
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
-        // Clear old location/address if only pincode is set
+        
         localStorage.removeItem('userLocation');
         setLocation(null);
-        localStorage.removeItem('userAddress');
-        setAddress(null);
+        
+        const newAddress = `Pincode: ${newPincode}`;
+        setAddress(newAddress);
+        localStorage.setItem('userAddress', newAddress);
+
         await checkServiceability(newPincode);
         setLoading(false);
     } else {
@@ -76,34 +79,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setIsServiceable(false);
     }
   }, [checkServiceability]);
-
-  useEffect(() => {
-    const initializeLocation = async () => {
-      setLoading(true);
-      try {
-        const storedPincode = localStorage.getItem('userPincode');
-        if (storedPincode) {
-          setPincodeState(storedPincode);
-          
-          const storedLocation = localStorage.getItem('userLocation');
-          if (storedLocation) setLocation(JSON.parse(storedLocation));
-
-          const storedAddress = localStorage.getItem('userAddress');
-          if (storedAddress) setAddress(storedAddress);
-          
-          await checkServiceability(storedPincode);
-        }
-      } catch (err) {
-        console.error("Initialization error:", err);
-        setError("Could not initialize location settings.");
-        setIsServiceable(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-    initializeLocation();
-  }, [checkServiceability]);
-
 
   const requestLocation = useCallback(() => {
     setLoading(true);
@@ -122,8 +97,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         const { latitude, longitude } = position.coords;
         const newLocation: Location = { latitude, longitude };
         
-        toast({ title: 'Finding Pincode', description: 'Using AI to determine your pincode for better accuracy.' });
-
         try {
             const aiResult = await pincodeLookup({ latitude, longitude });
             if (aiResult.pincode && /^\d{6}$/.test(aiResult.pincode)) {
@@ -174,6 +147,38 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
     );
   }, [toast, checkServiceability]);
+  
+  useEffect(() => {
+    const initializeLocation = async () => {
+      setLoading(true);
+      try {
+        const storedPincode = localStorage.getItem('userPincode');
+        if (storedPincode) {
+          setPincodeState(storedPincode);
+          
+          const storedLocation = localStorage.getItem('userLocation');
+          if (storedLocation) setLocation(JSON.parse(storedLocation));
+
+          const storedAddress = localStorage.getItem('userAddress');
+          if (storedAddress) setAddress(storedAddress);
+          
+          await checkServiceability(storedPincode);
+        } else {
+            // Only request location automatically if nothing is stored
+            // This happens on the very first visit
+            requestLocation();
+        }
+      } catch (err) {
+        console.error("Initialization error:", err);
+        setError("Could not initialize location settings.");
+        setIsServiceable(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    initializeLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const value = {
     location,
