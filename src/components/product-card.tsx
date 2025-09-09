@@ -86,7 +86,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col">
+    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
         <CardHeader className="p-0">
              <div className="relative aspect-square w-full">
                 <Image
@@ -107,7 +107,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.shortDescription}
         </p>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between items-center">
+      <CardFooter className="p-4 pt-0 flex justify-between items-center mt-auto">
          <p className="text-xl font-bold">
           ₹{product.price.toFixed(2)}
         </p>
