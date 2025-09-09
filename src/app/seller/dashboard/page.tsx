@@ -567,6 +567,8 @@ function ApprovedSellerDashboard() {
         setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Awaiting Delivery Partner'} : o));
     } else if (action === 'rejected') {
         setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Rejected'} : o));
+    } else if (action === 'timedOut') {
+        setOrders(prev => prev.filter(o => o.id !== orderId));
     }
     setNotificationOrder(null);
   };

@@ -242,8 +242,8 @@ function ApprovedDashboard() {
   const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
       if (action === 'accepted') {
           setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-      } else if (action === 'rejected') {
-          // If rejected, just hide it from this partner for this session
+      } else if (action === 'rejected' || action === 'timedOut') {
+          // If rejected or timed out, just hide it from this partner for this session
           displayedNotifications.current.add(orderId);
       }
       setNotificationOrder(null);
@@ -266,9 +266,12 @@ function ApprovedDashboard() {
                     setNotificationOrder(null);
                 }
             }}
-            onReject={(orderId) => {
+            onReject={async (orderId) => {
                 toast({ title: "Order Rejected", description: "You have rejected this delivery." });
                 handleOrderAction(orderId, 'rejected');
+                // We don't need to call a firestore function here, the order just becomes available to others again.
+                // The dialog will just close for this user.
+                await Promise.resolve(); // To satisfy async
             }}
             onTimeout={(orderId) => {
                 toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
@@ -333,7 +336,8 @@ function ApprovedDashboard() {
                                         setNotificationOrder(order);
                                         displayedNotifications.current.add(order.id);
                                     }}>
-                                        <span className="ml-2 hidden sm:inline">View Request</span>
+                                        <Check className="mr-2 h-4 w-4" />
+                                        <span className="hidden sm:inline">View Request</span>
                                     </Button>
                                 </TableCell>
                             </TableRow>

@@ -439,14 +439,14 @@ export const updateOrderStatus = async (orderId: string, status: OrderStatus) =>
 export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: string) => {
     const orderRef = doc(db, 'orders', orderId);
     const orderSnap = await getDoc(orderRef);
-    if (orderSnap.exists() && orderSnap.data().sellerAccepted) {
+    if (orderSnap.exists() && orderSnap.data().status === 'Awaiting Delivery Partner') {
         await updateDoc(orderRef, {
             deliveryPartnerId: partnerId,
             status: 'Processing',
             updatedAt: serverTimestamp(),
         });
     } else {
-         throw new Error("Seller has not accepted the order yet.");
+         throw new Error("Order is not ready for a delivery partner yet.");
     }
 };
 
