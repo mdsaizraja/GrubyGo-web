@@ -114,6 +114,24 @@ export default function CustomerDashboardPage() {
     }
   }, [nearbySellers, productsBySeller]);
 
+  const sellersByCategory = useMemo(() => {
+    const grouped: { [key: string]: SellerData[] } = {};
+    nearbySellers.forEach(seller => {
+      if (!grouped[seller.category]) {
+        grouped[seller.category] = [];
+      }
+      grouped[seller.category].push(seller);
+    });
+    return grouped;
+  }, [nearbySellers]);
+
+  const categoryDisplayNames: { [key: string]: string } = {
+    food: "Nearby Restaurants",
+    grocery: "Nearby Grocery Stores",
+    pharmacy: "Nearby Pharmacies",
+    electronics: "Nearby Electronics Stores",
+  };
+
   const loading = authLoading || locationLoading || userType !== 'customer';
 
   if (loading || !user) {
@@ -168,30 +186,32 @@ export default function CustomerDashboardPage() {
                 </div>
             </div>
 
-            <div>
-                 <h2 className="text-2xl font-bold tracking-tight mb-4">Nearby Shops & Restaurants</h2>
-                 {fetchingSellers || locationLoading ? (
-                    <div className="flex justify-center items-center h-40">
-                        <Loader2 className="h-8 w-8 animate-spin" />
+            {fetchingSellers || locationLoading ? (
+                <div className="flex justify-center items-center h-40">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                </div>
+            ) : Object.keys(sellersByCategory).length > 0 ? (
+                Object.entries(sellersByCategory).map(([category, sellersList]) => (
+                    <div key={category}>
+                        <h2 className="text-2xl font-bold tracking-tight mb-4">{categoryDisplayNames[category] || `Nearby ${category.charAt(0).toUpperCase() + category.slice(1)}`}</h2>
+                        <div className="space-y-8">
+                            {sellersList.map(seller => (
+                                <ShopCard 
+                                    key={seller.uid} 
+                                    seller={seller} 
+                                    products={productsBySeller[seller.uid] || []} 
+                                    distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
+                                />
+                            ))}
+                        </div>
                     </div>
-                 ) : nearbySellers.length > 0 ? (
-                    <div className="space-y-8">
-                        {nearbySellers.map(seller => (
-                            <ShopCard 
-                                key={seller.uid} 
-                                seller={seller} 
-                                products={productsBySeller[seller.uid] || []} 
-                                distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
-                            />
-                        ))}
-                    </div>
-                 ) : (
-                    <div className="text-center py-16 rounded-lg bg-card border">
-                        <h3 className="text-xl font-medium">No Nearby Shops Found</h3>
-                        <p className="text-muted-foreground mt-2">We couldn't find any registered shops within 10km of your location.</p>
-                    </div>
-                 )}
-            </div>
+                ))
+            ) : (
+                <div className="text-center py-16 rounded-lg bg-card border">
+                    <h3 className="text-xl font-medium">No Nearby Shops Found</h3>
+                    <p className="text-muted-foreground mt-2">We couldn't find any registered shops within 10km of your location.</p>
+                </div>
+            )}
           </div>
         </main>
       </div>
