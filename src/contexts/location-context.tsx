@@ -29,8 +29,35 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  
+  const checkServiceability = useCallback(async (loc: Location | null) => {
+    if (loc?.pincode) {
+      const serviceable = await isLocationServiceable(loc.pincode);
+      setIsServiceable(serviceable);
+       if (!serviceable) {
+          setError("Sorry, we don't deliver to this location yet.");
+      } else {
+          setError(null);
+      }
+    } else {
+      // If there's a location but no pincode, assume not serviceable
+      if (loc) {
+        setIsServiceable(false);
+        setError("Could not determine pincode for serviceability check.");
+      } else {
+        setIsServiceable(null);
+      }
+    }
+  }, []);
+
+  // Effect to check serviceability whenever location changes
+  useEffect(() => {
+    checkServiceability(location);
+  }, [location, checkServiceability]);
+
 
   const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
+    setLoading(true);
     try {
       const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
       if (!response.ok) {
@@ -49,31 +76,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setAddress('Address not found');
       }
       
-      setLocation(newLocation);
+      setLocation(newLocation); // This will trigger the serviceability check effect
       
-      // Check serviceability
-      if (newLocation.pincode) {
-        const serviceable = await isLocationServiceable(newLocation.pincode);
-        setIsServiceable(serviceable);
-        if (!serviceable) {
-            setError("Sorry, we don't deliver to this location yet.");
-        }
-      } else {
-        setIsServiceable(false);
-        setError("Could not determine pincode for serviceability check.");
-      }
-
     } catch (err) {
       console.error('Error fetching address:', err);
       setAddress('Could not retrieve address');
       setError('Could not retrieve address information.');
       setIsServiceable(false);
+    } finally {
+        setLoading(false);
     }
   }, []);
 
   const requestLocation = useCallback(() => {
     setError(null);
-    setIsServiceable(null);
     setLoading(true);
 
     if (!navigator.geolocation) {
@@ -91,7 +107,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       (position) => {
         const { latitude, longitude } = position.coords;
         getAddressFromCoordinates(latitude, longitude);
-        setLoading(false);
         toast({ title: 'Location Updated', description: 'Your location has been successfully set.' });
       },
       (err) => {
