@@ -463,12 +463,14 @@ export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: s
 };
 
 export const acceptOrderBySeller = async (orderId: string) => {
+    console.log(`[LOG] Seller accepting order: ${orderId}`);
     const orderRef = doc(db, 'orders', orderId);
     await updateDoc(orderRef, {
         sellerAccepted: true,
         status: 'Awaiting Delivery Partner',
         updatedAt: serverTimestamp(),
     });
+    console.log(`[LOG] Seller successfully updated order ${orderId} to 'Awaiting Delivery Partner'`);
 };
 
 
