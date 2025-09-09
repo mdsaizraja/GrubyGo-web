@@ -60,53 +60,44 @@ export interface DeliveryPartnerData {
     termsAccepted: boolean;
 }
 
-// Product Base Interface
-export interface ProductBase {
+// A single, unified Product interface to avoid complex type unions
+export interface Product {
     id: string;
     sellerUid: string;
     productName: string;
     price: number;
     productImage: string;
+    category: 'grocery' | 'electronics' | 'food' | 'pharmacy';
     stockQuantity?: number;
     shortDescription?: string;
     createdAt: Timestamp;
-    category: 'grocery' | 'electronics' | 'food' | 'pharmacy';
-}
 
-// Grocery Product
-export interface GroceryProduct extends ProductBase {
-    category: 'grocery';
-    subcategory: string;
-    unitOfMeasure: string; // e.g., gm, kg, piece
-}
+    // Grocery fields
+    subcategory?: string;
+    unitOfMeasure?: string;
 
-// Electronics Product
-export interface ElectronicsProduct extends ProductBase {
-    category: 'electronics';
-    brand: string;
-    warrantyPeriod: string; // e.g., 1 year
-}
+    // Electronics fields
+    brand?: string;
+    warrantyPeriod?: string;
 
-// Food Product
-export interface FoodProduct extends ProductBase {
-    category: 'food';
-    restaurantName: string;
-    cuisine: string;
-    makingTime?: number; // Time in minutes
-    unitOfMeasure?: string; // e.g., for 1, for 2, 500g
-    availabilityType: 'always' | 'range';
+    // Food fields
+    restaurantName?: string;
+    cuisine?: string;
+    makingTime?: number;
+    availabilityType?: 'always' | 'range';
     availabilityStartTime?: string;
     availabilityEndTime?: string;
+
+    // Pharmacy fields
+    prescriptionRequired?: boolean;
+    manufacturer?: string;
 }
 
-// Pharmacy Product
-export interface PharmacyProduct extends ProductBase {
-    category: 'pharmacy';
-    prescriptionRequired: boolean;
-    manufacturer: string;
-}
-
-export type Product = GroceryProduct | ElectronicsProduct | FoodProduct | PharmacyProduct;
+// Type guards for convenience, though not strictly necessary with optional fields
+export type GroceryProduct = Product & { category: 'grocery', subcategory: string, unitOfMeasure: string };
+export type ElectronicsProduct = Product & { category: 'electronics', brand: string, warrantyPeriod: string };
+export type FoodProduct = Product & { category: 'food', restaurantName: string, cuisine: string, availabilityType: 'always' | 'range' };
+export type PharmacyProduct = Product & { category: 'pharmacy', prescriptionRequired: boolean, manufacturer: string };
 
 
 // Order Interface

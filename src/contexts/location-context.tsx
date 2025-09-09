@@ -4,7 +4,6 @@
 import { createContext, useState, useEffect, ReactNode, useCallback, useContext } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { isLocationServiceable } from '@/lib/firestore';
-import { pincodeLookup } from '@/ai/flows/pincode-lookup';
 
 interface Location {
   latitude: number;
@@ -96,30 +95,37 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       async (position) => {
         const { latitude, longitude } = position.coords;
         const newLocation: Location = { latitude, longitude };
+        setLocation(newLocation);
+        localStorage.setItem('userLocation', JSON.stringify(newLocation));
         
         try {
-            toast({ title: 'Getting Pincode', description: 'Using AI to determine your pincode for better accuracy.'});
-            const aiResult = await pincodeLookup({ latitude, longitude });
-            if (aiResult.pincode && /^\d{6}$/.test(aiResult.pincode)) {
-                
-                setLocation(newLocation);
-                localStorage.setItem('userLocation', JSON.stringify(newLocation));
+            toast({ title: 'Fetching Location...', description: 'Determining your address and pincode.'});
+            
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const data = await response.json();
 
-                setPincodeState(aiResult.pincode);
-                localStorage.setItem('userPincode', aiResult.pincode);
+            if (data.address && data.address.postcode) {
+                const fetchedPincode = data.address.postcode.replace(/\s/g, '');
+                 const fetchedAddress = data.display_name;
 
-                const fetchedAddress = `Near you (Pincode: ${aiResult.pincode})`;
-                setAddress(fetchedAddress);
-                localStorage.setItem('userAddress', fetchedAddress);
+                if (/^\d{6}$/.test(fetchedPincode)) {
+                    setAddress(fetchedAddress);
+                    localStorage.setItem('userAddress', fetchedAddress);
+                    
+                    setPincodeState(fetchedPincode);
+                    localStorage.setItem('userPincode', fetchedPincode);
+                    
+                    await checkServiceability(fetchedPincode);
+                    toast({ title: 'Location Updated', description: `Serviceability checked for pincode ${fetchedPincode}.` });
 
-                await checkServiceability(aiResult.pincode);
-                
-                toast({ title: 'Location Updated', description: `Serviceability checked for pincode ${aiResult.pincode}.` });
+                } else {
+                    throw new Error("Pincode found but format is invalid.");
+                }
             } else {
-                throw new Error("AI returned an invalid pincode format.");
+                throw new Error("Could not find a pincode for your location.");
             }
-        } catch (aiErr: any) {
-            console.error("AI Pincode lookup error:", aiErr);
+        } catch (apiErr: any) {
+            console.error("Reverse geocoding error:", apiErr);
             const errorMsg = "Could not determine your pincode automatically. Please enter it manually.";
             setError(errorMsg);
             setIsServiceable(false);
@@ -164,14 +170,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           if (storedAddress) setAddress(storedAddress);
           
           await checkServiceability(storedPincode);
-        } else {
-            // If no pincode, we just wait for user interaction, so we are not "loading"
-            setLoading(false);
         }
       } catch (err) {
         console.error("Initialization error:", err);
         setError("Could not initialize location settings.");
         setIsServiceable(false);
+      } finally {
         setLoading(false);
       }
     };
