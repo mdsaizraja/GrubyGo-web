@@ -66,16 +66,16 @@ export default function ProductCard({ product }: ProductCardProps) {
   const getProductSpecifics = () => {
     switch (product.category) {
       case 'food':
-        return 'cuisine' in product ? <p className="text-sm text-muted-foreground">{product.cuisine}</p> : null;
+        return 'cuisine' in product ? <p className="text-xs md:text-sm text-muted-foreground">{product.cuisine}</p> : null;
       case 'electronics':
-        return 'brand' in product ? <p className="text-sm text-muted-foreground">{product.brand}</p> : null;
+        return 'brand' in product ? <p className="text-xs md:text-sm text-muted-foreground">{product.brand}</p> : null;
       case 'grocery':
-         return 'unitOfMeasure' in product ? <p className="text-sm text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
+         return 'unitOfMeasure' in product ? <p className="text-xs md:text-sm text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
       case 'pharmacy':
         return (
           'manufacturer' in product && (
             <div className="flex items-center gap-2">
-              <p className="text-sm text-muted-foreground">{product.manufacturer}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">{product.manufacturer}</p>
               {product.prescriptionRequired && <Badge variant="destructive" className="text-xs">Rx</Badge>}
             </div>
           )
@@ -98,28 +98,28 @@ export default function ProductCard({ product }: ProductCardProps) {
                 />
             </div>
         </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <h3 className="font-semibold text-base leading-tight truncate" title={product.productName}>
+      <CardContent className="p-3 md:p-4 flex-grow">
+        <h3 className="font-semibold text-sm md:text-base leading-tight truncate" title={product.productName}>
           {product.productName}
         </h3>
         {getProductSpecifics()}
-        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+        <p className="text-xs md:text-sm text-muted-foreground mt-1 line-clamp-2">
           {product.shortDescription}
         </p>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between items-center">
-         <p className="text-lg font-bold">
+      <CardFooter className="p-3 md:p-4 pt-0 flex justify-between items-center">
+         <p className="text-base md:text-lg font-bold">
           ₹{product.price.toFixed(2)}
         </p>
          {availability.available ? (
             <Button size="sm">
-                <ShoppingCart className="mr-2 h-4 w-4"/>
-                Add
+                <ShoppingCart className="mr-0 md:mr-2 h-4 w-4"/>
+                <span className="hidden md:inline">Add</span>
             </Button>
          ) : (
             <div className="text-right flex flex-col items-end">
-                <Button size="icon" disabled className="shrink-0">
-                    <Clock className="h-5 w-5" />
+                <Button size="icon" disabled className="shrink-0 h-9 w-9">
+                    <Clock className="h-4 w-4" />
                 </Button>
                 {availability.message && <p className="text-xs text-muted-foreground mt-1">{availability.message}</p>}
             </div>

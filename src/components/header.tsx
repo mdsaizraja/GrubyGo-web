@@ -102,7 +102,7 @@ export default function Header() {
             <Input
               type="search"
               placeholder="Search restaurants, cuisines..."
-              className="w-full pl-10 h-11 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
+              className="w-full pl-10 h-10 md:h-11 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
             />
           </div>
         </div>
