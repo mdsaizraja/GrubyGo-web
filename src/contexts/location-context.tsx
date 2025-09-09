@@ -124,17 +124,23 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('userLocation', JSON.stringify(newLocation));
 
         try {
-            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-            if (!response.ok) throw new Error('Failed to fetch address from geocoding service.');
+            const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+            const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`);
+            if (!response.ok) throw new Error('Failed to fetch address from Google Geocoding API.');
             
             const data = await response.json();
-            const fetchedAddress = data.display_name || 'Address not found';
+            if (data.status !== 'OK' || !data.results || data.results.length === 0) {
+              throw new Error(data.error_message || 'No address found for your location.');
+            }
+
+            const fetchedAddress = data.results[0].formatted_address || 'Address not found';
             setAddress(fetchedAddress);
             localStorage.setItem('userAddress', fetchedAddress);
 
-            // Extract pincode from address string
-            const pincodeMatch = fetchedAddress.match(/\b\d{6}\b/);
-            const foundPincode = pincodeMatch ? pincodeMatch[0] : null;
+            const postalCodeComponent = data.results[0].address_components.find((component: any) =>
+                component.types.includes("postal_code")
+            );
+            const foundPincode = postalCodeComponent ? postalCodeComponent.long_name : null;
 
             if (foundPincode) {
                 await setPincode(foundPincode);
