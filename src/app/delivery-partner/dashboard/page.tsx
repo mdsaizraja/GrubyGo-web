@@ -213,47 +213,54 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
   const isInitialLoad = useRef(true);
 
 
-  const fetchAndCheckOrders = useCallback(async () => {
-    if (!user || partnerData.availability === 'offline') return;
-
-     if (isInitialLoad.current) {
-        setIsLoading(true);
-      }
-
-    try {
-        const [myOrders, availableRequests] = await Promise.all([
-            getOrdersByDeliveryPartner(user.uid),
-            getAvailableOrders(partnerData.pincode)
-        ]);
-
-        setAssignedOrders(myOrders);
-
-        const newOrder = availableRequests.find(order => !displayedNotifications.current.has(order.id));
-        
-        if (newOrder && !notificationOrder) {
-            setNotificationOrder(newOrder);
-            displayedNotifications.current.add(newOrder.id);
-        }
-
-    } catch (error) {
-        console.error("Error fetching orders:", error);
-        toast({ title: "Error", description: "Could not fetch delivery data.", variant: "destructive" });
-    } finally {
-        if (isInitialLoad.current) {
-            setIsLoading(false);
-            isInitialLoad.current = false;
-        }
+  useEffect(() => {
+    if (!user || partnerData.availability === 'offline') {
+        setIsLoading(false);
+        setAssignedOrders([]);
+        return;
     }
+  
+    const fetchAndCheckOrders = async () => {
+        console.log(`[${new Date().toLocaleTimeString()}] Fetching orders for partner ${user.uid} in pincode ${partnerData.pincode}`);
+        if (isInitialLoad.current) {
+            setIsLoading(true);
+        }
+
+        try {
+            const [myOrders, availableRequests] = await Promise.all([
+                getOrdersByDeliveryPartner(user.uid),
+                getAvailableOrders(partnerData.pincode)
+            ]);
+
+            setAssignedOrders(myOrders);
+
+            console.log(`[${new Date().toLocaleTimeString()}] Found ${availableRequests.length} available requests.`);
+
+            const newOrder = availableRequests.find(order => !displayedNotifications.current.has(order.id));
+            
+            if (newOrder && !notificationOrder) {
+                console.log(`[${new Date().toLocaleTimeString()}] New order found: ${newOrder.id}. Triggering notification.`);
+                setNotificationOrder(newOrder);
+                displayedNotifications.current.add(newOrder.id);
+            }
+
+        } catch (error) {
+            console.error("Error fetching orders:", error);
+            toast({ title: "Error", description: "Could not fetch delivery data.", variant: "destructive" });
+        } finally {
+            if (isInitialLoad.current) {
+                setIsLoading(false);
+                isInitialLoad.current = false;
+            }
+        }
+    };
+  
+    fetchAndCheckOrders(); // Initial fetch
+    const interval = setInterval(fetchAndCheckOrders, 15000); // Poll every 15 seconds
+  
+    return () => clearInterval(interval);
   }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
 
-
-  useEffect(() => {
-    if (user && partnerData.availability === 'online') {
-      fetchAndCheckOrders(); // Initial fetch
-      const interval = setInterval(fetchAndCheckOrders, 15000); // Poll every 15 seconds
-      return () => clearInterval(interval);
-    }
-  }, [user, partnerData.availability, fetchAndCheckOrders]);
 
   const handleAvailabilityToggle = async (isOnline: boolean) => {
       if (!user) return;
@@ -264,7 +271,8 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
   
   const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
      if (action === 'accepted') {
-        fetchAndCheckOrders(); // Refetch immediately after accepting
+        // Refetch assigned orders immediately after accepting
+        getOrdersByDeliveryPartner(user!.uid).then(setAssignedOrders);
     }
     setNotificationOrder(null);
   };
@@ -460,5 +468,6 @@ export default function DeliveryPartnerDashboardPage() {
     </div>
   );
 }
+
 
 
