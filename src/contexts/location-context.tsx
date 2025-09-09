@@ -37,14 +37,15 @@ const getInitialState = () => {
             isServiceable: storedIsServiceable ? JSON.parse(storedIsServiceable) : null,
         };
     } catch (e) {
+        console.error("Failed to parse initial state from localStorage", e);
         return { location: null, address: null, isServiceable: null };
     }
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useState<Location | null>(getInitialState().location);
-  const [address, setAddress] = useState<string | null>(getInitialState().address);
-  const [isServiceable, setIsServiceable] = useState<boolean | null>(getInitialState().isServiceable);
+  const [location, setLocation] = useState<Location | null>(null);
+  const [address, setAddress] = useState<string | null>(null);
+  const [isServiceable, setIsServiceable] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
@@ -58,31 +59,34 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         } else {
             setError(null);
         }
+        localStorage.setItem('isServiceable', JSON.stringify(serviceable));
         return serviceable;
       } catch(e) {
         console.error("Failed to check serviceability", e);
         setIsServiceable(false);
         setError("Could not verify if this location is serviceable.");
+        localStorage.setItem('isServiceable', JSON.stringify(false));
         return false;
       }
   }, []);
 
   useEffect(() => {
-    const initialState = getInitialState();
-    if (initialState.location && initialState.location.pincode) {
-        checkServiceability(initialState.location.pincode).finally(() => {
-            setLoading(false);
-        });
-    } else {
+    const loadInitialData = async () => {
+        const initialState = getInitialState();
+        if (initialState.location) {
+            setLocation(initialState.location);
+            setAddress(initialState.address);
+            if(initialState.location.pincode) {
+                await checkServiceability(initialState.location.pincode);
+            } else {
+                setIsServiceable(false);
+                setError("Pincode not found for this location.");
+            }
+        }
         setLoading(false);
     }
+    loadInitialData();
   }, [checkServiceability]);
-
-  useEffect(() => {
-      if(location) localStorage.setItem('userLocation', JSON.stringify(location)); else localStorage.removeItem('userLocation');
-      if(address) localStorage.setItem('userAddress', address); else localStorage.removeItem('userAddress');
-      if(isServiceable !== null) localStorage.setItem('isServiceable', JSON.stringify(isServiceable)); else localStorage.removeItem('isServiceable');
-  }, [location, address, isServiceable]);
 
 
   const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
@@ -96,9 +100,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       
       const data = await response.json();
       const newLocation: Location = { latitude, longitude };
-      
-      setAddress(data.display_name || 'Address not found');
+      const fetchedAddress = data.display_name || 'Address not found';
 
+      setAddress(fetchedAddress);
+      localStorage.setItem('userAddress', fetchedAddress);
+      
       if (data.address?.postcode) {
           newLocation.pincode = data.address.postcode;
           await checkServiceability(data.address.postcode);
@@ -108,6 +114,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
        
       setLocation(newLocation); 
+      localStorage.setItem('userLocation', JSON.stringify(newLocation));
       
     } catch (err) {
       console.error('Error fetching address:', err);
@@ -115,6 +122,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       setError('Could not retrieve address information.');
       setLocation(null);
       setIsServiceable(false);
+      localStorage.removeItem('userLocation');
+      localStorage.removeItem('userAddress');
+      localStorage.removeItem('isServiceable');
     } finally {
         setLoading(false);
     }
@@ -167,7 +177,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const value = {
     location,
     address,
-    loading: loading,
+    loading,
     error,
     isServiceable,
     requestLocation,
