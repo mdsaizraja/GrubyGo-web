@@ -76,9 +76,6 @@ export default function CartPage() {
                                                         <Plus className="h-4 w-4" />
                                                     </Button>
                                                 </div>
-                                                <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
-                                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                                </Button>
                                             </div>
                                         </div>
                                     ))}
