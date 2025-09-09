@@ -13,8 +13,8 @@ import FloatingCartButton from '@/components/floating-cart-button';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'GrubyGo - Login',
-  description: 'Login to GrubyGo',
+  title: 'GrubyGo - Hyperlocal Delivery',
+  description: 'Your one-stop shop for food, groceries, and more, delivered fast.',
 };
 
 export default function RootLayout({

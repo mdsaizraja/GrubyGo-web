@@ -20,7 +20,7 @@ import { useLocation } from '@/hooks/use-location';
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { address, requestLocation, isServiceable } = useLocation();
+  const { address, pincode, requestLocation, isServiceable } = useLocation();
 
   const renderServiceabilityStatus = () => {
     if (isServiceable === null) return null;
@@ -103,7 +103,7 @@ export default function Header() {
             <div>
               <p className="font-semibold text-primary text-sm leading-tight">Delivery to</p>
               <p className="text-xs text-muted-foreground leading-tight truncate flex items-center">
-                {address || 'Select Location'}
+                {address ? `${pincode ? `${pincode}, ` : ''}${address}` : 'Select Location'}
                 {renderServiceabilityStatus()}
               </p>
             </div>
