@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { createContext, useState, useEffect, ReactNode, useContext, useRef } from 'react';
@@ -15,7 +16,7 @@ interface CartContextType {
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
+  clearCart: (showToast?: boolean) => void;
   cartCount: number;
   totalPrice: number;
 }
@@ -116,9 +117,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const clearCart = () => {
-    if (cartItems.length > 0) {
+  const clearCart = (showToast = true) => {
+    if (cartItems.length > 0 && showToast) {
       lastAction.current = { type: 'clear' };
+    } else {
+      lastAction.current = { type: null };
     }
     setCartItems([]);
   };

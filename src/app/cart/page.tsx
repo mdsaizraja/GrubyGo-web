@@ -12,10 +12,12 @@ import { useEffect, useState, useMemo } from 'react';
 import { getSellerData, type SellerData, type FoodProduct } from '@/lib/firestore';
 import { useLocation } from '@/hooks/use-location';
 import { haversineDistance } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, clearCart, totalPrice, cartCount } = useCart();
   const { location } = useLocation();
+  const router = useRouter();
   const [sellerData, setSellerData] = useState<Map<string, SellerData | null>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
 
@@ -86,6 +88,10 @@ export default function CartPage() {
         style: 'currency',
         currency: 'INR',
     }).format(price);
+  }
+  
+  const handleCheckout = () => {
+    router.push('/checkout');
   }
 
   return (
@@ -203,7 +209,7 @@ export default function CartPage() {
                              </div>
                         </CardContent>
                         <CardFooter>
-                            <Button className="w-full" disabled={cartItems.length === 0}>
+                            <Button className="w-full" disabled={cartItems.length === 0} onClick={handleCheckout}>
                                 Proceed to Checkout
                             </Button>
                         </CardFooter>

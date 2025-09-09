@@ -1,7 +1,9 @@
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { type CartItem } from '@/contexts/cart-context';
 
 export interface SellerData {
   uid: string;
@@ -60,37 +62,32 @@ export interface DeliveryPartnerData {
     termsAccepted: boolean;
 }
 
-// A single, unified Product interface to avoid complex type unions
 export interface Product {
-    id: string;
-    sellerUid: string;
-    productName: string;
-    price: number;
-    productImage: string;
-    category: 'grocery' | 'electronics' | 'food' | 'pharmacy';
-    stockQuantity?: number;
-    shortDescription?: string;
-    createdAt: Timestamp;
-
-    // Grocery fields
-    subcategory?: string;
-    unitOfMeasure?: string;
-
-    // Electronics fields
-    brand?: string;
-    warrantyPeriod?: string;
-
-    // Food fields
-    restaurantName?: string;
-    cuisine?: string;
-    makingTime?: number;
-    availabilityType?: 'always' | 'range';
-    availabilityStartTime?: string;
-    availabilityEndTime?: string;
-
-    // Pharmacy fields
-    prescriptionRequired?: boolean;
-    manufacturer?: string;
+  id: string;
+  sellerUid: string;
+  productName: string;
+  price: number;
+  productImage: string;
+  category: 'grocery' | 'electronics' | 'food' | 'pharmacy';
+  stockQuantity?: number;
+  shortDescription?: string;
+  createdAt?: Timestamp;
+  // Grocery fields
+  subcategory?: string;
+  unitOfMeasure?: string;
+  // Electronics fields
+  brand?: string;
+  warrantyPeriod?: string;
+  // Food fields
+  restaurantName?: string;
+  cuisine?: string;
+  makingTime?: number;
+  availabilityType?: 'always' | 'range';
+  availabilityStartTime?: string;
+  availabilityEndTime?: string;
+  // Pharmacy fields
+  prescriptionRequired?: boolean;
+  manufacturer?: string;
 }
 
 // Type guards for convenience, though not strictly necessary with optional fields
@@ -119,13 +116,20 @@ export interface Order {
     status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
     orderDate: Timestamp;
     shippingAddress: string;
-    sellerUid: string; // Keep seller UID for seller-side queries
+    sellerUid: string; 
 }
 
 export interface ServiceableLocation {
     id: string;
     pincode: string;
     createdAt: Timestamp;
+}
+
+export interface CheckoutDetails {
+    customerName: string;
+    customerPhone: string;
+    shippingAddress: string;
+    paymentMethod: 'cod' | 'online';
 }
 
 
@@ -219,39 +223,6 @@ export const getProductsBySeller = async (sellerUid: string): Promise<Product[]>
         ...doc.data()
     } as Product));
     return productList;
-};
-
-// Get orders for a specific seller
-export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => {
-    const ordersCollection = collection(db, 'orders');
-    const q = query(ordersCollection, where("sellerUid", "==", sellerUid));
-    const orderSnapshot = await getDocs(q);
-    if (orderSnapshot.empty) {
-        return [];
-    }
-    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-    return orderList;
-};
-
-// Get orders for a specific customer
-export const getOrdersByCustomer = async (customerId: string): Promise<Order[]> => {
-    const ordersCollection = collection(db, 'orders');
-    const q = query(ordersCollection, where("customerId", "==", customerId));
-    const orderSnapshot = await getDocs(q);
-    if (orderSnapshot.empty) {
-        return [];
-    }
-    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-    // Sort orders by date, most recent first
-    return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
-};
-
-// Update an order's status
-export const updateOrderStatus = async (orderId: string, status: Order['status']) => {
-    const orderRef = doc(db, 'orders', orderId);
-    await updateDoc(orderRef, {
-        status: status
-    });
 };
 
 
@@ -380,12 +351,88 @@ export const deleteServiceableLocation = async (id: string): Promise<void> => {
 
 // Check if a given pincode is serviceable
 export const isLocationServiceable = async (pincode: string): Promise<boolean> => {
+    if (!pincode) return false;
     const locationsRef = collection(db, 'serviceable_locations');
     const q = query(locationsRef, where("pincode", "==", pincode));
     const snapshot = await getDocs(q);
     return !snapshot.empty;
 };
 
-    
+// Get orders for a specific seller
+export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => {
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("sellerUid", "==", sellerUid));
+    const orderSnapshot = await getDocs(q);
+    if (orderSnapshot.empty) {
+        return [];
+    }
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    return orderList;
+};
 
-    
+// Get orders for a specific customer
+export const getOrdersByCustomer = async (customerId: string): Promise<Order[]> => {
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("customerId", "==", customerId));
+    const orderSnapshot = await getDocs(q);
+    if (orderSnapshot.empty) {
+        return [];
+    }
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    // Sort orders by date, most recent first
+    return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
+};
+
+// Update an order's status
+export const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    const orderRef = doc(db, 'orders', orderId);
+    await updateDoc(orderRef, {
+        status: status
+    });
+};
+
+// Create a new order
+export const createOrder = async (
+  customerId: string,
+  cartItems: CartItem[],
+  checkoutDetails: CheckoutDetails
+): Promise<string> => {
+  
+  if (cartItems.length === 0) {
+    throw new Error("Cart is empty");
+  }
+
+  // In a real app, you would group items by seller and create one order per seller
+  // For simplicity, we'll assign the whole order to the first seller
+  const sellerUid = cartItems[0].product.sellerUid;
+  const deliveryFee = 40;
+  const platformFee = 5;
+  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const totalAmount = subtotal + deliveryFee + platformFee;
+  
+  const orderItems: OrderItem[] = cartItems.map(item => ({
+    productId: item.product.id,
+    productName: item.product.productName,
+    productImage: item.product.productImage,
+    price: item.product.price,
+    quantity: item.quantity
+  }));
+
+  const ordersCollection = collection(db, 'orders');
+  const orderId = `${Date.now()}${Math.random().toString(36).substring(2, 7)}`.toUpperCase();
+
+  const newOrder: Omit<Order, 'id'> = {
+    orderId,
+    customerId,
+    customerName: checkoutDetails.customerName,
+    items: orderItems,
+    totalAmount,
+    status: 'Processing',
+    orderDate: serverTimestamp() as Timestamp,
+    shippingAddress: checkoutDetails.shippingAddress,
+    sellerUid,
+  };
+
+  const docRef = await addDoc(ordersCollection, newOrder);
+  return docRef.id;
+};
