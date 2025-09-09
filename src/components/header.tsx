@@ -53,7 +53,7 @@ export default function Header() {
           <div className="flex items-center">
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">
                   <Avatar className="h-9 w-9 md:h-10 md:w-10 border">
                     {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName ?? 'User'} />}
                     <AvatarFallback>
@@ -102,7 +102,7 @@ export default function Header() {
             <Input
               type="search"
               placeholder="Search restaurants, cuisines..."
-              className="w-full pl-10 h-11 md:h-12 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
+              className="w-full pl-10 h-11 text-sm md:text-base rounded-lg border-2 border-muted-foreground/20 focus:border-primary"
             />
           </div>
         </div>
