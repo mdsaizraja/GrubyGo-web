@@ -2,7 +2,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type Product, type FoodProduct } from '@/lib/firestore';
 import { ShoppingCart, Clock } from 'lucide-react';
@@ -98,30 +98,32 @@ export default function ProductCard({ product }: ProductCardProps) {
                 />
             </div>
         </CardHeader>
-      <CardContent className="p-3 md:p-4 flex-grow">
-        <h3 className="font-semibold text-sm md:text-base leading-tight truncate" title={product.productName}>
-          {product.productName}
-        </h3>
-        {getProductSpecifics()}
+      <CardContent className="p-3 md:p-4 flex-grow flex flex-col">
+        <div className="flex-grow">
+          <h3 className="font-semibold text-sm md:text-base leading-tight truncate" title={product.productName}>
+            {product.productName}
+          </h3>
+          {getProductSpecifics()}
+        </div>
+        <div className="mt-4 flex justify-between items-center">
+          <p className="text-base md:text-lg font-bold">
+            ₹{product.price.toFixed(2)}
+          </p>
+          {availability.available ? (
+              <Button size="sm">
+                  <ShoppingCart className="h-4 w-4 md:mr-2"/>
+                  <span className="hidden md:inline">Add</span>
+              </Button>
+          ) : (
+              <div className="text-right flex flex-col items-end">
+                  <Button size="xs" disabled className="shrink-0 h-8 w-8">
+                      <Clock className="h-4 w-4" />
+                  </Button>
+                  {availability.message && <p className="text-[10px] text-muted-foreground mt-1">{availability.message}</p>}
+              </div>
+          )}
+        </div>
       </CardContent>
-      <CardFooter className="p-3 md:p-4 pt-0 flex justify-between items-center">
-         <p className="text-base md:text-lg font-bold">
-          ₹{product.price.toFixed(2)}
-        </p>
-         {availability.available ? (
-            <Button size="sm">
-                <ShoppingCart className="h-4 w-4 md:mr-2"/>
-                <span className="hidden md:inline">Add</span>
-            </Button>
-         ) : (
-            <div className="text-right flex flex-col items-end">
-                <Button size="xs" disabled className="shrink-0 h-8 w-8">
-                    <Clock className="h-4 w-4" />
-                </Button>
-                {availability.message && <p className="text-[10px] text-muted-foreground mt-1">{availability.message}</p>}
-            </div>
-         )}
-      </CardFooter>
     </Card>
   );
 }
