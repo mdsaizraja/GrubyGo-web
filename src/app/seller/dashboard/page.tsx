@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -534,7 +535,7 @@ function ApprovedSellerDashboard() {
   const summaryCards = [
     { title: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: <DollarSign /> },
     { title: "Total Orders", value: orders.length, icon: <ShoppingCart /> },
-    { title: "Products Listed", value: products.length, icon: <Package /> },
+    { title: "Products Listed", value: products.length, icon: <Package />, href: "/seller/products"},
     { title: "Pending Orders", value: pendingOrders, icon: <Hourglass /> },
   ];
 
@@ -581,14 +582,16 @@ function ApprovedSellerDashboard() {
 
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {summaryCards.map((card, index) => (
-          <Card key={index}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-              <div className="text-muted-foreground">{card.icon}</div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{card.value}</div>
-            </CardContent>
+          <Card key={index} className="group">
+             <Link href={card.href || '#'} className={card.href ? '' : 'pointer-events-none'}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
+                  <div className="text-muted-foreground">{card.icon}</div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{card.value}</div>
+                </CardContent>
+             </Link>
           </Card>
         ))}
       </div>

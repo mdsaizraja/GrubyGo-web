@@ -1,0 +1,442 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter, useParams } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { getProductById, updateProduct, type Product, getSellerData, type SellerData } from '@/lib/firestore';
+import { ArrowLeft, Loader2, Save } from 'lucide-react';
+import Link from 'next/link';
+
+const baseProductSchema = z.object({
+  productName: z.string().min(3, 'Product name is required'),
+  price: z.coerce.number().min(0, 'Price must be a positive number'),
+  stockQuantity: z.coerce.number().optional(),
+  shortDescription: z.string().optional(),
+});
+
+const grocerySchema = baseProductSchema.extend({
+  unitOfMeasure: z.string().min(1, 'Unit of measure is required'),
+});
+
+const electronicsSchema = baseProductSchema.extend({
+  subcategory: z.string().min(2, 'Subcategory is required'),
+  brand: z.string().min(2, 'Brand is required'),
+  warrantyPeriod: z.string().min(2, 'Warranty is required'),
+});
+
+const foodSchema = baseProductSchema.extend({
+  cuisine: z.string().min(3, 'Cuisine is required'),
+  unitOfMeasure: z.string().optional(),
+  availability: z.array(z.string()).refine(value => value.some(item => item), {
+    message: "You have to select at least one availability.",
+  }),
+});
+
+const pharmacySchema = baseProductSchema.extend({
+  subcategory: z.string().min(3, 'Subcategory is required'),
+  prescriptionRequired: z.boolean().default(false),
+  manufacturer: z.string().min(3, 'Manufacturer is required'),
+});
+
+type FormValues = z.infer<typeof baseProductSchema> & 
+                  z.infer<typeof grocerySchema> & 
+                  z.infer<typeof electronicsSchema> &
+                  z.infer<typeof foodSchema> &
+                  z.infer<typeof pharmacySchema>;
+
+
+export default function EditProductPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const params = useParams();
+  const { toast } = useToast();
+  
+  const productId = params.productId as string;
+
+  const [sellerData, setSellerData] = useState<SellerData | null>(null);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user && productId) {
+        const fetchData = async () => {
+            setLoading(true);
+            const [seller, productData] = await Promise.all([
+                getSellerData(user.uid),
+                getProductById(productId)
+            ]);
+
+            if (!seller || !productData || productData.sellerUid !== user.uid) {
+                toast({ title: "Error", description: "Product not found or you don't have permission to edit it.", variant: "destructive" });
+                router.push('/seller/products');
+                return;
+            }
+            
+            setSellerData(seller);
+            setProduct(productData);
+            setLoading(false);
+        };
+        fetchData();
+    } else if (!authLoading && !user) {
+        router.push('/seller/login');
+    }
+  }, [user, productId, authLoading, router, toast]);
+
+  const getSchema = () => {
+    switch (product?.category) {
+      case 'grocery': return grocerySchema;
+      case 'electronics': return electronicsSchema;
+      case 'food': return foodSchema;
+      case 'pharmacy': return pharmacySchema;
+      default: return baseProductSchema;
+    }
+  };
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(getSchema()),
+  });
+
+  useEffect(() => {
+      if(product) {
+          form.reset({
+              ...product,
+              stockQuantity: product.stockQuantity ?? undefined,
+          });
+      }
+  }, [product, form]);
+
+  const onSubmit = async (values: FormValues) => {
+      if (!user || !sellerData || !product) return;
+      setIsSubmitting(true);
+      toast({ title: 'Updating Product...', description: 'Please wait while we save the changes.' });
+
+      try {
+          const dataToUpdate: Partial<Product> = { ...values };
+          await updateProduct(product.id, dataToUpdate);
+          toast({ title: 'Success', description: 'Product updated successfully!' });
+          router.push('/seller/products');
+      } catch (error) {
+          console.error('Error updating product:', error);
+          const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+          toast({ title: 'Error', description: `Failed to update product. ${errorMessage}`, variant: 'destructive' });
+      } finally {
+          setIsSubmitting(false);
+      }
+  };
+
+  if (loading || authLoading || !product) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+  
+  const renderCategoryFields = () => {
+    switch(product.category) {
+      case 'grocery':
+        return (
+          <FormField
+            control={form.control}
+            name="unitOfMeasure"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Unit of Measure <span className="text-destructive">*</span></FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., kg, gm, piece, pack" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        );
+      case 'electronics':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="subcategory"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Mobile, Laptop, Accessories" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="brand"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Brand <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Apple, Samsung" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="warrantyPeriod"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Warranty Period <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., 1 year, 6 months" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+       case 'food':
+        return (
+            <>
+                <div className="sm:col-span-2">
+                    <Label>Restaurant Name</Label>
+                    <Input value={sellerData?.shopName} disabled />
+                </div>
+                <FormField
+                    control={form.control}
+                    name="cuisine"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Cuisine / Category <span className="text-destructive">*</span></FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., North Indian, Appetizer" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="unitOfMeasure"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Unit of Measure (optional)</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., For 1, 500g, Pack of 6" {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="availability"
+                    render={({ field }) => (
+                        <FormItem className="sm:col-span-2">
+                        <FormLabel>Availability <span className="text-destructive">*</span></FormLabel>
+                        <FormDescription>Select when this dish is available.</FormDescription>
+                        <div className="flex flex-wrap gap-4 pt-2">
+                             {['breakfast', 'lunch', 'dinner'].map((item) => (
+                                <FormField
+                                    key={item}
+                                    control={form.control}
+                                    name="availability"
+                                    render={({ field }) => {
+                                    return (
+                                        <FormItem
+                                        key={item}
+                                        className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                        <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(item)}
+                                                onCheckedChange={(checked) => {
+                                                    return checked
+                                                    ? field.onChange([...(field.value || []), item])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                            (value) => value !== item
+                                                        )
+                                                        )
+                                                }}
+                                            />
+                                        </FormControl>
+                                        <FormLabel className="font-normal capitalize">{item}</FormLabel>
+                                        </FormItem>
+                                    )
+                                    }}
+                                />
+                                ))}
+                        </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </>
+        )
+      case 'pharmacy':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="subcategory"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., OTC, Prescription" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="manufacturer"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Manufacturer / Brand <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Cipla, Sun Pharma" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="prescriptionRequired"
+              render={({ field }) => (
+                <FormItem className="sm:col-span-2 flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                  <div className="space-y-0.5">
+                    <FormLabel>Prescription Required?</FormLabel>
+                     <FormDescription>
+                        Check this if a doctor's prescription is mandatory for this item.
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-4xl">
+         <div className="mb-6">
+            <Link href="/seller/products">
+                <Button variant="outline">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Products
+                </Button>
+            </Link>
+        </div>
+        <Card className="w-full shadow-lg">
+          <CardHeader>
+            <CardTitle>Edit Product</CardTitle>
+            <CardDescription>Update the details for your product. Fields marked with <span className="text-destructive">*</span> are required.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="productName"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Product Name <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Organic Apples" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price (INR) <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 150" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                 <div className="space-y-2">
+                    <Label>Product Image</Label>
+                    <p className="text-sm text-muted-foreground">Image cannot be changed after creation.</p>
+                </div>
+
+                {renderCategoryFields()}
+
+                 <FormField
+                  control={form.control}
+                  name="stockQuantity"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Stock Quantity (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 100" {...field} value={field.value ?? ''} />
+                      </FormControl>
+                       <FormDescription>Leave blank if you don't track inventory.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="shortDescription"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Short Description (optional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., Freshly picked from the farm..." {...field} value={field.value ?? ''}/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <div className="sm:col-span-2 text-right">
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                        Save Changes
+                    </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

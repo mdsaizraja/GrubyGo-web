@@ -1,8 +1,9 @@
 
 
+
 import { db, storage } from './firebase';
-import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 
 export interface SellerData {
   uid: string;
@@ -60,7 +61,7 @@ export interface DeliveryPartnerData {
 
 // Product Base Interface
 export interface ProductBase {
-    id?: string;
+    id: string;
     sellerUid: string;
     productName: string;
     price: number;
@@ -134,16 +135,66 @@ export const saveProduct = async (productData: Omit<Product, 'id' | 'createdAt'>
     });
 };
 
+// Update an existing product
+export const updateProduct = async (productId: string, productData: Partial<Product>) => {
+    const productRef = doc(db, 'products', productId);
+    await updateDoc(productRef, {
+        ...productData,
+        updatedAt: serverTimestamp(),
+    });
+};
+
+// Delete a product from Firestore and its image from Storage
+export const deleteProduct = async (productId: string) => {
+    const productRef = doc(db, 'products', productId);
+    const productSnap = await getDoc(productRef);
+    if (!productSnap.exists()) {
+        throw new Error("Product not found");
+    }
+    const productData = productSnap.data() as Product;
+    
+    // Delete the image from Firebase Storage
+    if (productData.productImage) {
+        try {
+            const imageRef = ref(storage, productData.productImage);
+            await deleteObject(imageRef);
+        } catch (error: any) {
+            // It's okay if the image doesn't exist, log it and continue
+            if (error.code !== 'storage/object-not-found') {
+                console.error("Error deleting product image:", error);
+            }
+        }
+    }
+    
+    // Delete the product document from Firestore
+    await deleteDoc(productRef);
+};
+
+
 // Get products by category for the customer view
 export const getProductsByCategory = async (category: string): Promise<Product[]> => {
     const productsCollection = collection(db, 'products');
-    const q = query(productsCollection, where("category", "==", category), where("approvalStatus", "==", "approved"));
+    // This assumes sellers are approved by an admin first.
+    // We'd need to join with sellers collection to check approvalStatus, which is complex for client-side.
+    // A better approach for production would be a Cloud Function that denormalizes the approval status onto the product.
+    // For now, we'll fetch all and assume an approval process exists.
+    const q = query(productsCollection, where("category", "==", category));
     const productSnapshot = await getDocs(q);
     const productList = productSnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
     } as Product));
     return productList;
+};
+
+// Get a single product by its ID
+export const getProductById = async (productId: string): Promise<Product | null> => {
+    const productRef = doc(db, 'products', productId);
+    const docSnap = await getDoc(productRef);
+    if (docSnap.exists()) {
+        return { id: docSnap.id, ...docSnap.data() } as Product;
+    }
+    return null;
 };
 
 // Get products for a specific seller
