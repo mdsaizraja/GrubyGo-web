@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { getOrdersByCustomer, type Order } from '@/lib/firestore';
-import { Loader2, ArrowLeft, Package, Calendar, Tag, FileText, CheckCircle, Truck, XCircle, Hourglass } from 'lucide-react';
+import { getOrdersByCustomer, type Order, type OrderStatus } from '@/lib/firestore';
+import { Loader2, ArrowLeft, Package, Calendar, Tag, FileText, CheckCircle, Truck, XCircle, Hourglass, HelpCircle, UserCheck } from 'lucide-react';
 import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -14,16 +15,22 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
 
-function getStatusInfo(status: Order['status']) {
+function getStatusInfo(status: OrderStatus) {
     switch (status) {
+        case 'Pending Confirmation':
+            return { icon: <HelpCircle className="h-4 w-4 text-gray-500" />, text: 'Pending', color: 'bg-gray-100 text-gray-800' };
+        case 'Awaiting Delivery Partner':
+            return { icon: <UserCheck className="h-4 w-4 text-blue-500" />, text: 'Seller Accepted', color: 'bg-blue-100 text-blue-800' };
         case 'Processing':
             return { icon: <Hourglass className="h-4 w-4 text-yellow-500" />, text: 'Processing', color: 'bg-yellow-100 text-yellow-800' };
+        case 'Shipped':
+             return { icon: <Truck className="h-4 w-4 text-blue-500" />, text: 'Shipped', color: 'bg-blue-100 text-blue-800' };
         case 'Delivered':
             return { icon: <CheckCircle className="h-4 w-4 text-green-500" />, text: 'Delivered', color: 'bg-green-100 text-green-800' };
         case 'Cancelled':
             return { icon: <XCircle className="h-4 w-4 text-red-500" />, text: 'Cancelled', color: 'bg-red-100 text-red-800' };
-        case 'Shipped':
-             return { icon: <Truck className="h-4 w-4 text-blue-500" />, text: 'Shipped', color: 'bg-blue-100 text-blue-800' };
+        case 'Rejected':
+            return { icon: <XCircle className="h-4 w-4 text-red-500" />, text: 'Rejected', color: 'bg-red-100 text-red-800' };
         default:
             return { icon: <FileText className="h-4 w-4" />, text: status, color: 'bg-gray-100 text-gray-800' };
     }
@@ -108,7 +115,9 @@ export default function OrdersPage() {
                                             <span className="flex items-center gap-1.5"><Tag className="h-4 w-4" />{formatPrice(order.totalAmount)}</span>
                                         </CardDescription>
                                     </div>
-                                    <Button variant="outline" size="sm">Track Order</Button>
+                                     <Link href={`/order-status/${order.id}`} passHref>
+                                        <Button variant="outline" size="sm">Track Order</Button>
+                                    </Link>
                                 </CardHeader>
                                 <CardContent>
                                     <Separator className="mb-4"/>

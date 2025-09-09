@@ -10,8 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package } from 'lucide-react';
-import { saveSellerData, getSellerData, type SellerData, uploadFile, getProductsBySeller, type Product, getOrdersBySeller, type Order } from '@/lib/firestore';
+import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package, BellDot } from 'lucide-react';
+import { saveSellerData, getSellerData, type SellerData, uploadFile, getProductsBySeller, type Product, getOrdersBySeller, type Order, OrderStatus } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -531,23 +531,28 @@ function ApprovedSellerDashboard() {
     }
   }, [user]);
 
-  const totalRevenue = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+  const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
   const pendingOrders = orders.filter(order => order.status === 'Processing').length;
+  const newOrders = orders.filter(order => order.status === 'Pending Confirmation').length;
 
   const summaryCards = [
     { title: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: <DollarSign /> },
-    { title: "Total Orders", value: orders.length, icon: <ShoppingCart /> },
+    { title: "Total Orders", value: orders.length, icon: <ShoppingCart />, href: "/seller/orders"},
     { title: "Products Listed", value: products.length, icon: <Package />, href: "/seller/products"},
-    { title: "Pending Orders", value: pendingOrders, icon: <Hourglass /> },
+    { title: "Pending Orders", value: newOrders, icon: <BellDot className={newOrders > 0 ? "text-destructive animate-pulse" : ""} />, href: "/seller/orders" },
   ];
 
   const recentOrders = orders.slice(0, 5);
   
-  const getStatusBadge = (status: Order['status']) => {
+  const getStatusBadge = (status: OrderStatus) => {
     switch(status) {
-        case "Delivered": return <Badge variant="default">Delivered</Badge>;
+        case "Pending Confirmation": return <Badge variant="destructive">New</Badge>;
+        case "Awaiting Delivery Partner": return <Badge className="bg-yellow-500">Awaiting Partner</Badge>;
         case "Processing": return <Badge variant="secondary">Processing</Badge>;
+        case "Shipped": return <Badge className="bg-blue-500">Shipped</Badge>;
+        case "Delivered": return <Badge variant="default">Delivered</Badge>;
         case "Cancelled": return <Badge variant="destructive">Cancelled</Badge>;
+        case "Rejected": return <Badge variant="destructive">Rejected</Badge>;
         default: return <Badge variant="outline">{status}</Badge>;
     }
   }

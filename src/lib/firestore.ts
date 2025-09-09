@@ -106,6 +106,16 @@ export interface OrderItem {
   quantity: number;
 }
 
+export type OrderStatus = 
+  | 'Pending Confirmation'
+  | 'Awaiting Delivery Partner'
+  | 'Processing'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Rejected';
+
+
 export interface Order {
     id: string;
     orderId: string;
@@ -113,10 +123,11 @@ export interface Order {
     customerName: string;
     items: OrderItem[];
     totalAmount: number;
-    status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+    status: OrderStatus;
     orderDate: Timestamp;
     shippingAddress: string;
     sellerUid: string; 
+    deliveryPartnerId?: string | null;
 }
 
 export interface ServiceableLocation {
@@ -300,7 +311,7 @@ export const getDeliveryPartnerData = async (uid: string): Promise<DeliveryPartn
 // Get all delivery partners for the admin panel
 export const getDeliveryPartners = async (): Promise<DeliveryPartnerData[]> => {
     const partnersCol = collection(db, 'delivery-partners');
-    const partnerSnapshot = await getDocs(partnersCol);
+    const partnerSnapshot = await getDocs(partnerSnapshot);
     const partnerList = partnerSnapshot.docs.map(doc => ({
         uid: doc.id,
         ...doc.data()
@@ -367,7 +378,7 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
         return [];
     }
     const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-    return orderList;
+    return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
 // Get orders for a specific customer
@@ -383,8 +394,18 @@ export const getOrdersByCustomer = async (customerId: string): Promise<Order[]> 
     return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
+// Get a single order by its ID
+export const getOrderById = async (orderId: string): Promise<Order | null> => {
+  const orderRef = doc(db, "orders", orderId);
+  const docSnap = await getDoc(orderRef);
+  if (docSnap.exists()) {
+    return { id: docSnap.id, ...docSnap.data() } as Order;
+  }
+  return null;
+}
+
 // Update an order's status
-export const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+export const updateOrderStatus = async (orderId: string, status: OrderStatus) => {
     const orderRef = doc(db, 'orders', orderId);
     await updateDoc(orderRef, {
         status: status
@@ -427,7 +448,7 @@ export const createOrder = async (
     customerName: checkoutDetails.customerName,
     items: orderItems,
     totalAmount,
-    status: 'Processing',
+    status: 'Pending Confirmation',
     orderDate: serverTimestamp() as Timestamp,
     shippingAddress: checkoutDetails.shippingAddress,
     sellerUid,

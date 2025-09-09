@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { getOrdersBySeller, updateOrderStatus, type Order } from '@/lib/firestore';
-import { Loader2, ArrowLeft, Search } from 'lucide-react';
+import { getOrdersBySeller, updateOrderStatus, type Order, type OrderStatus } from '@/lib/firestore';
+import { Loader2, ArrowLeft, Search, Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,37 +15,53 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
-function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { orderId: string, currentStatus: Order['status'], onStatusChange: (orderId: string, newStatus: Order['status']) => void }) {
+function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { orderId: string, currentStatus: OrderStatus, onStatusChange: (orderId: string, newStatus: OrderStatus) => void }) {
     const [status, setStatus] = useState(currentStatus);
     const [isUpdating, setIsUpdating] = useState(false);
     const { toast } = useToast();
 
-    const handleStatusChange = async (newStatus: Order['status']) => {
+    const handleUpdate = async (newStatus: OrderStatus) => {
         setIsUpdating(true);
-        setStatus(newStatus);
         try {
             await updateOrderStatus(orderId, newStatus);
-            onStatusChange(orderId, newStatus);
+            onStatusChange(orderId, newStatus); // Update parent state
+            setStatus(newStatus); // Update local state
             toast({ title: "Success", description: `Order status updated to ${newStatus}.` });
         } catch (error) {
             console.error("Failed to update status", error);
             toast({ title: "Error", description: "Failed to update order status.", variant: "destructive" });
-            setStatus(currentStatus); // Revert on error
         } finally {
             setIsUpdating(false);
         }
     };
+    
+    if (status === 'Pending Confirmation') {
+        return (
+            <div className="flex gap-2 justify-center">
+                <Button size="sm" variant="default" onClick={() => handleUpdate('Awaiting Delivery Partner')} disabled={isUpdating}>
+                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
+                    <span className="ml-2">Accept</span>
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => handleUpdate('Rejected')} disabled={isUpdating}>
+                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <X className="h-4 w-4" />}
+                    <span className="ml-2">Reject</span>
+                </Button>
+            </div>
+        )
+    }
 
     return (
-        <Select onValueChange={handleStatusChange} value={status} disabled={isUpdating}>
-            <SelectTrigger className="w-full sm:w-[140px]">
+        <Select onValueChange={(newStatus: OrderStatus) => handleUpdate(newStatus)} value={status} disabled={isUpdating}>
+            <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Update status" />
             </SelectTrigger>
             <SelectContent>
+                <SelectItem value="Awaiting Delivery Partner" disabled={status !== 'Awaiting Delivery Partner'}>Awaiting Delivery Partner</SelectItem>
                 <SelectItem value="Processing">Processing</SelectItem>
                 <SelectItem value="Shipped">Shipped</SelectItem>
                 <SelectItem value="Delivered">Delivered</SelectItem>
                 <SelectItem value="Cancelled">Cancelled</SelectItem>
+                 <SelectItem value="Rejected">Rejected</SelectItem>
             </SelectContent>
         </Select>
     );
@@ -70,7 +87,7 @@ export default function AllOrdersPage() {
         }
     }, [user, authLoading, router]);
 
-    const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+    const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
         setOrders(prevOrders =>
             prevOrders.map(order =>
                 order.id === orderId ? { ...order, status: newStatus } : order
@@ -134,7 +151,7 @@ export default function AllOrdersPage() {
                                         <TableHead>Customer Name</TableHead>
                                         <TableHead className="hidden md:table-cell">Date</TableHead>
                                         <TableHead className="hidden sm:table-cell text-right">Amount</TableHead>
-                                        <TableHead className="text-center">Status</TableHead>
+                                        <TableHead className="text-center">Status / Action</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>

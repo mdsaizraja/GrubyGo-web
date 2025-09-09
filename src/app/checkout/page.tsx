@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -83,11 +84,10 @@ export default function CheckoutPage() {
                 paymentMethod,
             };
             
-            await createOrder(user!.uid, cartItems, checkoutDetails);
+            const orderId = await createOrder(user!.uid, cartItems, checkoutDetails);
             
-            toast({ title: "Order Placed Successfully!", description: "Thank you for your purchase." });
             clearCart();
-            router.push('/orders');
+            router.push(`/order-status/${orderId}`);
 
         } catch (error) {
             console.error("Error placing order: ", error);
