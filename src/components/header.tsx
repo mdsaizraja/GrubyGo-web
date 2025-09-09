@@ -96,7 +96,7 @@ export default function Header() {
             <MapPin className="h-5 w-5 text-primary mr-2 flex-shrink-0" />
             <div>
               <p className="font-semibold text-primary text-sm leading-tight">Delivery to</p>
-              <p className="text-xs text-muted-foreground leading-tight truncate">
+              <p className="text-xs text-muted-foreground leading-tight truncate flex items-center">
                 {address || 'Select Location'}
                 {renderServiceabilityStatus()}
               </p>
