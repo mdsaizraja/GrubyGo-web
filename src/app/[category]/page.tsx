@@ -122,7 +122,9 @@ export default function CategoryPage() {
                      {allNearbyProducts.length > 0 ? (
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                             {allNearbyProducts.map(product => (
-                                <ProductCard key={product.id} product={product} />
+                                <div key={product.id} className="h-full flex">
+                                    <ProductCard product={product} />
+                                </div>
                             ))}
                         </div>
                     ) : (

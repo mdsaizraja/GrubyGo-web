@@ -95,7 +95,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     alt={product.productName}
                     fill
                     className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
                 />
             </div>
         </CardHeader>
