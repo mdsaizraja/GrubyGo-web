@@ -7,7 +7,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { getOrdersByCustomer, type Order, type OrderStatus } from '@/lib/firestore';
 import { Loader2, ArrowLeft, Package, Calendar, Tag, FileText, CheckCircle, Truck, XCircle, Hourglass, HelpCircle, UserCheck } from 'lucide-react';
-import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -76,7 +75,6 @@ export default function OrdersPage() {
 
     return (
         <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
-            <Header />
             <main className="flex-grow container mx-auto px-4 sm:px-6 py-8">
                 <div className="mb-6">
                     <Link href="/dashboard">
