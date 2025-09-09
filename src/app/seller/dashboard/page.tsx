@@ -569,12 +569,12 @@ function ApprovedSellerDashboard() {
             Here's a summary of your shop's activity.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link href="/seller/orders" passHref>
-            <Button>View All Orders</Button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <Link href="/seller/orders" passHref className="w-full">
+            <Button className="w-full">View All Orders</Button>
           </Link>
-          <Link href="/seller/products/new" passHref>
-            <Button variant="outline">
+          <Link href="/seller/products/new" passHref className="w-full">
+            <Button variant="outline" className="w-full">
               <PackagePlus className="mr-2 h-4 w-4" />
               Add New Product
             </Button>
