@@ -103,14 +103,18 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
 
                     {/* Content Overlay */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 text-white bg-black/70">
-                        <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
-                        <p className="text-sm text-white/90 capitalize truncate">{descriptionText()}</p>
-                        
-                        <div className="flex items-center justify-between mt-3 text-xs font-medium">
-                            <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md">
-                                <Star className="h-3 w-3" />
-                                <span>{seller.rating || 4.2}</span>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
+                                <p className="text-sm text-white/90 capitalize truncate">{descriptionText()}</p>
                             </div>
+                            <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md shrink-0">
+                                <Star className="h-3 w-3" />
+                                <span className="font-medium">{seller.rating || 4.2}</span>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-x-4 mt-3 text-xs font-medium">
                             <div className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
                                 <span>{calculateDeliveryTime()}</span>
