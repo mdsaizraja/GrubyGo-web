@@ -128,6 +128,7 @@ export interface Order {
     shippingAddress: string;
     sellerUid: string; 
     deliveryPartnerId?: string | null;
+    sellerAccepted?: boolean;
 }
 
 export interface ServiceableLocation {
@@ -435,11 +436,36 @@ export const updateOrderStatus = async (orderId: string, status: OrderStatus) =>
 // Assign a delivery partner and update status
 export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: string) => {
     const orderRef = doc(db, 'orders', orderId);
-    await updateDoc(orderRef, {
-        deliveryPartnerId: partnerId,
-        status: 'Processing',
-        updatedAt: serverTimestamp(),
-    });
+    const orderSnap = await getDoc(orderRef);
+    if (orderSnap.exists() && orderSnap.data().sellerAccepted) {
+        await updateDoc(orderRef, {
+            deliveryPartnerId: partnerId,
+            status: 'Processing',
+            updatedAt: serverTimestamp(),
+        });
+    } else {
+        await updateDoc(orderRef, {
+            deliveryPartnerId: partnerId,
+            updatedAt: serverTimestamp(),
+        });
+    }
+};
+
+export const acceptOrderBySeller = async (orderId: string) => {
+    const orderRef = doc(db, 'orders', orderId);
+    const orderSnap = await getDoc(orderRef);
+     if (orderSnap.exists() && orderSnap.data().deliveryPartnerId) {
+        await updateDoc(orderRef, {
+            sellerAccepted: true,
+            status: 'Processing',
+            updatedAt: serverTimestamp(),
+        });
+    } else {
+        await updateDoc(orderRef, {
+            sellerAccepted: true,
+            updatedAt: serverTimestamp(),
+        });
+    }
 };
 
 
@@ -454,8 +480,6 @@ export const createOrder = async (
     throw new Error("Cart is empty");
   }
 
-  // In a real app, you would group items by seller and create one order per seller
-  // For simplicity, we'll assign the whole order to the first seller
   const sellerUid = cartItems[0].product.sellerUid;
   const deliveryFee = 40;
   const platformFee = 5;
@@ -479,10 +503,11 @@ export const createOrder = async (
     customerName: checkoutDetails.customerName,
     items: orderItems,
     totalAmount,
-    status: 'Pending Confirmation',
+    status: 'Awaiting Delivery Partner',
     orderDate: serverTimestamp() as Timestamp,
     shippingAddress: checkoutDetails.shippingAddress,
     sellerUid,
+    sellerAccepted: false,
   };
 
   const docRef = await addDoc(ordersCollection, newOrder);

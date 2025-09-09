@@ -9,8 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { type OrderStatus } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 
-// These are the statuses that mean the waiting period is over.
-const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled', 'Shipped', 'Delivered'];
+const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled'];
 
 export default function WaitingForConfirmationPage() {
     const params = useParams();
@@ -20,28 +19,30 @@ export default function WaitingForConfirmationPage() {
     const { order, loading, error } = useOrder(orderId);
 
     useEffect(() => {
-        // If a hard error occurs fetching the document, inform user and redirect.
         if (error) {
             toast({
                 title: 'Error Loading Order',
-                description: 'Could not find the order you placed. Please check "My Orders".',
+                description: 'There was a problem finding your order. Please check "My Orders" for status.',
                 variant: 'destructive',
             });
             router.push('/dashboard');
             return;
         }
 
-        // If the order is successfully loaded and its status is terminal, redirect to the main status page.
         if (order && terminalStatuses.includes(order.status)) {
             router.replace(`/order-status/${orderId}`);
         }
-        
-        // While loading, or if the order is found but not in a terminal state, this component will continue to render the waiting UI.
-        // No 'else' block is needed because we want to stay on this page by default.
 
     }, [order, error, orderId, router, toast]);
     
-    // The primary waiting UI. This is shown while loading, or while the order is in a non-terminal state.
+    if (loading && !order) {
+        return (
+             <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
+                <Loader2 className="h-12 w-12 animate-spin" />
+             </div>
+        )
+    }
+    
     return (
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
             <Card className="w-full max-w-md shadow-xl text-center">

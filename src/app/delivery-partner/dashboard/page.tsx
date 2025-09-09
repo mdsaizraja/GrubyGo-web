@@ -211,14 +211,12 @@ function ApprovedDashboard() {
     try {
       const orders = await getOrdersByStatus('Awaiting Delivery Partner');
       
-      // Play sound only if new orders have arrived since the last check
       if (!isInitialLoad.current && orders.length > availableOrders.length) {
           audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
       }
 
       setAvailableOrders(orders);
 
-      // Fetch seller info for any new orders
       const newSellerIds = orders
         .map(o => o.sellerUid)
         .filter(id => !sellerInfo[id]);
@@ -252,9 +250,9 @@ function ApprovedDashboard() {
 
   useEffect(() => {
     fetchAvailableOrders();
-    const interval = setInterval(fetchAvailableOrders, 10000); // Poll for new orders every 10 seconds
+    const interval = setInterval(fetchAvailableOrders, 10000); 
     return () => clearInterval(interval);
-  }, []); // Run only once on mount
+  }, []); 
 
   const handleAcceptOrder = async (orderId: string) => {
     if (!user) return;
@@ -262,7 +260,6 @@ function ApprovedDashboard() {
     try {
         await assignDeliveryPartnerToOrder(orderId, user.uid);
         toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-        // Immediately filter out the accepted order from the UI
         setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
     } catch (err) {
         console.error("Failed to accept order:", err);

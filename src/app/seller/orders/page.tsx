@@ -5,7 +5,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { getOrdersBySeller, updateOrderStatus, type Order, type OrderStatus } from '@/lib/firestore';
+import { getOrdersBySeller, acceptOrderBySeller, updateOrderStatus, type Order, type OrderStatus } from '@/lib/firestore';
 import { Loader2, ArrowLeft, Search, Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,10 +17,25 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 
-function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusChange: (orderId: string, newStatus: OrderStatus) => void }) {
+function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusChange: (orderId: string, newStatus: OrderStatus, sellerAccepted?: boolean) => void }) {
     const [isUpdating, setIsUpdating] = useState(false);
     const { toast } = useToast();
 
+    const handleSellerAccept = async () => {
+        setIsUpdating(true);
+        try {
+            await acceptOrderBySeller(order.id);
+            const newStatus = order.deliveryPartnerId ? 'Processing' : order.status;
+            onStatusChange(order.id, newStatus, true);
+            toast({ title: "Success", description: `Order accepted.` });
+        } catch (error) {
+             console.error("Failed to accept order", error);
+            toast({ title: "Error", description: "Failed to accept order.", variant: "destructive" });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+    
     const handleUpdate = async (newStatus: OrderStatus) => {
         setIsUpdating(true);
         try {
@@ -35,10 +50,10 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
         }
     };
     
-    if (order.status === 'Pending Confirmation') {
-        return (
+    if (!order.sellerAccepted) {
+         return (
             <div className="flex gap-2 justify-center">
-                <Button size="sm" variant="default" onClick={() => handleUpdate('Awaiting Delivery Partner')} disabled={isUpdating}>
+                <Button size="sm" variant="default" onClick={handleSellerAccept} disabled={isUpdating}>
                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
                     <span className="ml-2 hidden sm:inline">Accept</span>
                 </Button>
@@ -63,6 +78,7 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
         if (order.status === 'Delivered') badgeVariant = 'default';
         if (order.status === 'Cancelled' || order.status === 'Rejected') badgeVariant = 'destructive';
         if (order.status === 'Awaiting Delivery Partner') return <Badge className="bg-yellow-500">Awaiting Partner</Badge>
+        if (order.status === 'Processing') return <Badge variant="secondary">Processing</Badge>;
         
         return <Badge variant={badgeVariant}>{order.status}</Badge>;
     }
@@ -102,11 +118,16 @@ export default function AllOrdersPage() {
         }
     }, [user, authLoading, router]);
 
-    const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
+    const handleStatusChange = (orderId: string, newStatus: OrderStatus, sellerAccepted?: boolean) => {
         setOrders(prevOrders =>
-            prevOrders.map(order =>
-                order.id === orderId ? { ...order, status: newStatus } : order
-            )
+            prevOrders.map(order => {
+                 if (order.id !== orderId) return order;
+                 const updatedOrder = { ...order, status: newStatus };
+                 if (sellerAccepted) {
+                     updatedOrder.sellerAccepted = true;
+                 }
+                 return updatedOrder;
+            })
         );
     };
 
