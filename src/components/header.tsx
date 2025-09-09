@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Search, User, LogOut, Settings, ShoppingBag, History, CheckCircle2, XCircle } from 'lucide-react';
+import { MapPin, Search, User, LogOut, Settings, History, CheckCircle2, XCircle } from 'lucide-react';
 import Logo from './logo';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -20,7 +20,7 @@ import { useLocation } from '@/hooks/use-location';
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { location, address, requestLocation, isServiceable } = useLocation();
+  const { address, requestLocation, isServiceable } = useLocation();
 
   const renderServiceabilityStatus = () => {
     if (isServiceable === null) return null;
@@ -54,13 +54,6 @@ export default function Header() {
           </div>
           
           <div className="flex items-center gap-2">
-             <div className="md:hidden flex flex-col items-end cursor-pointer" onClick={requestLocation}>
-                  <span className="font-semibold text-primary text-xs">Delivery to</span>
-                  <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
-                    <span className="truncate max-w-32 text-right">{address || 'Select...'}</span>
-                    <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
-                  </div>
-              </div>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full">
@@ -110,7 +103,15 @@ export default function Header() {
           </div>
         </div>
         
-        <div className="flex items-center pb-4">
+        <div className="flex items-center pb-4 gap-4">
+           <div className="md:hidden flex flex-col items-start cursor-pointer -mt-4" onClick={requestLocation}>
+              <span className="font-semibold text-primary text-xs">Delivery to</span>
+              <div className="flex items-center text-xs text-muted-foreground hover:text-foreground">
+                <span className="truncate max-w-32">{address || 'Select...'}</span>
+                <MapPin className="h-3 w-3 ml-1 flex-shrink-0" />
+                {renderServiceabilityStatus()}
+              </div>
+          </div>
           <div className="w-full relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
