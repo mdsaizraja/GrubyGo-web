@@ -133,6 +133,7 @@ export interface Order {
 
 export interface ServiceableLocation {
     id: string;
+    address: string;
     pincode: string;
     createdAt: Timestamp;
 }
@@ -354,16 +355,24 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
     });
 };
 
-// Add a new serviceable location (pincode)
-export const addServiceableLocation = async (pincode: string): Promise<void> => {
+// Add a new serviceable location (address)
+export const addServiceableLocation = async (address: string): Promise<void> => {
     const locationsRef = collection(db, 'serviceable_locations');
-    // Check if pincode already exists
-    const q = query(locationsRef, where("pincode", "==", pincode));
+    const pincodeMatch = address.match(/\b\d{6}\b/);
+    const pincode = pincodeMatch ? pincodeMatch[0] : '';
+    
+    if (!pincode) {
+        throw new Error("Could not extract a 6-digit pincode from the address.");
+    }
+
+    const q = query(locationsRef, where("address", "==", address));
     const querySnapshot = await getDocs(q);
     if (!querySnapshot.empty) {
-        throw new Error(`Pincode ${pincode} already exists.`);
+        throw new Error(`This address already exists.`);
     }
+
     await addDoc(locationsRef, {
+        address: address,
         pincode: pincode,
         createdAt: serverTimestamp(),
     });
@@ -389,3 +398,5 @@ export const isLocationServiceable = async (pincode: string): Promise<boolean> =
     const snapshot = await getDocs(q);
     return !snapshot.empty;
 };
+
+    

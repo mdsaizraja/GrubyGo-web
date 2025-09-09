@@ -33,8 +33,8 @@ export default function AdminDashboardPage() {
   
   const [locations, setLocations] = useState<ServiceableLocation[]>([]);
   const [isLoadingLocations, setIsLoadingLocations] = useState(true);
-  const [newPincode, setNewPincode] = useState('');
-  const [isAddingPincode, setIsAddingPincode] = useState(false);
+  const [newAddress, setNewAddress] = useState('');
+  const [isAddingAddress, setIsAddingAddress] = useState(false);
 
 
   useEffect(() => {
@@ -117,33 +117,33 @@ export default function AdminDashboardPage() {
     }
   };
   
-  const handleAddPincode = async (e: React.FormEvent) => {
+  const handleAddAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPincode || newPincode.length !== 6 || !/^\d+$/.test(newPincode)) {
-        toast({ title: 'Invalid Pincode', description: 'Please enter a valid 6-digit pincode.', variant: 'destructive'});
+    if (!newAddress) {
+        toast({ title: 'Invalid Address', description: 'Please enter an address.', variant: 'destructive'});
         return;
     }
-    setIsAddingPincode(true);
+    setIsAddingAddress(true);
     try {
-        await addServiceableLocation(newPincode);
-        toast({ title: 'Success', description: `Pincode ${newPincode} added.` });
-        setNewPincode('');
+        await addServiceableLocation(newAddress);
+        toast({ title: 'Success', description: `Address added.` });
+        setNewAddress('');
         fetchLocations();
     } catch (error: any) {
-        console.error('Error adding pincode:', error);
-        toast({ title: 'Error', description: error.message || 'Failed to add pincode.', variant: 'destructive' });
+        console.error('Error adding address:', error);
+        toast({ title: 'Error', description: error.message || 'Failed to add address.', variant: 'destructive' });
     } finally {
-        setIsAddingPincode(false);
+        setIsAddingAddress(false);
     }
   };
   
-  const handleDeletePincode = async (id: string) => {
+  const handleDeleteLocation = async (id: string) => {
     try {
         await deleteServiceableLocation(id);
         toast({ title: 'Success', description: `Location removed.` });
         fetchLocations();
     } catch(error) {
-        console.error('Error deleting pincode:', error);
+        console.error('Error deleting location:', error);
         toast({ title: 'Error', description: 'Failed to remove location.', variant: 'destructive' });
     }
   }
@@ -345,20 +345,19 @@ export default function AdminDashboardPage() {
                     <Card>
                     <CardHeader>
                         <CardTitle>Manage Serviceable Areas</CardTitle>
-                        <CardDescription>Add or remove pincodes where your service is available.</CardDescription>
+                        <CardDescription>Add or remove addresses where your service is available.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handleAddPincode} className="flex items-center gap-2 mb-6">
+                        <form onSubmit={handleAddAddress} className="flex items-center gap-2 mb-6">
                             <Input 
-                                placeholder="Enter 6-digit pincode" 
-                                value={newPincode}
-                                onChange={e => setNewPincode(e.target.value)}
-                                maxLength={6}
+                                placeholder="Enter full address" 
+                                value={newAddress}
+                                onChange={e => setNewAddress(e.target.value)}
                                 className="max-w-xs"
                             />
-                            <Button type="submit" disabled={isAddingPincode}>
-                                {isAddingPincode ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
-                                Add Pincode
+                            <Button type="submit" disabled={isAddingAddress}>
+                                {isAddingAddress ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                                Add Address
                             </Button>
                         </form>
                     
@@ -371,7 +370,7 @@ export default function AdminDashboardPage() {
                             <Table>
                             <TableHeader>
                                 <TableRow>
-                                <TableHead>Pincode</TableHead>
+                                <TableHead>Address</TableHead>
                                 <TableHead className="hidden sm:table-cell">Date Added</TableHead>
                                 <TableHead className="text-right">Action</TableHead>
                                 </TableRow>
@@ -379,10 +378,10 @@ export default function AdminDashboardPage() {
                             <TableBody>
                                 {locations.length > 0 ? locations.map((location) => (
                                 <TableRow key={location.id}>
-                                    <TableCell className="font-medium">{location.pincode}</TableCell>
+                                    <TableCell className="font-medium">{location.address}</TableCell>
                                     <TableCell className="hidden sm:table-cell">{location.createdAt ? new Date(location.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                                     <TableCell className="text-right">
-                                        <Button size="sm" variant="destructive" onClick={() => handleDeletePincode(location.id)}>
+                                        <Button size="sm" variant="destructive" onClick={() => handleDeleteLocation(location.id)}>
                                             <Trash2 className="mr-2 h-4 w-4" />
                                             Delete
                                         </Button>
@@ -407,3 +406,6 @@ export default function AdminDashboardPage() {
   );
 }
 
+
+
+    
