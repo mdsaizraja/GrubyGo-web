@@ -113,11 +113,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           ₹{product.price.toFixed(2)}
         </p>
          {availability.available ? (
-            <Button size="icon" className="w-10 h-10 shrink-0 md:w-auto md:px-4 md:h-10 transition-all duration-200 ease-in-out md:group-hover:w-auto">
-                <ShoppingCart className="h-5 w-5 md:mr-0 md:group-hover:mr-2"/>
-                <span className="hidden md:inline-block md:w-0 md:group-hover:w-auto md:opacity-0 md:group-hover:opacity-100 overflow-hidden transition-all duration-200 ease-in-out">
-                    Add
-                </span>
+            <Button size="sm">
+                <ShoppingCart className="mr-2 h-4 w-4"/>
+                Add
             </Button>
          ) : (
             <div className="text-right flex flex-col items-end">
