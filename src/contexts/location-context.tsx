@@ -30,34 +30,42 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   
-  const checkServiceability = useCallback(async (loc: Location | null) => {
-    if (loc?.pincode) {
-      const serviceable = await isLocationServiceable(loc.pincode);
-      setIsServiceable(serviceable);
-       if (!serviceable) {
-          setError("Sorry, we don't deliver to this location yet.");
-      } else {
-          setError(null);
+  // This callback performs the actual check against Firestore
+  const checkServiceability = useCallback(async (pincode: string) => {
+      setLoading(true);
+      try {
+        const serviceable = await isLocationServiceable(pincode);
+        setIsServiceable(serviceable);
+        if (!serviceable) {
+            setError("Sorry, we don't deliver to this location yet.");
+        } else {
+            setError(null);
+        }
+      } catch (e) {
+          console.error("Serviceability check failed", e);
+          setIsServiceable(false);
+          setError("Could not verify serviceability for this location.");
+      } finally {
+          setLoading(false);
       }
-    } else {
-      // If there's a location but no pincode, assume not serviceable
-      if (loc) {
-        setIsServiceable(false);
-        setError("Could not determine pincode for serviceability check.");
-      } else {
-        setIsServiceable(null);
-      }
-    }
   }, []);
 
-  // Effect to check serviceability whenever location changes
+  // This effect triggers the check whenever the location (and its pincode) changes
   useEffect(() => {
-    checkServiceability(location);
+    if (location?.pincode) {
+        checkServiceability(location.pincode);
+    } else {
+        // If we have a location but no pincode, it's not serviceable.
+        // If we have no location at all, serviceability is unknown.
+        setIsServiceable(location ? false : null);
+    }
   }, [location, checkServiceability]);
 
 
   const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
     setLoading(true);
+    // Reset serviceability status while fetching new address
+    setIsServiceable(null);
     try {
       const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
       if (!response.ok) {
@@ -76,13 +84,15 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setAddress('Address not found');
       }
       
-      setLocation(newLocation); // This will trigger the serviceability check effect
+      // Setting location here will trigger the useEffect above to check serviceability
+      setLocation(newLocation); 
       
     } catch (err) {
       console.error('Error fetching address:', err);
       setAddress('Could not retrieve address');
       setError('Could not retrieve address information.');
       setIsServiceable(false);
+      setLocation(null);
     } finally {
         setLoading(false);
     }
@@ -93,12 +103,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setLoading(true);
 
     if (!navigator.geolocation) {
-      setError('Geolocation is not supported by your browser.');
-      toast({
-        title: 'Location Error',
-        description: 'Geolocation is not supported by your browser.',
-        variant: 'destructive',
-      });
+      const errorMsg = 'Geolocation is not supported by your browser.';
+      setError(errorMsg);
+      toast({ title: 'Location Error', description: errorMsg, variant: 'destructive' });
       setLoading(false);
       return;
     }
@@ -110,20 +117,19 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         toast({ title: 'Location Updated', description: 'Your location has been successfully set.' });
       },
       (err) => {
+        let errorMsg = 'An unknown error occurred.';
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            setError('You denied the request for Geolocation.');
+            errorMsg = 'You denied the request for Geolocation.';
             break;
           case err.POSITION_UNAVAILABLE:
-            setError('Location information is unavailable.');
+            errorMsg = 'Location information is unavailable.';
             break;
           case err.TIMEOUT:
-            setError('The request to get user location timed out.');
-            break;
-          default:
-            setError('An unknown error occurred.');
+            errorMsg = 'The request to get user location timed out.';
             break;
         }
+        setError(errorMsg);
         toast({
           title: 'Location Error',
           description: 'Could not get your location. Please allow access in your browser settings.',
@@ -135,7 +141,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, [toast, getAddressFromCoordinates]);
   
   // On initial load, we don't request location automatically.
-  // The UI will prompt the user.
+  // The UI will prompt the user if no location is available.
   useEffect(() => {
     setLoading(false);
   }, [])
