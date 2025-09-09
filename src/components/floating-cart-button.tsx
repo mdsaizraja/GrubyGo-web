@@ -22,7 +22,9 @@ export default function FloatingCartButton() {
     }
   }, [cartCount]);
 
-  if (cartCount === 0 || pathname === '/cart' || pathname === '/checkout') {
+  const isPartnerPage = pathname.startsWith('/admin') || pathname.startsWith('/seller') || pathname.startsWith('/delivery-partner');
+
+  if (cartCount === 0 || pathname === '/cart' || pathname === '/checkout' || isPartnerPage) {
     return null;
   }
 
