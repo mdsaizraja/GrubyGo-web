@@ -81,8 +81,6 @@ export default function CategoryPage() {
   }, [productsBySeller]);
 
 
-  const pageTitle = category ? `${category.charAt(0).toUpperCase() + category.slice(1)}` : 'Products';
-
   if (authLoading || loading || locationLoading) {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
@@ -96,10 +94,6 @@ export default function CategoryPage() {
       <Header />
       <main className="flex-grow">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
-            <div className="mb-6">
-                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight capitalize">{pageTitle}</h1>
-            </div>
-
             <Tabs defaultValue="shops" className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="shops">View by Shop</TabsTrigger>
