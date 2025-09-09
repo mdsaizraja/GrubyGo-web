@@ -27,14 +27,15 @@ const isProductAvailable = (product: FoodProduct, currentTime: Date): { availabl
 
         const endTime = new Date(currentTime);
         endTime.setHours(endHours, endMinutes, 0, 0);
-
-        const isAvailable = currentTime >= startTime && currentTime <= endTime;
         
-        if (isAvailable) {
+        const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+
+        if (currentTime >= startTime && currentTime <= endTime) {
           return { available: true };
+        } else if (currentTime < startTime) {
+           return { available: false, message: `Available at ${formatTime(startTime)}` };
         } else {
-           const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-           return { available: false, message: currentTime < startTime ? `Available at ${formatTime(startTime)}` : `Not available now` };
+           return { available: false, message: `Not available now` };
         }
     }
 
