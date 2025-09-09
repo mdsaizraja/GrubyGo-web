@@ -76,6 +76,7 @@ export interface ProductBase {
 // Grocery Product
 export interface GroceryProduct extends ProductBase {
     category: 'grocery';
+    subcategory: string;
     unitOfMeasure: string; // e.g., gm, kg, piece
 }
 
@@ -101,7 +102,6 @@ export interface FoodProduct extends ProductBase {
 // Pharmacy Product
 export interface PharmacyProduct extends ProductBase {
     category: 'pharmacy';
-    subcategory: string; // e.g., OTC, Prescription
     prescriptionRequired: boolean;
     manufacturer: string;
 }
@@ -175,9 +175,14 @@ export const deleteProduct = async (productId: string) => {
 
 
 // Get products by category for the customer view
-export const getProductsByCategory = async (category: string): Promise<Product[]> => {
+export const getProductsByCategory = async (category: string, subcategory?: string): Promise<Product[]> => {
     const productsCollection = collection(db, 'products');
-    const q = query(productsCollection, where("category", "==", category));
+    let q;
+    if (subcategory) {
+        q = query(productsCollection, where("category", "==", category), where("subcategory", "==", subcategory));
+    } else {
+        q = query(productsCollection, where("category", "==", category));
+    }
     const productSnapshot = await getDocs(q);
     const productList = productSnapshot.docs.map(doc => ({
         id: doc.id,

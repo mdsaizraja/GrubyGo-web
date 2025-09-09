@@ -16,9 +16,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { getProductById, updateProduct, type Product, getSellerData, type SellerData } from '@/lib/firestore';
+import { getProductById, updateProduct, type Product, getSellerData, type SellerData, type GroceryProduct } from '@/lib/firestore';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const baseProductSchema = z.object({
   productName: z.string().min(3, 'Product name is required'),
@@ -27,7 +28,22 @@ const baseProductSchema = z.object({
   shortDescription: z.string().optional(),
 });
 
+const grocerySubcategories = [
+  { name: 'Fresh fruits & vegetables', slug: 'fresh-fruits-vegetables' },
+  { name: 'Milk products', slug: 'milk-products' },
+  { name: 'Snacks & beverages', slug: 'snacks-beverages' },
+  { name: 'Cold drinks & juices', slug: 'cold-drinks-juices' },
+  { name: 'Atta, rice, dal & oil', slug: 'staples' },
+  { name: 'Personal & cleaning', slug: 'personal-cleaning' },
+  { name: 'Baby care', slug: 'baby-care' },
+  { name: 'Pet food', slug: 'pet-food' },
+  { name: 'Puja needs', slug: 'puja-needs' },
+  { name: 'Stationery', slug: 'stationery' },
+  { name: 'Beauty & skincare', slug: 'beauty-skincare' },
+];
+
 const grocerySchema = baseProductSchema.extend({
+  subcategory: z.string().min(1, 'Subcategory is required'),
   unitOfMeasure: z.string().min(1, 'Unit of measure is required'),
 });
 
@@ -120,6 +136,7 @@ export default function EditProductPage() {
       price: 0,
       stockQuantity: undefined,
       shortDescription: '',
+      subcategory: '',
       unitOfMeasure: '',
       brand: '',
       warrantyPeriod: '',
@@ -148,6 +165,7 @@ export default function EditProductPage() {
           };
 
            if ('unitOfMeasure' in product) defaults.unitOfMeasure = product.unitOfMeasure;
+           if (product.category === 'grocery' && 'subcategory' in product) defaults.subcategory = (product as GroceryProduct).subcategory;
            if ('brand' in product) defaults.brand = product.brand;
            if ('warrantyPeriod' in product) defaults.warrantyPeriod = product.warrantyPeriod;
            if ('cuisine' in product) defaults.cuisine = product.cuisine;
@@ -230,19 +248,43 @@ export default function EditProductPage() {
     switch(product.category) {
       case 'grocery':
         return (
-          <FormField
-            control={form.control}
-            name="unitOfMeasure"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Unit of Measure <span className="text-destructive">*</span></FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., kg, gm, piece, pack" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <>
+            <FormField
+                control={form.control}
+                name="subcategory"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a subcategory" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {grocerySubcategories.map(sub => (
+                                    <SelectItem key={sub.slug} value={sub.slug}>{sub.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="unitOfMeasure"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Unit of Measure <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., kg, gm, piece, pack" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          </>
         );
       case 'electronics':
         return (

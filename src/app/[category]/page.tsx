@@ -3,12 +3,11 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getApprovedSellers, type SellerData, type Product, getProductsBySeller } from '@/lib/firestore';
+import { getProductsByCategory, type Product } from '@/lib/firestore';
 import { Loader2 } from 'lucide-react';
 import Header from '@/components/header';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
-import { haversineDistance } from '@/lib/utils';
 import ProductCard from '@/components/product-card';
 
 export default function CategoryPage() {
@@ -19,8 +18,7 @@ export default function CategoryPage() {
   
   const category = Array.isArray(params.category) ? params.category[0] : params.category;
 
-  const [sellers, setSellers] = useState<SellerData[]>([]);
-  const [productsBySeller, setProductsBySeller] = useState<Record<string, Product[]>>({});
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -31,53 +29,20 @@ export default function CategoryPage() {
 
   useEffect(() => {
     if (category) {
+        if (category === 'grocery') {
+            router.replace('/grocery');
+            return;
+        }
       setLoading(true);
-      getApprovedSellers()
-        .then(allSellers => {
-          const categorySellers = allSellers.filter(s => s.category === category);
-          setSellers(categorySellers);
-        })
+      getProductsByCategory(category)
+        .then(setProducts)
         .catch(error => {
-          console.error(`Error fetching ${category} sellers:`, error);
+          console.error(`Error fetching ${category} products:`, error);
         })
         .finally(() => setLoading(false));
     }
-  }, [category]);
+  }, [category, router]);
   
-  const nearbySellers = useMemo(() => {
-    if (!location || !sellers.length) return sellers;
-    
-    return sellers.filter(seller => {
-        if (!seller.latitude || !seller.longitude) return false;
-        const distance = haversineDistance(
-            { latitude: location.latitude, longitude: location.longitude },
-            { latitude: seller.latitude, longitude: seller.longitude }
-        );
-        return distance < 10; // Show sellers within 10 km
-    }).sort((a, b) => {
-         const distanceA = haversineDistance(location, { latitude: a.latitude!, longitude: a.longitude! });
-         const distanceB = haversineDistance(location, { latitude: b.latitude!, longitude: b.longitude! });
-         return distanceA - distanceB;
-    });
-  }, [location, sellers]);
-
-  useEffect(() => {
-    if (nearbySellers.length > 0) {
-      nearbySellers.forEach(seller => {
-        if (!productsBySeller[seller.uid]) {
-          getProductsBySeller(seller.uid).then(products => {
-            setProductsBySeller(prev => ({ ...prev, [seller.uid]: products }));
-          });
-        }
-      });
-    }
-  }, [nearbySellers, productsBySeller]);
-  
-  const allNearbyProducts = useMemo(() => {
-    return Object.values(productsBySeller).flat();
-  }, [productsBySeller]);
-
-
   if (authLoading || loading || locationLoading) {
     return (
       <div className="flex h-screen w-screen items-center justify-center">
@@ -91,17 +56,18 @@ export default function CategoryPage() {
       <Header />
       <main className="flex-grow">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+            <h1 className="text-3xl font-bold tracking-tight mb-8 capitalize">{category}</h1>
             <div className="mt-6">
-                {allNearbyProducts.length > 0 ? (
+                {products.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                        {allNearbyProducts.map(product => (
+                        {products.map(product => (
                            <ProductCard key={product.id} product={product} />
                         ))}
                     </div>
                 ) : (
                     <div className="text-center py-16">
-                        <h2 className="text-xl font-medium">No Nearby Products Found</h2>
-                        <p className="text-muted-foreground mt-2">There are currently no products available in this category near you.</p>
+                        <h2 className="text-xl font-medium">No Products Found</h2>
+                        <p className="text-muted-foreground mt-2">There are currently no products available in this category.</p>
                     </div>
                 )}
             </div>
