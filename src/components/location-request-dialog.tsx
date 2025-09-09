@@ -36,7 +36,7 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
             Enable Location to Continue
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center pt-2">
-            To provide you with the best delivery experience, we need to know where you are. Please allow location access to find shops and services near you.
+            To provide you with the best delivery experience, we need to know where you are. Please allow location access or enter your pincode.
           </AlertDialogDescription>
         </AlertDialogHeader>
         
@@ -61,6 +61,7 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Check Serviceability
             </Button>
+            <Button type="button" variant="link" className="w-full" onClick={requestLocation}>Try again with GPS</Button>
           </form>
         ) : (
           <AlertDialogFooter className="sm:justify-center">

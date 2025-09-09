@@ -34,12 +34,9 @@ export default function Header() {
   
   const getAddressText = () => {
     if (loading) return "Loading location...";
-    if (address) {
-       return `${pincode ? `${pincode}, ` : ''}${address}`;
-    }
-    if (pincode) {
-        return `Pincode: ${pincode}`;
-    }
+    if (address && pincode) return `${address}`;
+    if (address && !pincode) return `${address} (Set Pincode)`;
+    if (pincode) return `Pincode: ${pincode}`;
     return "Select Location";
   }
 
@@ -112,7 +109,9 @@ export default function Header() {
           <div className="flex items-center cursor-pointer" onClick={requestLocation}>
             <MapPin className="h-5 w-5 text-primary mr-2 flex-shrink-0" />
             <div>
-              <p className="font-semibold text-primary text-sm leading-tight">Delivery to</p>
+              <p className="font-semibold text-primary text-sm leading-tight">
+                Delivery to {pincode && ` - ${pincode}`}
+              </p>
               <p className="text-xs text-muted-foreground leading-tight truncate flex items-center">
                 {getAddressText()}
                 {renderServiceabilityStatus()}

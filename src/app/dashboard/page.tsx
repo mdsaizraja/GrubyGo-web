@@ -52,7 +52,7 @@ const banners = [
 
 export default function CustomerDashboardPage() {
   const { user, userType, loading: authLoading } = useAuth();
-  const { location, address, loading: locationLoading, isServiceable } = useLocation();
+  const { pincode, loading: locationLoading, isServiceable } = useLocation();
   const router = useRouter();
 
   const plugin = useRef(
@@ -81,7 +81,7 @@ export default function CustomerDashboardPage() {
 
   return (
     <>
-      <LocationRequestDialog isOpen={!location && !locationLoading} />
+      <LocationRequestDialog isOpen={!pincode && !locationLoading} />
       <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
         <Header />
         <main className="flex-grow">
@@ -95,10 +95,6 @@ export default function CustomerDashboardPage() {
             </div>
           ) : (
             <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-12">
-                <div className="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-md relative mb-6" role="alert">
-                    <strong className="font-bold flex items-center gap-2"><Info className="h-4 w-4"/>Current Address Info:</strong>
-                    <span className="block sm:inline mt-2 sm:mt-0 sm:ml-2">{address ? address : 'No address detected yet.'}</span>
-                </div>
                 <Carousel 
                     plugins={[plugin.current]}
                     className="w-full rounded-lg overflow-hidden shadow-lg"
