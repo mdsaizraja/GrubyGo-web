@@ -87,8 +87,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
-        <CardHeader className="p-0">
+    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full group">
+        <CardHeader className="p-0 border-b">
              <div className="relative aspect-square w-full">
                 <Image
                     src={product.productImage}
@@ -100,28 +100,29 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
         </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <h3 className="font-semibold text-lg truncate" title={product.productName}>
+        <h3 className="font-semibold text-base leading-tight truncate" title={product.productName}>
           {product.productName}
         </h3>
         {getProductSpecifics()}
-        <p className="text-sm text-muted-foreground mt-1 truncate">
+        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
           {product.shortDescription}
         </p>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between items-center mt-auto">
-         <p className="text-xl font-bold">
+      <CardFooter className="p-4 pt-0 flex justify-between items-center">
+         <p className="text-lg font-bold">
           ₹{product.price.toFixed(2)}
         </p>
          {availability.available ? (
-            <Button size="sm">
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Add
+            <Button size="icon" className="w-10 h-10 shrink-0 md:w-auto md:px-4 md:h-10 transition-all duration-200 ease-in-out md:group-hover:w-auto">
+                <ShoppingCart className="h-5 w-5 md:mr-0 md:group-hover:mr-2"/>
+                <span className="hidden md:inline-block md:w-0 md:group-hover:w-auto md:opacity-0 md:group-hover:opacity-100 overflow-hidden transition-all duration-200 ease-in-out">
+                    Add
+                </span>
             </Button>
          ) : (
-            <div className="text-right">
-                <Button size="sm" disabled>
-                    <Clock className="mr-2 h-4 w-4" />
-                    Unavailable
+            <div className="text-right flex flex-col items-end">
+                <Button size="icon" disabled className="shrink-0">
+                    <Clock className="h-5 w-5" />
                 </Button>
                 {availability.message && <p className="text-xs text-muted-foreground mt-1">{availability.message}</p>}
             </div>
