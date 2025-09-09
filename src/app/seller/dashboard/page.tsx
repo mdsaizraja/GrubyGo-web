@@ -10,8 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package, BellDot } from 'lucide-react';
-import { saveSellerData, getSellerData, type SellerData, uploadFile, getProductsBySeller, type Product, getOrdersBySeller, type Order, OrderStatus } from '@/lib/firestore';
+import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package, BellDot, Check, X } from 'lucide-react';
+import { saveSellerData, getSellerData, type SellerData, uploadFile, getProductsBySeller, type Product, getOrdersBySeller, type Order, OrderStatus, acceptOrderBySeller, updateOrderStatus } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Timestamp } from 'firebase/firestore';
+import NewOrderDialog from '@/components/new-order-dialog';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -507,19 +508,14 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
 
 function ApprovedSellerDashboard() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const previousOrderCount = useRef(0);
+  const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
+  
   const isInitialLoad = useRef(true);
-
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-        audioRef.current = new Audio('/notification.mp3');
-    }
-  }, []);
+  const displayedNotifications = useRef(new Set<string>());
 
   const fetchSellerData = async () => {
       if (!user) return;
@@ -533,15 +529,21 @@ function ApprovedSellerDashboard() {
         ]);
 
         const sixtySecondsAgo = Timestamp.now().seconds - 60;
-        const validOrders = orderData.filter(order => {
-            if (order.status === 'Pending Confirmation') {
-                return order.orderDate.seconds > sixtySecondsAgo;
-            }
-            return true;
-        });
+        
+        const newPendingOrders = orderData.filter(order => 
+            order.status === 'Pending Confirmation' &&
+            order.orderDate.seconds > sixtySecondsAgo &&
+            !displayedNotifications.current.has(order.id)
+        );
+
+        if (newPendingOrders.length > 0 && !notificationOrder) {
+            const orderToShow = newPendingOrders[0];
+            setNotificationOrder(orderToShow);
+            displayedNotifications.current.add(orderToShow.id);
+        }
 
         setProducts(productData);
-        setOrders(validOrders);
+        setOrders(orderData);
       } catch (error) {
           console.error("Failed to fetch seller dashboard data:", error);
       } finally {
@@ -555,22 +557,23 @@ function ApprovedSellerDashboard() {
   useEffect(() => {
     if (user) {
       fetchSellerData(); // Initial fetch
-      const interval = setInterval(fetchSellerData, 10000); // Poll every 10 seconds
+      const interval = setInterval(fetchSellerData, 15000); // Poll every 15 seconds
       return () => clearInterval(interval);
     }
   }, [user]);
 
-  useEffect(() => {
-    const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation').length;
-    if (newOrdersCount > previousOrderCount.current && !isInitialLoad.current) {
-        audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
+  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
+    if (action === 'accepted') {
+        setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Awaiting Delivery Partner'} : o));
+    } else if (action === 'rejected') {
+        setOrders(prev => prev.map(o => o.id === orderId ? {...o, status: 'Rejected'} : o));
     }
-    previousOrderCount.current = newOrdersCount;
-  }, [orders]);
+    setNotificationOrder(null);
+  };
 
 
   const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
-  const newOrdersCount = orders.filter(o => o.status === 'Pending Confirmation').length;
+  const newOrdersCount = orders.filter(o => o.status === 'Pending Confirmation' && o.orderDate.seconds > (Timestamp.now().seconds - 60)).length;
 
   
   const summaryCards = [
@@ -605,6 +608,37 @@ function ApprovedSellerDashboard() {
 
   return (
     <div className="w-full space-y-6">
+        <NewOrderDialog 
+            order={notificationOrder}
+            isOpen={!!notificationOrder}
+            onClose={() => setNotificationOrder(null)}
+            onAccept={async (orderId) => {
+                 try {
+                    await acceptOrderBySeller(orderId);
+                    toast({ title: "Success", description: `Order accepted. Waiting for delivery partner.` });
+                    handleOrderAction(orderId, 'accepted');
+                } catch (error) {
+                    toast({ title: "Error", description: "Failed to accept order.", variant: "destructive" });
+                    setNotificationOrder(null);
+                }
+            }}
+            onReject={async (orderId) => {
+                try {
+                    await updateOrderStatus(orderId, 'Rejected');
+                    toast({ title: "Order Rejected", description: `You have rejected order ${notificationOrder?.orderId}.`});
+                    handleOrderAction(orderId, 'rejected');
+                } catch(error) {
+                     toast({ title: "Error", description: "Failed to reject order.", variant: "destructive" });
+                     setNotificationOrder(null);
+                }
+            }}
+            onTimeout={(orderId) => {
+                toast({ title: "Order Expired", description: `Order ${notificationOrder?.orderId} was not accepted in time.`});
+                handleOrderAction(orderId, 'timedOut');
+            }}
+            type="seller"
+        />
+
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Your Dashboard</h2>

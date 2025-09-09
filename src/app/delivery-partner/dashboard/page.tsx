@@ -11,13 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order, getSellerData } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Timestamp } from 'firebase/firestore';
-import OrderAcceptanceTimer from '@/components/order-acceptance-timer';
+import NewOrderDialog from '@/components/new-order-dialog';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -194,17 +194,10 @@ function ApprovedDashboard() {
   const { toast } = useToast();
   const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAccepting, setIsAccepting] = useState<string | null>(null);
+  const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const previousOrderCount = useRef(0);
   const isInitialLoad = useRef(true);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-        audioRef.current = new Audio('/notification.mp3');
-    }
-  }, []);
+  const displayedNotifications = useRef(new Set<string>());
 
   const fetchAvailableOrders = async () => {
     if (isInitialLoad.current) {
@@ -215,6 +208,14 @@ function ApprovedDashboard() {
       
       const sixtySecondsAgo = Timestamp.now().seconds - 60;
       const validOrders = orders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
+
+      if (validOrders.length > 0 && !notificationOrder) {
+        const newOrder = validOrders.find(o => !displayedNotifications.current.has(o.id));
+        if (newOrder) {
+            setNotificationOrder(newOrder);
+            displayedNotifications.current.add(newOrder.id);
+        }
+      }
 
       setAvailableOrders(validOrders);
     } catch(err) {
@@ -229,44 +230,53 @@ function ApprovedDashboard() {
       }
     }
   }
-  
-  useEffect(() => {
-    if (availableOrders.length > previousOrderCount.current && !isInitialLoad.current) {
-        audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
-    }
-    previousOrderCount.current = availableOrders.length;
-  }, [availableOrders]);
 
   useEffect(() => {
     if (user) {
         fetchAvailableOrders();
-        const interval = setInterval(fetchAvailableOrders, 10000); 
+        const interval = setInterval(fetchAvailableOrders, 15000); 
         return () => clearInterval(interval);
     }
   }, [user]); 
 
-  const handleAcceptOrder = async (orderId: string) => {
-    if (!user) return;
-    setIsAccepting(orderId);
-    try {
-        await assignDeliveryPartnerToOrder(orderId, user.uid);
-        toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-        setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-    } catch (err: any) {
-        console.error("Failed to accept order:", err);
-        toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
-    } finally {
-        setIsAccepting(null);
-    }
+  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
+      if (action === 'accepted') {
+          setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
+      } else if (action === 'rejected') {
+          // If rejected, just hide it from this partner for this session
+          displayedNotifications.current.add(orderId);
+      }
+      setNotificationOrder(null);
   };
-
-  const handleRejectOrder = (orderId: string) => {
-    setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-    toast({ title: "Order Rejected", description: "You have rejected this delivery." });
-  }
 
   return (
      <Card className="w-full max-w-6xl shadow-lg">
+       <NewOrderDialog
+            order={notificationOrder}
+            isOpen={!!notificationOrder}
+            onClose={() => setNotificationOrder(null)}
+            onAccept={async (orderId) => {
+                if (!user) return;
+                try {
+                    await assignDeliveryPartnerToOrder(orderId, user.uid);
+                    toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
+                    handleOrderAction(orderId, 'accepted');
+                } catch (err: any) {
+                    toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
+                    setNotificationOrder(null);
+                }
+            }}
+            onReject={(orderId) => {
+                toast({ title: "Order Rejected", description: "You have rejected this delivery." });
+                handleOrderAction(orderId, 'rejected');
+            }}
+            onTimeout={(orderId) => {
+                toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
+                handleOrderAction(orderId, 'timedOut');
+            }}
+            type="delivery-partner"
+        />
+
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle>Available Deliveries</CardTitle>
@@ -295,7 +305,6 @@ function ApprovedDashboard() {
                             <TableHead>Order Details</TableHead>
                             <TableHead>Pickup</TableHead>
                             <TableHead>Drop-off</TableHead>
-                            <TableHead className="text-center">Time Left</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -319,20 +328,13 @@ function ApprovedDashboard() {
                                         <span>{order.shippingAddress}</span>
                                     </div>
                                 </TableCell>
-                                 <TableCell className="text-center">
-                                    <OrderAcceptanceTimer orderDate={order.orderDate} />
-                                </TableCell>
                                 <TableCell className="text-right">
-                                    <div className="flex gap-2 justify-end">
-                                        <Button size="sm" variant="destructive" onClick={() => handleRejectOrder(order.id)} disabled={!!isAccepting}>
-                                           <X className="h-4 w-4" />
-                                            <span className="ml-2 hidden sm:inline">Reject</span>
-                                        </Button>
-                                        <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>
-                                            {isAccepting === order.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
-                                            <span className="ml-2 hidden sm:inline">Accept</span>
-                                        </Button>
-                                    </div>
+                                    <Button size="sm" onClick={() => {
+                                        setNotificationOrder(order);
+                                        displayedNotifications.current.add(order.id);
+                                    }}>
+                                        <span className="ml-2 hidden sm:inline">View Request</span>
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))}
