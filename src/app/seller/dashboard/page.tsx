@@ -512,6 +512,7 @@ function ApprovedSellerDashboard() {
   const [loading, setLoading] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const previousOrderCount = useRef(0);
+  const isInitialLoad = useRef(true);
 
 
   useEffect(() => {
@@ -520,41 +521,48 @@ function ApprovedSellerDashboard() {
     }
   }, []);
 
-  useEffect(() => {
-    if (user) {
-      const fetchAndSetData = async () => {
-        try {
-          const [productData, orderData] = await Promise.all([
-            getProductsBySeller(user.uid),
-            getOrdersBySeller(user.uid)
-          ]);
+  const fetchSellerData = async () => {
+      if (!user) return;
+      if (isInitialLoad.current) {
+        setLoading(true);
+      }
+      try {
+        const [productData, orderData] = await Promise.all([
+          getProductsBySeller(user.uid),
+          getOrdersBySeller(user.uid)
+        ]);
 
-          const sixtySecondsAgo = Timestamp.now().seconds - 60;
-          const validOrders = orderData.filter(order => {
-              if (order.status === 'Pending Confirmation') {
-                  return order.orderDate.seconds > sixtySecondsAgo;
-              }
-              return true;
-          });
+        const sixtySecondsAgo = Timestamp.now().seconds - 60;
+        const validOrders = orderData.filter(order => {
+            if (order.status === 'Pending Confirmation') {
+                return order.orderDate.seconds > sixtySecondsAgo;
+            }
+            return true;
+        });
 
-          setProducts(productData);
-          setOrders(validOrders);
-        } catch (error) {
-            console.error("Failed to fetch seller dashboard data:", error);
-        } finally {
+        setProducts(productData);
+        setOrders(validOrders);
+      } catch (error) {
+          console.error("Failed to fetch seller dashboard data:", error);
+      } finally {
+         if (isInitialLoad.current) {
             setLoading(false);
+            isInitialLoad.current = false;
         }
       }
-      
-      fetchAndSetData();
-      const interval = setInterval(fetchAndSetData, 15000); // Poll for new data every 15 seconds
+  }
+
+  useEffect(() => {
+    if (user) {
+      fetchSellerData(); // Initial fetch
+      const interval = setInterval(fetchSellerData, 15000); // Poll for new data every 15 seconds
       return () => clearInterval(interval);
     }
   }, [user]);
 
   useEffect(() => {
     const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation').length;
-    if (newOrdersCount > previousOrderCount.current) {
+    if (newOrdersCount > previousOrderCount.current && !isInitialLoad.current) {
         audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
     }
     previousOrderCount.current = newOrdersCount;

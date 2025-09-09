@@ -4,14 +4,15 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useOrder } from '@/hooks/use-order';
-import { Loader2, Hourglass, XCircle, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { type OrderStatus } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import CountdownTimer from '@/components/countdown-timer';
 import { Button } from '@/components/ui/button';
 
-const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled', 'Awaiting Delivery Partner'];
+// The final statuses that should trigger a redirect away from this page
+const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled'];
 
 export default function WaitingForConfirmationPage() {
     const params = useParams();
@@ -23,6 +24,7 @@ export default function WaitingForConfirmationPage() {
 
     useEffect(() => {
         if (error) {
+            // This error is from the useOrder hook, e.g., permissions issue
             toast({
                 title: 'Error Loading Order',
                 description: 'There was a problem finding your order. Please check "My Orders" for status.',
@@ -32,12 +34,11 @@ export default function WaitingForConfirmationPage() {
             return;
         }
 
+        // If the order status changes to a terminal state, redirect.
         if (order && terminalStatuses.includes(order.status)) {
              let toastMessage = 'Your order is being processed.';
             if (order.status === 'Rejected' || order.status === 'Cancelled') {
                 toastMessage = `Your order was ${order.status.toLowerCase()}.`;
-            } else if (order.status === 'Awaiting Delivery Partner') {
-                toastMessage = 'Seller has accepted! Waiting for a delivery partner.';
             } else if (order.status === 'Processing') {
                 toastMessage = 'Order confirmed! A delivery partner is on the way.';
             }
@@ -52,7 +53,16 @@ export default function WaitingForConfirmationPage() {
 
     }, [order, error, orderId, router, toast]);
     
-    if (loading && !order) {
+    const handleTimeout = () => {
+        // This is called by the countdown timer when it reaches zero.
+        // We only consider it a timeout if the order status hasn't moved to a terminal state yet.
+        if (!order || !terminalStatuses.includes(order.status)) {
+            setTimedOut(true);
+        }
+    }
+    
+    // Initial loading state while the useOrder hook makes its first attempt
+    if (loading) {
         return (
              <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
                 <Loader2 className="h-12 w-12 animate-spin" />
@@ -60,12 +70,24 @@ export default function WaitingForConfirmationPage() {
         )
     }
 
-    const handleTimeout = () => {
-        if (!order || !terminalStatuses.includes(order.status)) {
-            setTimedOut(true);
-        }
+    // This handles the case where the order is not found after the initial load.
+    // It's a "soft" error because the order might still be replicating. The timer handles the hard timeout.
+     if (!order && !loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
+                <Card className="w-full max-w-md shadow-xl text-center">
+                    <CardHeader>
+                        <CardTitle>Looking for your order...</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                         <Loader2 className="h-12 w-12 animate-spin mx-auto" />
+                         <p className="text-muted-foreground mt-4">This should only take a moment.</p>
+                    </CardContent>
+                </Card>
+            </div>
+        )
     }
-    
+
     return (
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-900 p-4">
             <Card className="w-full max-w-md shadow-xl text-center">
@@ -82,7 +104,7 @@ export default function WaitingForConfirmationPage() {
                     </CardTitle>
                     <CardDescription>
                         {timedOut 
-                        ? "We couldn't confirm your order with a seller and delivery partner in time. Please try placing your order again."
+                        ? "We're sorry, we couldn't find a seller or delivery partner in time. Your order has been cancelled and you have not been charged. Please try again."
                         : "We're waiting for the seller and a delivery partner to accept your request. This may take up to 60 seconds."
                         }
                     </CardDescription>
