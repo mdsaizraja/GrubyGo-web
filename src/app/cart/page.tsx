@@ -5,13 +5,81 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/contexts/cart-context';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, ArrowLeft, Clock, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { useEffect, useState, useMemo } from 'react';
+import { getSellerData, type SellerData, type FoodProduct } from '@/lib/firestore';
+import { useLocation } from '@/hooks/use-location';
+import { haversineDistance } from '@/lib/utils';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, clearCart, totalPrice, cartCount } = useCart();
+  const { location } = useLocation();
+  const [sellerData, setSellerData] = useState<Map<string, SellerData | null>>(new Map());
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSellers = async () => {
+      setIsLoading(true);
+      const uniqueSellerIds = [...new Set(cartItems.map(item => item.product.sellerUid))];
+      const sellerPromises = uniqueSellerIds.map(id => getSellerData(id));
+      
+      try {
+          const results = await Promise.all(sellerPromises);
+          const newSellerData = new Map<string, SellerData | null>();
+          uniqueSellerIds.forEach((id, index) => {
+              newSellerData.set(id, results[index]);
+          });
+          setSellerData(newSellerData);
+      } catch(e) {
+        console.error("Failed to fetch seller data for cart", e);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (cartItems.length > 0) {
+      fetchSellers();
+    } else {
+        setIsLoading(false);
+    }
+  }, [cartItems]);
+
+  const deliveryTimeDetails = useMemo(() => {
+    if (!location || cartItems.length === 0 || sellerData.size === 0) {
+      return { travelTime: 0, makingTime: 0, totalTime: 'N/A' };
+    }
+
+    let maxDistance = 0;
+    cartItems.forEach(item => {
+        const seller = sellerData.get(item.product.sellerUid);
+        if (seller?.latitude && seller?.longitude) {
+            const distance = haversineDistance(location, { latitude: seller.latitude, longitude: seller.longitude });
+            if (distance > maxDistance) {
+                maxDistance = distance;
+            }
+        }
+    });
+
+    const foodItems = cartItems
+        .map(item => item.product)
+        .filter(p => p.category === 'food') as FoodProduct[];
+    
+    const maxMakingTime = foodItems.reduce((max, item) => Math.max(max, item.makingTime || 0), 0);
+    
+    // Assuming an average speed of 20 km/h (3 mins per km) for urban delivery
+    const travelTime = Math.round(maxDistance * 3);
+    
+    const totalTime = travelTime + maxMakingTime;
+
+    return {
+        travelTime,
+        makingTime: maxMakingTime,
+        totalTime: `${totalTime}-${totalTime + 10} min` // Adding a 10-min buffer
+    };
+
+  }, [location, cartItems, sellerData]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -33,7 +101,31 @@ export default function CartPage() {
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <div className="lg:col-span-2">
+                <div className="lg:col-span-2 space-y-6">
+                    {cartItems.length > 0 && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-3">
+                                    <Clock className="h-6 w-6"/>
+                                    Delivery Details
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                { isLoading ? (
+                                    <div className="flex items-center gap-2 text-muted-foreground">
+                                        <Loader2 className="h-4 w-4 animate-spin"/>
+                                        <span>Calculating delivery time...</span>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <p className="font-bold text-lg">Estimated Delivery Time: {deliveryTimeDetails.totalTime}</p>
+                                        <p className="text-sm text-muted-foreground mt-1">Based on your location and items in the cart.</p>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
+
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3">
