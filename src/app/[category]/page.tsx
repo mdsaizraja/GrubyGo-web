@@ -101,58 +101,25 @@ export default function CategoryPage() {
       <Header />
       <main className="flex-grow">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
-            <Tabs defaultValue="shops" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="shops">View by Shop</TabsTrigger>
-                    <TabsTrigger value="products">View by Product</TabsTrigger>
-                </TabsList>
-                <TabsContent value="shops" className="mt-6">
-                    {nearbySellers.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {nearbySellers.map(seller => (
-                                <ShopCard 
-                                    key={seller.uid} 
-                                    seller={seller} 
-                                    products={productsBySeller[seller.uid] || []} 
-                                    distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
-                                />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="text-center py-16">
-                            <h2 className="text-xl font-medium">No Nearby Shops Found</h2>
-                            <p className="text-muted-foreground mt-2">There are currently no shops available in this category near you.</p>
-                        </div>
-                    )}
-                </TabsContent>
-                <TabsContent value="products" className="mt-6">
-                     {allNearbyProducts.length > 0 ? (
-                        <Carousel
-                          opts={{
-                            align: "start",
-                          }}
-                          className="w-full"
-                        >
-                          <CarouselContent>
-                            {allNearbyProducts.map((product) => (
-                              <CarouselItem key={product.id} className="basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
-                                 <div className="p-1 h-full">
-                                    <ProductCard product={product} />
-                                </div>
-                              </CarouselItem>
-                            ))}
-                          </CarouselContent>
-                          <CarouselPrevious />
-                          <CarouselNext />
-                        </Carousel>
-                    ) : (
-                        <div className="text-center py-16">
-                            <h2 className="text-xl font-medium">No Products Found</h2>
-                            <p className="text-muted-foreground mt-2">No products are available from nearby shops in this category.</p>
-                        </div>
-                    )}
-                </TabsContent>
-            </Tabs>
+            <div className="mt-6">
+                {nearbySellers.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {nearbySellers.map(seller => (
+                            <ShopCard 
+                                key={seller.uid} 
+                                seller={seller} 
+                                products={productsBySeller[seller.uid] || []} 
+                                distance={location ? haversineDistance(location, { latitude: seller.latitude!, longitude: seller.longitude! }) : undefined}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16">
+                        <h2 className="text-xl font-medium">No Nearby Shops Found</h2>
+                        <p className="text-muted-foreground mt-2">There are currently no shops available in this category near you.</p>
+                    </div>
+                )}
+            </div>
         </div>
       </main>
     </div>
