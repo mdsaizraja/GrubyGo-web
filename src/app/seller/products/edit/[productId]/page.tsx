@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter, useParams } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { getProductById, updateProduct, type Product, getSellerData, type SellerData } from '@/lib/firestore';
@@ -40,9 +40,17 @@ const electronicsSchema = baseProductSchema.extend({
 const foodSchema = baseProductSchema.extend({
   cuisine: z.string().min(3, 'Cuisine is required'),
   unitOfMeasure: z.string().optional(),
-  availability: z.array(z.string()).refine(value => value.some(item => item), {
-    message: "You have to select at least one availability.",
-  }),
+  availabilityType: z.enum(['always', 'range'], { required_error: "You must select an availability type." }),
+  availabilityStartTime: z.string().optional(),
+  availabilityEndTime: z.string().optional(),
+}).refine(data => {
+    if (data.availabilityType === 'range') {
+        return !!data.availabilityStartTime && !!data.availabilityEndTime;
+    }
+    return true;
+}, {
+    message: "Start and end times are required for time range availability.",
+    path: ["availabilityStartTime"], // You can point to a specific field
 });
 
 const pharmacySchema = baseProductSchema.extend({
@@ -108,7 +116,7 @@ export default function EditProductPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(getSchema()),
-    defaultValues: { // Set sane defaults to prevent uncontrolled to controlled error
+    defaultValues: {
       productName: '',
       price: 0,
       stockQuantity: undefined,
@@ -118,16 +126,22 @@ export default function EditProductPage() {
       brand: '',
       warrantyPeriod: '',
       cuisine: '',
-      availability: [],
+      availabilityType: 'always',
+      availabilityStartTime: '',
+      availabilityEndTime: '',
       prescriptionRequired: false,
       manufacturer: '',
     },
   });
 
+  const availabilityType = useWatch({
+      control: form.control,
+      name: 'availabilityType',
+  });
+
   useEffect(() => {
       if(product) {
-          form.reset({
-              ...product,
+          const defaults = {
               productName: product.productName ?? '',
               price: product.price ?? 0,
               stockQuantity: product.stockQuantity ?? undefined,
@@ -137,10 +151,13 @@ export default function EditProductPage() {
               brand: 'brand' in product ? product.brand : '',
               warrantyPeriod: 'warrantyPeriod' in product ? product.warrantyPeriod : '',
               cuisine: 'cuisine' in product ? product.cuisine : '',
-              availability: 'availability' in product ? product.availability : [],
+              availabilityType: 'availabilityType' in product ? product.availabilityType : 'always',
+              availabilityStartTime: 'availabilityStartTime' in product ? product.availabilityStartTime : '',
+              availabilityEndTime: 'availabilityEndTime' in product ? product.availabilityEndTime : '',
               prescriptionRequired: 'prescriptionRequired' in product ? product.prescriptionRequired : false,
               manufacturer: 'manufacturer' in product ? product.manufacturer : '',
-          });
+          };
+          form.reset(defaults);
       }
   }, [product, form]);
 
@@ -268,48 +285,69 @@ export default function EditProductPage() {
                 />
                  <FormField
                     control={form.control}
-                    name="availability"
+                    name="availabilityType"
                     render={({ field }) => (
-                        <FormItem className="sm:col-span-2">
-                        <FormLabel>Availability <span className="text-destructive">*</span></FormLabel>
-                        <FormDescription>Select when this dish is available.</FormDescription>
-                        <div className="flex flex-wrap gap-4 pt-2">
-                             {['breakfast', 'lunch', 'dinner'].map((item) => (
-                                <FormField
-                                    key={item}
-                                    control={form.control}
-                                    name="availability"
-                                    render={({ field }) => {
-                                    return (
-                                        <FormItem
-                                        key={item}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                        >
-                                        <FormControl>
-                                            <Checkbox
-                                                checked={field.value?.includes(item)}
-                                                onCheckedChange={(checked) => {
-                                                    return checked
-                                                    ? field.onChange([...(field.value || []), item])
-                                                    : field.onChange(
-                                                        field.value?.filter(
-                                                            (value) => value !== item
-                                                        )
-                                                        )
-                                                }}
-                                            />
-                                        </FormControl>
-                                        <FormLabel className="font-normal capitalize">{item}</FormLabel>
-                                        </FormItem>
-                                    )
-                                    }}
-                                />
-                                ))}
-                        </div>
-                        <FormMessage />
+                        <FormItem className="sm:col-span-2 space-y-3">
+                            <FormLabel>Availability <span className="text-destructive">*</span></FormLabel>
+                            <FormControl>
+                                <RadioGroup
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                className="flex flex-col space-y-1"
+                                >
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                    <RadioGroupItem value="always" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                    Always Available
+                                    </FormLabel>
+                                </FormItem>
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                    <RadioGroupItem value="range" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                    Specific Time Range
+                                    </FormLabel>
+                                </FormItem>
+                                </RadioGroup>
+                            </FormControl>
+                            <FormMessage />
                         </FormItem>
                     )}
                 />
+
+                {availabilityType === 'range' && (
+                    <>
+                        <FormField
+                            control={form.control}
+                            name="availabilityStartTime"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Start Time</FormLabel>
+                                    <FormControl>
+                                        <Input type="time" {...field} value={field.value ?? ''} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="availabilityEndTime"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>End Time</FormLabel>
+                                    <FormControl>
+                                        <Input type="time" {...field} value={field.value ?? ''} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </>
+                )}
             </>
         )
       case 'pharmacy':
@@ -352,11 +390,25 @@ export default function EditProductPage() {
                         Check this if a doctor's prescription is mandatory for this item.
                     </FormDescription>
                   </div>
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                   <FormControl>
+                    <RadioGroup
+                      onValueChange={(value) => field.onChange(value === 'true')}
+                      value={String(field.value)}
+                      className="flex space-x-4"
+                    >
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="true" id="r-yes" />
+                        </FormControl>
+                        <FormLabel htmlFor="r-yes" className="font-normal">Yes</FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="false" id="r-no" />
+                        </FormControl>
+                        <FormLabel htmlFor="r-no" className="font-normal">No</FormLabel>
+                      </FormItem>
+                    </RadioGroup>
                   </FormControl>
                 </FormItem>
               )}

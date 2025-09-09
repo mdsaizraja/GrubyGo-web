@@ -2,6 +2,7 @@
 
 
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -95,7 +96,9 @@ export interface FoodProduct extends ProductBase {
     restaurantName: string;
     cuisine: string;
     unitOfMeasure?: string; // e.g., for 1, for 2, 500g
-    availability: ('breakfast' | 'lunch' | 'dinner')[];
+    availabilityType: 'always' | 'range';
+    availabilityStartTime?: string;
+    availabilityEndTime?: string;
 }
 
 // Pharmacy Product
