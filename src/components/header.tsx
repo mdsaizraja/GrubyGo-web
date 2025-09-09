@@ -20,16 +20,27 @@ import { useLocation } from '@/hooks/use-location';
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { address, pincode, requestLocation, isServiceable } = useLocation();
+  const { address, pincode, requestLocation, isServiceable, loading } = useLocation();
 
   const renderServiceabilityStatus = () => {
-    if (isServiceable === null) return null;
+    if (loading || isServiceable === null) return null;
     
     if (isServiceable) {
         return <CheckCircle2 className="h-4 w-4 ml-1.5 text-green-500 flex-shrink-0" />;
     } else {
         return <XCircle className="h-4 w-4 ml-1.5 text-red-500 flex-shrink-0" />;
     }
+  }
+  
+  const getAddressText = () => {
+    if (loading) return "Loading location...";
+    if (address) {
+       return `${pincode ? `${pincode}, ` : ''}${address}`;
+    }
+    if (pincode) {
+        return `Pincode: ${pincode}`;
+    }
+    return "Select Location";
   }
 
   return (
@@ -103,7 +114,7 @@ export default function Header() {
             <div>
               <p className="font-semibold text-primary text-sm leading-tight">Delivery to</p>
               <p className="text-xs text-muted-foreground leading-tight truncate flex items-center">
-                {address ? `${pincode ? `${pincode}, ` : ''}${address}` : 'Select Location'}
+                {getAddressText()}
                 {renderServiceabilityStatus()}
               </p>
             </div>

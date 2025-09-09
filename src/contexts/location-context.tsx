@@ -33,36 +33,29 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
-    const loadInitialData = async () => {
-      setLoading(true);
-      try {
-        const storedPincode = localStorage.getItem('userPincode');
-        if (storedPincode) {
-          const serviceable = await isLocationServiceable(storedPincode);
-          setIsServiceable(serviceable);
-          setPincodeState(storedPincode);
-          
-          const storedLocation = localStorage.getItem('userLocation');
-          if (storedLocation) setLocation(JSON.parse(storedLocation));
-          
-          const storedAddress = localStorage.getItem('userAddress');
-          if (storedAddress) setAddress(storedAddress);
+    const initializeLocation = async () => {
+      const storedPincode = localStorage.getItem('userPincode');
+      
+      if (storedPincode) {
+        setPincodeState(storedPincode);
+        
+        const storedLocation = localStorage.getItem('userLocation');
+        if (storedLocation) setLocation(JSON.parse(storedLocation));
 
+        const storedAddress = localStorage.getItem('userAddress');
+        if (storedAddress) setAddress(storedAddress);
+
+        const serviceable = await isLocationServiceable(storedPincode);
+        setIsServiceable(serviceable);
+        if (!serviceable) {
+            toast({ title: "Service Unavailable", description: "Service is not available for your stored pincode."});
         }
-      } catch (e) {
-        console.error("Failed to initialize location from localStorage", e);
-        // Clear potentially corrupted storage
-        localStorage.removeItem('userPincode');
-        localStorage.removeItem('userLocation');
-        localStorage.removeItem('userAddress');
-        setIsServiceable(false);
-      } finally {
-        setLoading(false);
       }
+      setLoading(false);
     };
 
-    loadInitialData();
-  }, []);
+    initializeLocation();
+  }, [toast]);
 
   const checkServiceability = useCallback(async (pincodeToCheck: string) => {
     try {
@@ -81,7 +74,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       return false;
     }
   }, []);
-  
+
   const setPincode = useCallback(async (newPincode: string) => {
     if (/^\d{6}$/.test(newPincode)) {
         setLoading(true);
@@ -118,6 +111,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       } else {
         setError("Could not determine your pincode automatically. Please enter it manually.");
         setIsServiceable(false);
+        // If we already had a pincode, don't nullify it.
+        if(!pincode) setPincodeState(null);
       }
     } catch (err) {
       console.error('Error fetching address:', err);
@@ -126,7 +121,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [setPincode]);
+  }, [setPincode, pincode]);
 
   const requestLocation = useCallback(() => {
     setLoading(true);
