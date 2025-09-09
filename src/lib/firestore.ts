@@ -259,3 +259,5 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
+
+    

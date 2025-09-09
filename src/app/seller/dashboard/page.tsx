@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { useLocation } from '@/hooks/use-location';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
@@ -533,13 +534,18 @@ function ApprovedSellerDashboard() {
     if (user) {
       const fetchData = async () => {
         setLoading(true);
-        const [productData, orderData] = await Promise.all([
-          getProductsBySeller(user.uid),
-          getOrdersBySeller(user.uid)
-        ]);
-        setProducts(productData);
-        setOrders(orderData);
-        setLoading(false);
+        try {
+          const [productData, orderData] = await Promise.all([
+            getProductsBySeller(user.uid),
+            getOrdersBySeller(user.uid)
+          ]);
+          setProducts(productData);
+          setOrders(orderData);
+        } catch (error) {
+            console.error("Failed to fetch seller dashboard data:", error);
+        } finally {
+            setLoading(false);
+        }
       };
       fetchData();
     }
@@ -739,3 +745,5 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
+
+    
