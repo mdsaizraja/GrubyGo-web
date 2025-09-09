@@ -3,6 +3,7 @@
 
 
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -180,10 +181,6 @@ export const deleteProduct = async (productId: string) => {
 // Get products by category for the customer view
 export const getProductsByCategory = async (category: string): Promise<Product[]> => {
     const productsCollection = collection(db, 'products');
-    // This assumes sellers are approved by an admin first.
-    // We'd need to join with sellers collection to check approvalStatus, which is complex for client-side.
-    // A better approach for production would be a Cloud Function that denormalizes the approval status onto the product.
-    // For now, we'll fetch all and assume an approval process exists.
     const q = query(productsCollection, where("category", "==", category));
     const productSnapshot = await getDocs(q);
     const productList = productSnapshot.docs.map(doc => ({
@@ -267,6 +264,18 @@ export const getSellers = async (): Promise<SellerData[]> => {
     return sellerList;
 };
 
+// Get all approved sellers for the customer view
+export const getApprovedSellers = async (): Promise<SellerData[]> => {
+    const sellersCol = collection(db, 'sellers');
+    const q = query(sellersCol, where("approvalStatus", "==", "approved"));
+    const sellerSnapshot = await getDocs(q);
+    const sellerList = sellerSnapshot.docs.map(doc => ({
+        uid: doc.id,
+        ...doc.data()
+    } as SellerData));
+    return sellerList;
+}
+
 // Update a seller's approval status
 export const updateSellerStatus = async (uid: string, status: 'approved' | 'rejected') => {
     const sellerRef = doc(db, 'sellers', uid);
@@ -313,5 +322,3 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
-
-    

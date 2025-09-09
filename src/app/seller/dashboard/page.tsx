@@ -235,6 +235,8 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
             openingTime,
             closingTime,
             closedDays,
+            latitude: location?.latitude,
+            longitude: location?.longitude,
         };
 
         if (category === 'food') {
