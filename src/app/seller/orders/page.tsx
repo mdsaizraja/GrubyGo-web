@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { Timestamp } from 'firebase/firestore';
+import OrderAcceptanceTimer from '@/components/order-acceptance-timer';
 
 
 function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusChange: (orderId: string, newStatus: OrderStatus, sellerAccepted?: boolean) => void }) {
@@ -51,16 +53,18 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
     
     if (order.status === 'Pending Confirmation') {
          return (
-            <div className="flex gap-2 justify-center">
-                <Button size="sm" variant="default" onClick={handleSellerAccept} disabled={isUpdating}>
-                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
-                    <span className="ml-2 hidden sm:inline">Accept</span>
-                </Button>
-                <Button size="sm" variant="destructive" onClick={() => handleUpdate('Rejected')} disabled={isUpdating}>
-                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <X className="h-4 w-4" />}
-                    <span className="ml-2 hidden sm:inline">Reject</span>
-                </Button>
-            </div>
+            <OrderAcceptanceTimer orderDate={order.orderDate}>
+                <div className="flex gap-2 justify-center">
+                    <Button size="sm" variant="default" onClick={handleSellerAccept} disabled={isUpdating}>
+                        {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
+                        <span className="ml-2 hidden sm:inline">Accept</span>
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleUpdate('Rejected')} disabled={isUpdating}>
+                        {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <X className="h-4 w-4" />}
+                        <span className="ml-2 hidden sm:inline">Reject</span>
+                    </Button>
+                </div>
+            </OrderAcceptanceTimer>
         )
     }
 
@@ -108,8 +112,18 @@ export default function AllOrdersPage() {
     useEffect(() => {
         if (!authLoading && user) {
             setLoading(true);
+            const sixtySecondsAgo = Timestamp.now().seconds - 60;
+
             getOrdersBySeller(user.uid)
-                .then(setOrders)
+                .then(sellerOrders => {
+                    const validOrders = sellerOrders.filter(order => {
+                        if (order.status === 'Pending Confirmation') {
+                            return order.orderDate.seconds > sixtySecondsAgo;
+                        }
+                        return true;
+                    });
+                    setOrders(validOrders);
+                })
                 .catch(err => console.error("Failed to fetch orders:", err))
                 .finally(() => setLoading(false));
         } else if (!authLoading && !user) {

@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Timestamp } from 'firebase/firestore';
+import OrderAcceptanceTimer from '@/components/order-acceptance-timer';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -296,6 +297,7 @@ function ApprovedDashboard() {
                             <TableHead>Order Details</TableHead>
                             <TableHead>Pickup</TableHead>
                             <TableHead>Drop-off</TableHead>
+                            <TableHead className="text-center">Time Left</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -318,6 +320,9 @@ function ApprovedDashboard() {
                                         <MapPin className="h-4 w-4 text-muted-foreground mt-1 shrink-0"/>
                                         <span>{order.shippingAddress}</span>
                                     </div>
+                                </TableCell>
+                                 <TableCell className="text-center">
+                                    <OrderAcceptanceTimer orderDate={order.orderDate} />
                                 </TableCell>
                                 <TableCell className="text-right">
                                     <div className="flex gap-2 justify-end">
