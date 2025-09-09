@@ -196,6 +196,7 @@ function ApprovedDashboard() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isInitialLoad = useRef(true);
+  const previousOrderCount = useRef(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -209,11 +210,6 @@ function ApprovedDashboard() {
     }
     try {
       const orders = await getOrdersByStatus('Awaiting Delivery Partner');
-      
-      if (!isInitialLoad.current && orders.length > availableOrders.length) {
-          audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
-      }
-
       setAvailableOrders(orders);
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
@@ -227,6 +223,13 @@ function ApprovedDashboard() {
       }
     }
   }
+  
+  useEffect(() => {
+    if (availableOrders.length > previousOrderCount.current && !isInitialLoad.current) {
+        audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
+    }
+    previousOrderCount.current = availableOrders.length;
+  }, [availableOrders]);
 
   useEffect(() => {
     fetchAvailableOrders();
@@ -240,10 +243,11 @@ function ApprovedDashboard() {
     try {
         await assignDeliveryPartnerToOrder(orderId, user.uid);
         toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-        setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
-    } catch (err) {
+        // Refetch orders to get the latest list
+        fetchAvailableOrders();
+    } catch (err: any) {
         console.error("Failed to accept order:", err);
-        toast({ title: "Error", description: "Could not accept the order. It may have been taken by another partner.", variant: "destructive" });
+        toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
     } finally {
         setIsAccepting(null);
     }

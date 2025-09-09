@@ -510,6 +510,8 @@ function ApprovedSellerDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const previousOrderCount = useRef(0);
+
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -519,8 +521,7 @@ function ApprovedSellerDashboard() {
 
   useEffect(() => {
     if (user) {
-      const fetchData = async () => {
-        setLoading(true);
+      const fetchAndSetData = async () => {
         try {
           const [productData, orderData] = await Promise.all([
             getProductsBySeller(user.uid),
@@ -533,21 +534,26 @@ function ApprovedSellerDashboard() {
         } finally {
             setLoading(false);
         }
-      };
-      fetchData();
+      }
+      
+      fetchAndSetData();
+      const interval = setInterval(fetchAndSetData, 15000); // Poll for new data every 15 seconds
+      return () => clearInterval(interval);
     }
   }, [user]);
 
-  const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation').length;
-
   useEffect(() => {
-      if (newOrdersCount > 0 && audioRef.current) {
-          audioRef.current.play().catch(e => console.log("Audio play failed:", e));
-      }
-  }, [newOrdersCount]);
+    const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation' || order.status === 'Awaiting Delivery Partner').length;
+    if (newOrdersCount > previousOrderCount.current) {
+        audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
+    }
+    previousOrderCount.current = newOrdersCount;
+  }, [orders]);
 
 
   const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
+  const newOrdersCount = orders.filter(o => o.status === 'Pending Confirmation').length;
+
   
   const summaryCards = [
     { title: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: <DollarSign /> },
