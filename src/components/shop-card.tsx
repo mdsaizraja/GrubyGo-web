@@ -59,8 +59,8 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
         .filter(Boolean); // Filter out any empty/null image URLs
 
     return (
-        <Link href={`/seller/${seller.uid}`} passHref>
-            <Card className="w-full h-56 md:h-64 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 group">
+        <Link href={`/seller/${seller.uid}`} passHref className="group">
+            <Card className="w-full h-56 md:h-64 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out">
                 <div className="relative w-full h-full">
                     {productImages.length > 0 ? (
                         <Carousel
@@ -95,7 +95,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                                 src={`https://picsum.photos/600/400?grayscale&blur=2&random=${seller.uid}`}
                                 alt={`${seller.shopName} placeholder`}
                                 fill
-                                className="object-cover"
+                                className="object-cover group-hover:scale-110 transition-transform duration-500 ease-in-out"
                                 data-ai-hint="restaurant interior"
                             />
                         </div>
