@@ -21,6 +21,18 @@ interface ShopCardProps {
 }
 
 export default function ShopCard({ seller, products, distance }: ShopCardProps) {
+    const descriptionText = () => {
+        switch (seller.category) {
+            case 'food':
+                return seller.cuisineType;
+            case 'grocery':
+                return seller.groceryTypes;
+            case 'electronics':
+                return seller.electronicsTypes;
+            default:
+                return seller.category;
+        }
+    }
 
     return (
         <Card className="w-full overflow-hidden">
@@ -28,7 +40,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
                     <div>
                         <CardTitle className="text-xl">{seller.shopName}</CardTitle>
-                        <CardDescription className="capitalize">{seller.category} - {seller.cuisineType || seller.groceryTypes || seller.electronicsTypes}</CardDescription>
+                        <CardDescription className="capitalize">{descriptionText()}</CardDescription>
                     </div>
                     {distance !== undefined && (
                          <div className="flex items-center text-sm text-muted-foreground shrink-0">
