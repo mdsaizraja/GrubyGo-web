@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order, getSellerData } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
@@ -190,6 +190,7 @@ function ApprovedDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
+  const [sellerInfo, setSellerInfo] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isAccepting, setIsAccepting] = useState<string | null>(null);
 
@@ -208,6 +209,26 @@ function ApprovedDashboard() {
       if (orders.length > availableOrders.length && availableOrders.length > 0 && audioRef.current) {
           audioRef.current.play().catch(e => console.log("Audio play failed:", e));
       }
+
+      // Fetch seller info for new orders
+      const newSellerIds = orders
+        .map(o => o.sellerUid)
+        .filter(id => !sellerInfo[id]);
+      
+      if (newSellerIds.length > 0) {
+          const uniqueNewSellerIds = [...new Set(newSellerIds)];
+          const sellerPromises = uniqueNewSellerIds.map(id => getSellerData(id));
+          const results = await Promise.all(sellerPromises);
+          
+          const newSellerInfo: Record<string, string> = {};
+          results.forEach(seller => {
+              if (seller) {
+                  newSellerInfo[seller.uid] = seller.shopName;
+              }
+          });
+          setSellerInfo(prev => ({...prev, ...newSellerInfo}));
+      }
+
       setAvailableOrders(orders);
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
@@ -266,7 +287,7 @@ function ApprovedDashboard() {
                     <TableHeader>
                         <TableRow>
                             <TableHead>Order ID</TableHead>
-                            <TableHead className="hidden sm:table-cell">Pickup From</TableHead>
+                            <TableHead>Pickup From</TableHead>
                             <TableHead>Deliver To</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                         </TableRow>
@@ -275,7 +296,7 @@ function ApprovedDashboard() {
                         {availableOrders.map(order => (
                             <TableRow key={order.id}>
                                 <TableCell className="font-medium">{order.orderId}</TableCell>
-                                <TableCell className="hidden sm:table-cell">{order.items[0]?.productName.split(' ').slice(0, 3).join(' ')}...</TableCell>
+                                <TableCell>{sellerInfo[order.sellerUid] || 'Loading...'}</TableCell>
                                 <TableCell>{order.shippingAddress}</TableCell>
                                 <TableCell className="text-right">
                                     <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>

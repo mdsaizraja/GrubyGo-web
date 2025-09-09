@@ -8,7 +8,7 @@ import { Loader2, Hourglass } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { type OrderStatus } from '@/lib/firestore';
 
-const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled'];
+const terminalStatuses: OrderStatus[] = ['Processing', 'Rejected', 'Cancelled', 'Shipped', 'Delivered'];
 
 export default function WaitingForConfirmationPage() {
     const params = useParams();
@@ -42,16 +42,16 @@ export default function WaitingForConfirmationPage() {
                     <div className="mx-auto w-fit rounded-full bg-muted p-4 mb-4">
                         <Hourglass className="h-10 w-10 text-yellow-500 animate-spin" />
                     </div>
-                    <CardTitle className="text-2xl">Waiting for Confirmation</CardTitle>
+                    <CardTitle className="text-2xl">Confirming Your Order</CardTitle>
                     <CardDescription>
-                        Your order has been placed. We're waiting for the seller and a delivery partner to accept your order. Please wait, you will be redirected automatically.
+                        Your order has been placed. We're waiting for the seller and a delivery partner to accept your request. Please wait, you will be redirected automatically.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="flex justify-center">
                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                     </div>
-                     <p className="text-xs text-muted-foreground mt-4">Order ID: {orderId}</p>
+                     <p className="text-xs text-muted-foreground mt-4">Order ID: {order?.orderId || orderId}</p>
                 </CardContent>
             </Card>
         </div>
