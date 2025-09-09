@@ -58,7 +58,6 @@ export default function ProductCard({ product }: ProductCardProps) {
         const interval = setInterval(checkAvailability, 60000); // Check every minute
         return () => clearInterval(interval);
     } else {
-        // For non-food items or "always available" items, they are always available.
         setAvailability({ available: true, message: '' });
     }
   }, [product]);
@@ -87,7 +86,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full group">
+    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col group">
         <CardHeader className="p-0 border-b">
              <div className="relative aspect-square w-full">
                 <Image

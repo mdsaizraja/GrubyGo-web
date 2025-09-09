@@ -120,9 +120,9 @@ export default function CategoryPage() {
                 </TabsContent>
                 <TabsContent value="products" className="mt-6">
                      {allNearbyProducts.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        <div className="flex flex-wrap -mx-2">
                             {allNearbyProducts.map(product => (
-                                <div key={product.id} className="h-full flex">
+                                <div key={product.id} className="w-1/2 md:w-1/3 lg:w-1/4 xl:w-1/5 p-2 flex">
                                     <ProductCard product={product} />
                                 </div>
                             ))}
