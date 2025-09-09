@@ -54,7 +54,6 @@ const foodSchema = baseProductSchema.extend({
 });
 
 const pharmacySchema = baseProductSchema.extend({
-  subcategory: z.string().min(3, 'Subcategory is required'),
   prescriptionRequired: z.boolean().default(false),
   manufacturer: z.string().min(3, 'Manufacturer is required'),
 });
@@ -190,6 +189,34 @@ export default function EditProductPage() {
           setIsSubmitting(false);
       }
   };
+  
+  const getPlaceholder = (field: 'productName' | 'shortDescription') => {
+    const placeholders = {
+        electronics: {
+            productName: "e.g., iPhone 15 Pro, Macbook Air M3",
+            shortDescription: "e.g., Latest model with A17 Pro chip..."
+        },
+        food: {
+            productName: "e.g., Chicken Biryani, Paneer Butter Masala",
+            shortDescription: "e.g., Served with raita and salad..."
+        },
+        grocery: {
+            productName: "e.g., Organic Apples, Whole Wheat Bread",
+            shortDescription: "e.g., Freshly picked from the farm..."
+        },
+        pharmacy: {
+            productName: "e.g., Paracetamol 500mg, Vitamin C Tablets",
+            shortDescription: "e.g., Pack of 10 tablets..."
+        },
+        default: {
+            productName: "Enter product name",
+            shortDescription: "Describe your product briefly..."
+        }
+    };
+    const category = product?.category as keyof typeof placeholders | undefined;
+    return category ? placeholders[category][field] : placeholders.default[field];
+  }
+
 
   if (loading || authLoading || !product) {
     return (
@@ -367,19 +394,6 @@ export default function EditProductPage() {
           <>
             <FormField
               control={form.control}
-              name="subcategory"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., OTC, Prescription" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
               name="manufacturer"
               render={({ field }) => (
                 <FormItem>
@@ -458,7 +472,7 @@ export default function EditProductPage() {
                     <FormItem className="sm:col-span-2">
                       <FormLabel>Product Name <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Organic Apples" {...field} />
+                        <Input placeholder={getPlaceholder('productName')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -508,7 +522,7 @@ export default function EditProductPage() {
                     <FormItem className="sm:col-span-2">
                       <FormLabel>Short Description (optional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., Freshly picked from the farm..." {...field} value={field.value ?? ''}/>
+                        <Textarea placeholder={getPlaceholder('shortDescription')} {...field} value={field.value ?? ''}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
