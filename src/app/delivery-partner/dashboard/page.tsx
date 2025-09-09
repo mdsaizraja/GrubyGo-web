@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, Order, updateDeliveryPartnerAvailability, getOrdersByDeliveryPartner, assignDeliveryPartnerToOrder } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, Order, updateDeliveryPartnerAvailability, assignDeliveryPartnerToOrder } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
@@ -214,68 +214,47 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
   useEffect(() => {
     if (!user) return;
 
-    // Listener for orders already assigned to this partner
-    console.log(`[LOG] Setting up listener for assigned orders for partner: ${user.uid}`);
+    setIsLoading(true);
+
     const assignedOrdersQuery = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
     const assignedUnsub = onSnapshot(assignedOrdersQuery, (snapshot) => {
         const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-        console.log(`[LOG] Assigned orders listener got ${myOrders.length} orders.`);
         setAssignedOrders(myOrders);
-        setIsLoading(false); // Initial load is done
+        setIsLoading(false);
     }, (error) => {
-        console.error("[ERROR] Error listening to assigned orders:", error);
+        console.error("Error listening to assigned orders:", error);
         toast({ title: "Error", description: "Could not fetch your assigned deliveries.", variant: "destructive" });
         setIsLoading(false);
     });
 
-    return () => {
-        console.log("[LOG] Cleaning up assigned orders listener.");
-        assignedUnsub();
-    };
-  }, [user, toast]);
-  
-  useEffect(() => {
-    if (!user || partnerData.availability === 'offline') {
-        console.log(`[LOG] Partner is offline or no user. Not listening for available orders.`);
-        return () => {};
-    }
+    let availableUnsub = () => {};
 
-    // Listener for NEW available orders in the partner's pincode
-    console.log(`[LOG] Setting up listener for AVAILABLE orders in pincode: ${partnerData.pincode}`);
-    const availableOrdersQuery = query(
-      collection(db, 'orders'),
-      where('pincode', '==', partnerData.pincode),
-      where('status', '==', 'Awaiting Delivery Partner')
-    );
-    
-    const availableUnsub = onSnapshot(availableOrdersQuery, (snapshot) => {
-        console.log(`[LOG] Available orders listener received ${snapshot.docs.length} potential orders.`);
-        const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-        console.log('[LOG] All available orders in pincode:', availableOrders.map(o => ({id: o.orderId, status: o.status})));
-
-        const newOrder = availableOrders.find(order => 
-            !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
+    if (partnerData.availability === 'online') {
+        const availableOrdersQuery = query(
+            collection(db, 'orders'),
+            where('pincode', '==', partnerData.pincode),
+            where('status', '==', 'Awaiting Delivery Partner')
         );
+        
+        availableUnsub = onSnapshot(availableOrdersQuery, (snapshot) => {
+            const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+            
+            const newOrder = availableOrders.find(order => 
+                !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
+            );
 
-        if (newOrder) {
-            console.log(`[LOG] Found a new order for notification: ${newOrder.orderId}`);
-            if (!notificationOrder) { // Prevents replacing an existing notification
-                 console.log(`[LOG] Displaying notification for order: ${newOrder.orderId}`);
+            if (newOrder && !notificationOrder) { // Only show notification if one isn't already active
                  setNotificationOrder(newOrder);
                  displayedNotifications.current.add(newOrder.id);
-            } else {
-                 console.log(`[LOG] Notification already open, skipping new order ${newOrder.orderId}`);
             }
-        } else {
-            console.log("[LOG] No new orders to notify.");
-        }
-    }, (error) => {
-        console.error("[ERROR] Error listening to available orders:", error);
-        toast({ title: "Error", description: "Could not listen for new delivery requests.", variant: "destructive" });
-    });
+        }, (error) => {
+            console.error("Error listening to available orders:", error);
+            toast({ title: "Error", description: "Could not listen for new delivery requests.", variant: "destructive" });
+        });
+    }
 
     return () => {
-        console.log("[LOG] Cleaning up available orders listener.");
+        assignedUnsub();
         availableUnsub();
     };
 
@@ -484,3 +463,4 @@ export default function DeliveryPartnerDashboardPage() {
     </div>
   );
 }
+
