@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ShoppingBag } from 'lucide-react';
 import { useCart } from '@/contexts/cart-context';
 import { Badge } from './ui/badge';
@@ -10,6 +11,7 @@ import { useEffect, useState } from 'react';
 
 export default function FloatingCartButton() {
   const { cartCount } = useCart();
+  const pathname = usePathname();
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function FloatingCartButton() {
     }
   }, [cartCount]);
 
-  if (cartCount === 0) {
+  if (cartCount === 0 || pathname === '/cart') {
     return null;
   }
 
