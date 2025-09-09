@@ -180,6 +180,13 @@ export default function NewProductPage() {
               default:
                 throw new Error("Invalid seller category");
           }
+          
+          // Remove undefined values to prevent Firestore errors
+          Object.keys(productData).forEach(key => {
+            if (productData[key] === undefined) {
+              delete productData[key];
+            }
+          });
 
           await saveProduct(productData);
 

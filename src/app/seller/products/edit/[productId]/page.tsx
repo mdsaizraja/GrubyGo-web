@@ -173,6 +173,15 @@ export default function EditProductPage() {
 
       try {
           const dataToUpdate: Partial<Product> = { ...values };
+          
+          // Remove undefined values to prevent Firestore errors
+          Object.keys(dataToUpdate).forEach(key => {
+            const typedKey = key as keyof typeof dataToUpdate;
+            if (dataToUpdate[typedKey] === undefined) {
+              delete dataToUpdate[typedKey];
+            }
+          });
+
           await updateProduct(product.id, dataToUpdate);
           toast({ title: 'Success', description: 'Product updated successfully!' });
           router.push('/seller/products');
