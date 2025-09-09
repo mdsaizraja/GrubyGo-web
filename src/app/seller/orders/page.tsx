@@ -25,9 +25,8 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
         setIsUpdating(true);
         try {
             await acceptOrderBySeller(order.id);
-            const newStatus = order.deliveryPartnerId ? 'Processing' : order.status;
-            onStatusChange(order.id, newStatus, true);
-            toast({ title: "Success", description: `Order accepted.` });
+            onStatusChange(order.id, 'Awaiting Delivery Partner', true);
+            toast({ title: "Success", description: `Order accepted. Waiting for delivery partner.` });
         } catch (error) {
              console.error("Failed to accept order", error);
             toast({ title: "Error", description: "Failed to accept order.", variant: "destructive" });
@@ -50,7 +49,7 @@ function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusC
         }
     };
     
-    if (!order.sellerAccepted) {
+    if (order.status === 'Pending Confirmation') {
          return (
             <div className="flex gap-2 justify-center">
                 <Button size="sm" variant="default" onClick={handleSellerAccept} disabled={isUpdating}>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X } from 'lucide-react';
+import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order, getSellerData } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
@@ -191,7 +191,6 @@ function ApprovedDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
-  const [sellerInfo, setSellerInfo] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isAccepting, setIsAccepting] = useState<string | null>(null);
 
@@ -216,25 +215,6 @@ function ApprovedDashboard() {
       }
 
       setAvailableOrders(orders);
-
-      const newSellerIds = orders
-        .map(o => o.sellerUid)
-        .filter(id => !sellerInfo[id]);
-      
-      if (newSellerIds.length > 0) {
-          const uniqueNewSellerIds = [...new Set(newSellerIds)];
-          const sellerPromises = uniqueNewSellerIds.map(id => getSellerData(id));
-          const results = await Promise.all(sellerPromises);
-          
-          const newSellerInfo: Record<string, string> = {};
-          results.forEach(seller => {
-              if (seller) {
-                  newSellerInfo[seller.uid] = seller.shopName;
-              }
-          });
-          setSellerInfo(prev => ({...prev, ...newSellerInfo}));
-      }
-
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
       if (isInitialLoad.current) {
@@ -270,7 +250,7 @@ function ApprovedDashboard() {
   };
 
   return (
-     <Card className="w-full max-w-4xl shadow-lg">
+     <Card className="w-full max-w-6xl shadow-lg">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle>Available Deliveries</CardTitle>
@@ -296,18 +276,32 @@ function ApprovedDashboard() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Order ID</TableHead>
-                            <TableHead>Pickup From</TableHead>
-                            <TableHead>Deliver To</TableHead>
+                            <TableHead>Order Details</TableHead>
+                            <TableHead>Pickup</TableHead>
+                            <TableHead>Drop-off</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {availableOrders.map(order => (
                             <TableRow key={order.id}>
-                                <TableCell className="font-medium">{order.orderId}</TableCell>
-                                <TableCell>{sellerInfo[order.sellerUid] || 'Loading...'}</TableCell>
-                                <TableCell>{order.shippingAddress}</TableCell>
+                                <TableCell>
+                                  <p className="font-bold">{order.orderId}</p>
+                                  <p className="text-sm text-muted-foreground">{order.customerName}</p>
+                                  <p className="text-sm text-muted-foreground">{order.customerPhone}</p>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-start gap-2">
+                                    <MapPin className="h-4 w-4 text-muted-foreground mt-1 shrink-0"/>
+                                    <span>{order.pickupAddress}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex items-start gap-2">
+                                        <MapPin className="h-4 w-4 text-muted-foreground mt-1 shrink-0"/>
+                                        <span>{order.shippingAddress}</span>
+                                    </div>
+                                </TableCell>
                                 <TableCell className="text-right">
                                     <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>
                                         {isAccepting === order.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
@@ -382,7 +376,7 @@ export default function DeliveryPartnerDashboardPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-4xl flex flex-col items-center">
+      <div className="w-full max-w-6xl flex flex-col items-center">
         <Card className="w-full shadow-lg mb-8 bg-card">
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>

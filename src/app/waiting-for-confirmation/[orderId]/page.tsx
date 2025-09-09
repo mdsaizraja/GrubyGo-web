@@ -59,7 +59,7 @@ export default function WaitingForConfirmationPage() {
                     <div className="flex justify-center">
                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                     </div>
-                     <p className="text-xs text-muted-foreground mt-4">Order ID: {order?.orderId || orderId}</p>
+                     <p className="text-xs text-muted-foreground mt-4">Order ID: {order?.orderId || 'Loading...'}</p>
                 </CardContent>
             </Card>
         </div>

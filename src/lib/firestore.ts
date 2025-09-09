@@ -121,11 +121,13 @@ export interface Order {
     orderId: string;
     customerId: string;
     customerName: string;
+    customerPhone: string;
     items: OrderItem[];
     totalAmount: number;
     status: OrderStatus;
     orderDate: Timestamp;
-    shippingAddress: string;
+    shippingAddress: string; // Drop location
+    pickupAddress: string; // Pickup location
     sellerUid: string; 
     deliveryPartnerId?: string | null;
     sellerAccepted?: boolean;
@@ -444,28 +446,17 @@ export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: s
             updatedAt: serverTimestamp(),
         });
     } else {
-        await updateDoc(orderRef, {
-            deliveryPartnerId: partnerId,
-            updatedAt: serverTimestamp(),
-        });
+         throw new Error("Seller has not accepted the order yet.");
     }
 };
 
 export const acceptOrderBySeller = async (orderId: string) => {
     const orderRef = doc(db, 'orders', orderId);
-    const orderSnap = await getDoc(orderRef);
-     if (orderSnap.exists() && orderSnap.data().deliveryPartnerId) {
-        await updateDoc(orderRef, {
-            sellerAccepted: true,
-            status: 'Processing',
-            updatedAt: serverTimestamp(),
-        });
-    } else {
-        await updateDoc(orderRef, {
-            sellerAccepted: true,
-            updatedAt: serverTimestamp(),
-        });
-    }
+    await updateDoc(orderRef, {
+        sellerAccepted: true,
+        status: 'Awaiting Delivery Partner',
+        updatedAt: serverTimestamp(),
+    });
 };
 
 
@@ -481,6 +472,11 @@ export const createOrder = async (
   }
 
   const sellerUid = cartItems[0].product.sellerUid;
+  const sellerData = await getSellerData(sellerUid);
+  if (!sellerData) {
+      throw new Error("Could not find seller information for this order.");
+  }
+
   const deliveryFee = 40;
   const platformFee = 5;
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -501,11 +497,13 @@ export const createOrder = async (
     orderId,
     customerId,
     customerName: checkoutDetails.customerName,
+    customerPhone: checkoutDetails.customerPhone,
     items: orderItems,
     totalAmount,
-    status: 'Awaiting Delivery Partner',
+    status: 'Pending Confirmation',
     orderDate: serverTimestamp() as Timestamp,
     shippingAddress: checkoutDetails.shippingAddress,
+    pickupAddress: sellerData.address,
     sellerUid,
     sellerAccepted: false,
   };
