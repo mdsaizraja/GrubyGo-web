@@ -11,6 +11,8 @@ import {
 import { MapPin, Star, Clock } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRef } from 'react';
+import Autoplay from 'embla-carousel-autoplay';
 
 interface ShopCardProps {
     seller: SellerData;
@@ -19,6 +21,10 @@ interface ShopCardProps {
 }
 
 export default function ShopCard({ seller, products, distance }: ShopCardProps) {
+    const plugin = useRef(
+      Autoplay({ delay: 2000, stopOnInteraction: true, playOnInit: false })
+    )
+
     const descriptionText = () => {
         switch (seller.category) {
             case 'food':
@@ -56,6 +62,15 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
     const productImages = products
         .map(p => p.productImage)
         .filter(Boolean); // Filter out any empty/null image URLs
+        
+    const handleMouseEnter = () => {
+        plugin.current.play();
+    }
+    
+    const handleMouseLeave = () => {
+        plugin.current.stop();
+        plugin.current.reset();
+    }
 
     return (
         <Link href={`/seller/${seller.uid}`} passHref className="group">
@@ -65,6 +80,9 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                         <Carousel
                             className="w-full h-full"
                             opts={{ loop: true }}
+                            plugins={[plugin.current]}
+                            onMouseEnter={handleMouseEnter}
+                            onMouseLeave={handleMouseLeave}
                         >
                             <CarouselContent>
                                 {productImages.map((src, index) => (
