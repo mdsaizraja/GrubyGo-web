@@ -55,6 +55,7 @@ export interface DeliveryPartnerData {
     phoneNumber: string;
     email: string;
     address: string;
+    pincode: string;
     aadhaarCardUrl: string;
     drivingLicenseUrl: string;
     approvalStatus: 'pending' | 'approved' | 'rejected';
@@ -128,6 +129,7 @@ export interface Order {
     orderDate: Timestamp;
     shippingAddress: string; // Drop location
     pickupAddress: string; // Pickup location
+    pincode: string; // Pincode of the shipping address
     sellerUid: string; 
     deliveryPartnerId?: string | null;
     sellerAccepted?: boolean;
@@ -384,14 +386,15 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
     return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
-// Get orders by status (for delivery partners)
-export const getOrdersByStatus = async (status: OrderStatus): Promise<Order[]> => {
+// Get orders by status and pincode (for delivery partners)
+export const getOrdersByStatus = async (status: OrderStatus, pincode: string): Promise<Order[]> => {
     const ordersCollection = collection(db, 'orders');
-    const q = query(ordersCollection, where("status", "==", status));
+    const q = query(ordersCollection, where("status", "==", status), where("pincode", "==", pincode));
     const orderSnapshot = await getDocs(q);
     const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
     return orderList.sort((a, b) => a.orderDate.seconds - b.orderDate.seconds);
 };
+
 
 // Get orders for a specific delivery partner
 export const getOrdersByDeliveryPartner = async (partnerId: string): Promise<Order[]> => {
@@ -446,7 +449,7 @@ export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: s
             updatedAt: serverTimestamp(),
         });
     } else {
-         throw new Error("Order is not ready for a delivery partner yet.");
+         throw new Error("Order has already been assigned or is not ready for a delivery partner.");
     }
 };
 
@@ -477,6 +480,14 @@ export const createOrder = async (
       throw new Error("Could not find seller information for this order.");
   }
 
+  // Extract pincode from the shipping address
+  const pincodeMatch = checkoutDetails.shippingAddress.match(/\b\d{6}\b/);
+  if (!pincodeMatch) {
+      throw new Error("Could not determine pincode from shipping address.");
+  }
+  const pincode = pincodeMatch[0];
+
+
   const deliveryFee = 40;
   const platformFee = 5;
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -503,6 +514,7 @@ export const createOrder = async (
     status: 'Pending Confirmation',
     orderDate: serverTimestamp() as Timestamp,
     shippingAddress: checkoutDetails.shippingAddress,
+    pincode,
     pickupAddress: sellerData.address,
     sellerUid,
     sellerAccepted: false,

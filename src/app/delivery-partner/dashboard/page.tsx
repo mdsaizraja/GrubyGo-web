@@ -38,6 +38,7 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
   const [age, setAge] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [formAddress, setFormAddress] = useState('');
+  const [pincode, setPincode] = useState('');
   const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
   const [dlFile, setDlFile] = useState<File | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -48,6 +49,7 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
       'Age': age,
       'Phone Number': phoneNumber,
       'Address': formAddress,
+      'Pincode': pincode,
       'Aadhaar Card': aadhaarFile,
       'Driving License': dlFile,
     };
@@ -65,6 +67,10 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
     if (Number(age) < 18) {
       toast({title: "Invalid Age", description: "You must be at least 18 years old.", variant: "destructive"});
       return false;
+    }
+     if (!/^\d{6}$/.test(pincode)) {
+        toast({ title: 'Invalid Pincode', description: 'Please enter a valid 6-digit pincode.', variant: 'destructive'});
+        return false;
     }
     if (!termsAccepted) {
       toast({ title: 'Acceptance Required', description: 'You must accept the terms and conditions.', variant: 'destructive' });
@@ -90,6 +96,7 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
             phoneNumber: `+91${phoneNumber}`,
             email: user.email!,
             address: formAddress,
+            pincode,
             aadhaarCardUrl: aadhaarUrl,
             drivingLicenseUrl: dlUrl,
             termsAccepted,
@@ -125,7 +132,7 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
                 <Label htmlFor="age">Age</Label>
                 <Input id="age" type="number" value={age} onChange={e => setAge(e.target.value)} required />
             </div>
-            <div className="space-y-2 sm:col-span-2">
+            <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="flex items-center rounded-md border border-input focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
                 <Phone className="h-4 w-4 text-muted-foreground mx-3" />
@@ -145,6 +152,10 @@ function OnboardingForm({ user, onSave }: { user: any, onSave: () => void }) {
                   maxLength={10}
                 />
               </div>
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="pincode">Serviceable Pincode</Label>
+                <Input id="pincode" value={pincode} onChange={e => setPincode(e.target.value.replace(/\D/g, ''))} maxLength={6} required />
             </div>
             <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="address">Full Address</Label>
@@ -189,7 +200,7 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
   )
 }
 
-function ApprovedDashboard() {
+function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
@@ -204,7 +215,7 @@ function ApprovedDashboard() {
         setIsLoading(true);
     }
     try {
-      const orders = await getOrdersByStatus('Awaiting Delivery Partner');
+      const orders = await getOrdersByStatus('Awaiting Delivery Partner', partnerData.pincode);
       
       const sixtySecondsAgo = Timestamp.now().seconds - 60;
       const validOrders = orders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
@@ -298,7 +309,7 @@ function ApprovedDashboard() {
              <div className="text-center py-12">
                 <Bike className="mx-auto h-12 w-12 text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-medium">No deliveries available</h3>
-                <p className="text-muted-foreground mt-2 text-sm">Check back soon for new delivery requests.</p>
+                <p className="text-muted-foreground mt-2 text-sm">Check back soon for new delivery requests in your area ({partnerData.pincode}).</p>
             </div>
           ) : (
              <div className="overflow-x-auto">
@@ -387,7 +398,7 @@ export default function DeliveryPartnerDashboardPage() {
     }
      switch (partnerData.approvalStatus) {
       case 'approved':
-        return <ApprovedDashboard />;
+        return <ApprovedDashboard partnerData={partnerData} />;
       case 'pending':
         return <StatusCard status="pending" message="Your application is under review. We'll notify you soon." />;
       case 'rejected':
