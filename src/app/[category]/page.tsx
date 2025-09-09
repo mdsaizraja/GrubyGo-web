@@ -13,6 +13,13 @@ import { haversineDistance } from '@/lib/utils';
 import ShopCard from '@/components/shop-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProductCard from '@/components/product-card';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 export default function CategoryPage() {
   const params = useParams();
@@ -120,11 +127,24 @@ export default function CategoryPage() {
                 </TabsContent>
                 <TabsContent value="products" className="mt-6">
                      {allNearbyProducts.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                            {allNearbyProducts.map(product => (
-                                <ProductCard key={product.id} product={product} />
+                        <Carousel
+                          opts={{
+                            align: "start",
+                          }}
+                          className="w-full"
+                        >
+                          <CarouselContent>
+                            {allNearbyProducts.map((product) => (
+                              <CarouselItem key={product.id} className="basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+                                 <div className="p-1 h-full">
+                                    <ProductCard product={product} />
+                                </div>
+                              </CarouselItem>
                             ))}
-                        </div>
+                          </CarouselContent>
+                          <CarouselPrevious />
+                          <CarouselNext />
+                        </Carousel>
                     ) : (
                         <div className="text-center py-16">
                             <h2 className="text-xl font-medium">No Products Found</h2>

@@ -111,7 +111,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {getProductSpecifics()}
         </div>
         <div className="mt-4 flex justify-between items-center">
-          <p className="text-base md:text-lg font-bold">
+          <p className="font-bold text-sm md:text-base">
             ₹{formatPrice(product.price)}
           </p>
           {availability.available ? (
