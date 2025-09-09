@@ -107,23 +107,22 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                             <div>
                                 <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
                                 <p className="text-sm text-white/90 capitalize truncate">{descriptionText()}</p>
+                                 {distance !== undefined && (
+                                    <div className="flex items-center gap-1 text-xs mt-3">
+                                        <MapPin className="h-3 w-3" />
+                                        <span>{distance.toFixed(1)} km</span>
+                                    </div>
+                                )}
                             </div>
-                            <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md shrink-0">
-                                <Star className="h-3 w-3" />
-                                <span className="font-medium">{seller.rating || 4.2}</span>
-                            </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between mt-3 text-xs font-medium">
-                           {distance !== undefined && (
-                                <div className="flex items-center gap-1">
-                                    <MapPin className="h-3 w-3" />
-                                    <span>{distance.toFixed(1)} km</span>
+                            <div className="flex flex-col items-end gap-2 shrink-0">
+                                <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md">
+                                    <Star className="h-3 w-3" />
+                                    <span className="font-medium">{seller.rating || 4.2}</span>
                                 </div>
-                           )}
-                           <div className="flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                <span>{calculateDeliveryTime()}</span>
+                                <div className="flex items-center gap-1 text-xs font-medium">
+                                    <Clock className="h-3 w-3" />
+                                    <span>{calculateDeliveryTime()}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
