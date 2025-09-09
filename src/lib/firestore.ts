@@ -1,6 +1,7 @@
 
 
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -15,6 +16,8 @@ export interface SellerData {
   address: string;
   approvalStatus: 'pending' | 'approved' | 'rejected';
   submittedAt: Timestamp;
+  latitude?: number;
+  longitude?: number;
 
   // Category specific fields
   cuisineType?: string;
@@ -307,3 +310,5 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
         approvalStatus: status
     });
 };
+
+    

@@ -25,7 +25,7 @@ const baseProductSchema = z.object({
   productName: z.string().min(3, 'Product name is required'),
   price: z.coerce.number().min(0, 'Price must be a positive number'),
   productImage: z.any().refine(file => file instanceof File, 'Product image is required'),
-  stockQuantity: z.coerce.number().optional(),
+  stockQuantity: z.coerce.number().min(0, "Stock can't be negative").optional(),
   shortDescription: z.string().optional(),
 });
 
@@ -413,7 +413,7 @@ export default function NewProductPage() {
                     <FormItem>
                       <FormLabel>Price (INR) <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 150" {...field} />
+                        <Input type="number" min="0" placeholder="e.g., 150" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -443,7 +443,7 @@ export default function NewProductPage() {
                     <FormItem>
                       <FormLabel>Stock Quantity (optional)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 100" {...field} value={field.value ?? ''} />
+                        <Input type="number" min="0" placeholder="e.g., 100" {...field} value={field.value ?? ''} />
                       </FormControl>
                        <FormDescription>Leave blank if you don't track inventory.</FormDescription>
                       <FormMessage />
@@ -479,3 +479,5 @@ export default function NewProductPage() {
     </div>
   );
 }
+
+    
