@@ -4,6 +4,7 @@
 import { createContext, useState, useEffect, ReactNode, useCallback, useContext } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { isLocationServiceable } from '@/lib/firestore';
+import { pincodeLookup } from '@/ai/flows/pincode-lookup';
 
 interface Location {
   latitude: number;
@@ -101,31 +102,36 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         try {
             toast({ title: 'Fetching Location...', description: 'Determining your address and pincode.'});
             
-            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-            const data = await response.json();
-
-            if (data.address && data.address.postcode) {
-                const fetchedPincode = data.address.postcode.replace(/\s/g, '');
-                 const fetchedAddress = data.display_name;
-
-                if (/^\d{6}$/.test(fetchedPincode)) {
-                    setAddress(fetchedAddress);
-                    localStorage.setItem('userAddress', fetchedAddress);
-                    
-                    setPincodeState(fetchedPincode);
-                    localStorage.setItem('userPincode', fetchedPincode);
-                    
-                    await checkServiceability(fetchedPincode);
-                    toast({ title: 'Location Updated', description: `Serviceability checked for pincode ${fetchedPincode}.` });
-
-                } else {
-                    throw new Error("Pincode found but format is invalid.");
-                }
-            } else {
-                throw new Error("Could not find a pincode for your location.");
+            // Use AI to get a reliable pincode
+            const { pincode: fetchedPincode } = await pincodeLookup({ latitude, longitude });
+            
+            if (!/^\d{6}$/.test(fetchedPincode)) {
+                throw new Error("AI failed to return a valid pincode.");
             }
+
+            // Fetch human-readable address separately
+            let fetchedAddress = `Pincode: ${fetchedPincode}`; // Fallback address
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                const data = await response.json();
+                if (data.display_name) {
+                    fetchedAddress = data.display_name;
+                }
+            } catch (nominatimErr) {
+                console.warn("Could not fetch human-readable address, using pincode as fallback.", nominatimErr);
+            }
+            
+            setAddress(fetchedAddress);
+            localStorage.setItem('userAddress', fetchedAddress);
+            
+            setPincodeState(fetchedPincode);
+            localStorage.setItem('userPincode', fetchedPincode);
+            
+            await checkServiceability(fetchedPincode);
+            toast({ title: 'Location Updated', description: `Serviceability checked for pincode ${fetchedPincode}.` });
+
         } catch (apiErr: any) {
-            console.error("Reverse geocoding error:", apiErr);
+            console.error("Pincode lookup or geocoding error:", apiErr);
             const errorMsg = "Could not determine your pincode automatically. Please enter it manually.";
             setError(errorMsg);
             setIsServiceable(false);
