@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -216,51 +215,47 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
 
   // Unified real-time listener for both assigned orders and available requests
   useEffect(() => {
-    if (!user) return;
+    if (!user || !partnerData.pincode) {
+        setIsLoading(false);
+        return;
+    }
     
     setIsLoading(true);
 
-    // Listener for orders assigned to this partner
-    const assignedOrdersQuery = query(
-      collection(db, 'orders'),
-      where('deliveryPartnerId', '==', user.uid)
-    );
-    const unsubscribeAssigned = onSnapshot(assignedOrdersQuery, (snapshot) => {
-      const ordersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-      setAssignedOrders(ordersData);
-      setIsLoading(false); // Stop loading once we get the initial list
+    const assignedQuery = query(collection(db, 'orders'), where('deliveryPartnerId', '==', user.uid));
+    const unsubscribeAssigned = onSnapshot(assignedQuery, (snapshot) => {
+        const ordersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+        setAssignedOrders(ordersData.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds));
+        setIsLoading(false);
     });
 
-    // Listener for available requests if partner is online
-    let unsubscribeAvailable: (() => void) | null = null;
+    let unsubscribeAvailable: (() => void) | undefined;
     if (partnerData.availability === 'online') {
-      const availableOrdersQuery = query(
-        collection(db, 'orders'),
-        where('pincode', '==', partnerData.pincode),
-        where('status', '==', 'Awaiting Delivery Partner')
-      );
-      
-      unsubscribeAvailable = onSnapshot(availableOrdersQuery, (snapshot) => {
-        const availableOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-        
-        // Find a new order to notify about that isn't already assigned or shown
-        const newOrder = availableOrders.find(order => 
-          !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
+        const availableQuery = query(
+            collection(db, 'orders'),
+            where('pincode', '==', partnerData.pincode),
+            where('status', '==', 'Awaiting Delivery Partner')
         );
 
-        if (newOrder && !notificationOrder) {
-          setNotificationOrder(newOrder);
-          displayedNotifications.current.add(newOrder.id);
-        }
-      });
+        unsubscribeAvailable = onSnapshot(availableQuery, (snapshot) => {
+            const availableOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+            const newOrder = availableOrders.find(order => 
+                !displayedNotifications.current.has(order.id) &&
+                !order.deliveryPartnerId
+            );
+
+            if (newOrder && !notificationOrder) {
+                setNotificationOrder(newOrder);
+                displayedNotifications.current.add(newOrder.id);
+            }
+        });
     }
 
-    // Cleanup listeners on component unmount or when dependencies change
     return () => {
-      unsubscribeAssigned();
-      if (unsubscribeAvailable) {
-        unsubscribeAvailable();
-      }
+        unsubscribeAssigned();
+        if (unsubscribeAvailable) {
+            unsubscribeAvailable();
+        }
     };
   }, [user, partnerData.availability, partnerData.pincode, notificationOrder]);
 
