@@ -103,9 +103,6 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.productName}
         </h3>
         {getProductSpecifics()}
-        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-          {product.shortDescription}
-        </p>
       </CardContent>
       <CardFooter className="p-3 md:p-4 pt-0 flex justify-between items-center">
          <p className="text-base md:text-lg font-bold">
