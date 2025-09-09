@@ -1,7 +1,7 @@
 
 'use client';
 
-import { createContext, useState, useEffect, ReactNode, useContext } from 'react';
+import { createContext, useState, useEffect, ReactNode, useContext, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/lib/firestore';
 
@@ -22,16 +22,25 @@ interface CartContextType {
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
+type LastAction = {
+    type: 'add' | 'update' | 'remove' | 'clear' | null;
+    productName?: string;
+};
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const { toast } = useToast();
+  const lastAction = useRef<LastAction>({ type: null });
 
   useEffect(() => {
     // Load cart from localStorage on initial render
     try {
       const storedCart = localStorage.getItem('cart');
       if (storedCart) {
-        setCartItems(JSON.parse(storedCart));
+        const parsedCart = JSON.parse(storedCart);
+        if (Array.isArray(parsedCart)) {
+           setCartItems(parsedCart);
+        }
       }
     } catch (error) {
       console.error("Failed to parse cart from localStorage", error);
@@ -41,26 +50,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Save cart to localStorage whenever it changes
     localStorage.setItem('cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+
+    // Show toast based on the last action
+    if (lastAction.current.type) {
+        switch(lastAction.current.type) {
+            case 'add':
+                toast({ title: "Item added to cart", description: `${lastAction.current.productName} has been added.` });
+                break;
+            case 'update':
+                 toast({ title: "Item updated in cart", description: `${lastAction.current.productName} quantity updated.` });
+                break;
+            case 'remove':
+                toast({ title: "Item removed from cart" });
+                break;
+            case 'clear':
+                toast({ title: "Cart cleared" });
+                break;
+        }
+        lastAction.current = { type: null }; // Reset after showing toast
+    }
+
+  }, [cartItems, toast]);
 
   const addToCart = (product: Product, quantity: number = 1) => {
-    const existingItem = cartItems.find(item => item.product.id === product.id);
-    if (existingItem) {
-        updateQuantity(product.id, existingItem.quantity + quantity)
-        toast({ title: "Item updated in cart", description: `${product.productName} quantity increased.` });
-    } else {
-        setCartItems(prevItems => [...prevItems, { product, quantity }]);
-        toast({ title: "Item added to cart", description: `${product.productName} has been added.` });
-    }
+    setCartItems(prevItems => {
+        const existingItem = prevItems.find(item => item.product.id === product.id);
+        if (existingItem) {
+            lastAction.current = { type: 'update', productName: product.productName };
+            return prevItems.map(item =>
+                item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+            );
+        } else {
+            lastAction.current = { type: 'add', productName: product.productName };
+            return [...prevItems, { product, quantity }];
+        }
+    });
   };
 
   const removeFromCart = (productId: string) => {
-    setCartItems(prevItems => {
-        const itemToRemove = prevItems.find(item => item.product.id === productId);
-        if (itemToRemove) {
-            toast({ title: "Item removed from cart" });
+     setCartItems(prevItems => {
+        const itemExists = prevItems.some(item => item.product.id === productId);
+        if (itemExists) {
+            lastAction.current = { type: 'remove' };
         }
-        return prevItems.filter(item => item.product.id !== productId)
+        return prevItems.filter(item => item.product.id !== productId);
     });
   };
 
@@ -68,17 +101,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (quantity <= 0) {
       removeFromCart(productId);
     } else {
-      setCartItems(prevItems =>
-        prevItems.map(item =>
-          item.product.id === productId ? { ...item, quantity } : item
-        )
-      );
+       setCartItems(prevItems => {
+           lastAction.current = { type: 'update', productName: prevItems.find(i => i.product.id === productId)?.product.productName };
+           return prevItems.map(item =>
+               item.product.id === productId ? { ...item, quantity } : item
+           )
+       });
     }
   };
 
   const clearCart = () => {
+    if (cartItems.length > 0) {
+      lastAction.current = { type: 'clear' };
+    }
     setCartItems([]);
-    toast({ title: "Cart cleared" });
   };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
