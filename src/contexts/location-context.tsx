@@ -4,7 +4,6 @@
 import { createContext, useState, useEffect, ReactNode, useCallback, useContext } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { isLocationServiceable } from '@/lib/firestore';
-import { pincodeLookup } from '@/ai/flows/pincode-lookup';
 
 interface Location {
   latitude: number;
@@ -55,21 +54,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       return false;
     } finally {
         setLoading(false);
-    }
-  }, []);
-
-  const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
-    try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-      if (!response.ok) throw new Error('Failed to fetch address.');
-      
-      const data = await response.json();
-      const fetchedAddress = data.display_name || 'Address not found';
-      setAddress(fetchedAddress);
-      localStorage.setItem('userAddress', fetchedAddress);
-    } catch(err) {
-        console.error("Error fetching address:", err);
-        setAddress("Could not retrieve address.");
     }
   }, []);
 
@@ -140,16 +124,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('userLocation', JSON.stringify(newLocation));
 
         try {
-            // Step 1: Reliably get the pincode first
-            const { pincode: newPincode } = await pincodeLookup({ latitude, longitude });
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            if (!response.ok) throw new Error('Failed to fetch address from geocoding service.');
+            
+            const data = await response.json();
+            const fetchedAddress = data.display_name || 'Address not found';
+            setAddress(fetchedAddress);
+            localStorage.setItem('userAddress', fetchedAddress);
 
-            // Step 2: Set it and check for serviceability
-            await setPincode(newPincode);
+            // Extract pincode from address string
+            const pincodeMatch = fetchedAddress.match(/\b\d{6}\b/);
+            const foundPincode = pincodeMatch ? pincodeMatch[0] : null;
 
-            // Step 3: Fetch the full address for display
-            await getAddressFromCoordinates(latitude, longitude);
-
-            toast({ title: 'Location Updated', description: 'Your location has been successfully updated.' });
+            if (foundPincode) {
+                await setPincode(foundPincode);
+                toast({ title: 'Location Updated', description: 'Your location has been successfully updated.' });
+            } else {
+                throw new Error("Could not automatically determine your pincode. Please set it manually.");
+            }
         } catch (err: any) {
             console.error('Error during location processing:', err);
             const errorMsg = err.message || 'Could not process your location. Please try again.';
@@ -179,7 +171,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         toast({ title: 'Location Error', description: errorMsg, variant: 'destructive' });
       }
     );
-  }, [toast, setPincode, getAddressFromCoordinates]);
+  }, [toast, setPincode]);
 
   const value = {
     location,
