@@ -3,16 +3,18 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, User, Phone, MapPin, FileText, Bike, Hourglass, Info } from 'lucide-react';
+import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, getOrdersByStatus, assignDeliveryPartnerToOrder, Order } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import Link from 'next/link';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 function FileInput({ id, label, required, onChange, fileName }: { id: string; label: string; required?: boolean; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; fileName?: string; }) {
   return (
@@ -185,20 +187,108 @@ function StatusCard({ status, message }: { status: 'pending' | 'rejected', messa
 }
 
 function ApprovedDashboard() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [availableOrders, setAvailableOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAccepting, setIsAccepting] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        audioRef.current = new Audio('/notification.mp3');
+    }
+  }, []);
+
+  const fetchAvailableOrders = async () => {
+    setIsLoading(true);
+    try {
+      const orders = await getOrdersByStatus('Awaiting Delivery Partner');
+      if (orders.length > availableOrders.length && availableOrders.length > 0 && audioRef.current) {
+          audioRef.current.play().catch(e => console.log("Audio play failed:", e));
+      }
+      setAvailableOrders(orders);
+    } catch(err) {
+      console.error("Failed to fetch available orders:", err);
+      toast({ title: "Error", description: "Could not load available orders.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchAvailableOrders();
+    const interval = setInterval(fetchAvailableOrders, 15000); // Poll for new orders every 15 seconds
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleAcceptOrder = async (orderId: string) => {
+    if (!user) return;
+    setIsAccepting(orderId);
+    try {
+        await assignDeliveryPartnerToOrder(orderId, user.uid);
+        toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
+        fetchAvailableOrders(); // Refresh the list
+    } catch (err) {
+        console.error("Failed to accept order:", err);
+        toast({ title: "Error", description: "Could not accept the order. It may have been taken by another partner.", variant: "destructive" });
+    } finally {
+        setIsAccepting(null);
+    }
+  };
+
   return (
-     <Card className="w-full max-w-md shadow-lg">
-        <CardHeader>
-          <CardTitle>Welcome, Delivery Partner!</CardTitle>
-          <CardDescription>You are approved and ready to go.</CardDescription>
+     <Card className="w-full max-w-4xl shadow-lg">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <CardTitle>Available Deliveries</CardTitle>
+            <CardDescription>Accept a delivery to start. New deliveries will appear here automatically.</CardDescription>
+          </div>
+           <Link href="/delivery-partner/orders">
+            <Button variant="outline">My Accepted Deliveries</Button>
+          </Link>
         </CardHeader>
-        <CardContent className="space-y-4">
-           <p className="text-sm text-muted-foreground">
-            Your dashboard is ready. Look for new delivery tasks here.
-          </p>
-          <Button className="w-full">
-            <Bike className="mr-2 h-4 w-4"/>
-            Check for Deliveries
-          </Button>
+        <CardContent>
+          {isLoading && availableOrders.length === 0 ? (
+             <div className="flex justify-center items-center h-40">
+                <Loader2 className="h-8 w-8 animate-spin" />
+             </div>
+          ) : availableOrders.length === 0 ? (
+             <div className="text-center py-12">
+                <Bike className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-medium">No deliveries available</h3>
+                <p className="text-muted-foreground mt-2 text-sm">Check back soon for new delivery requests.</p>
+            </div>
+          ) : (
+             <div className="overflow-x-auto">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Order ID</TableHead>
+                            <TableHead className="hidden sm:table-cell">Pickup From</TableHead>
+                            <TableHead>Deliver To</TableHead>
+                            <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {availableOrders.map(order => (
+                            <TableRow key={order.id}>
+                                <TableCell className="font-medium">{order.orderId}</TableCell>
+                                <TableCell className="hidden sm:table-cell">{order.items[0]?.productName.split(' ').slice(0, 3).join(' ')}...</TableCell>
+                                <TableCell>{order.shippingAddress}</TableCell>
+                                <TableCell className="text-right">
+                                    <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>
+                                        {isAccepting === order.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
+                                        <span className="ml-2 hidden sm:inline">Accept</span>
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
   )

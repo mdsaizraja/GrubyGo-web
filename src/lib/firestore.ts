@@ -381,6 +381,25 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
     return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
+// Get orders by status (for delivery partners)
+export const getOrdersByStatus = async (status: OrderStatus): Promise<Order[]> => {
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("status", "==", status));
+    const orderSnapshot = await getDocs(q);
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    return orderList.sort((a, b) => a.orderDate.seconds - b.orderDate.seconds);
+};
+
+// Get orders for a specific delivery partner
+export const getOrdersByDeliveryPartner = async (partnerId: string): Promise<Order[]> => {
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("deliveryPartnerId", "==", partnerId));
+    const orderSnapshot = await getDocs(q);
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
+};
+
+
 // Get orders for a specific customer
 export const getOrdersByCustomer = async (customerId: string): Promise<Order[]> => {
     const ordersCollection = collection(db, 'orders');
@@ -412,6 +431,17 @@ export const updateOrderStatus = async (orderId: string, status: OrderStatus) =>
         updatedAt: serverTimestamp(),
     });
 };
+
+// Assign a delivery partner and update status
+export const assignDeliveryPartnerToOrder = async (orderId: string, partnerId: string) => {
+    const orderRef = doc(db, 'orders', orderId);
+    await updateDoc(orderRef, {
+        deliveryPartnerId: partnerId,
+        status: 'Processing',
+        updatedAt: serverTimestamp(),
+    });
+};
+
 
 // Create a new order
 export const createOrder = async (
