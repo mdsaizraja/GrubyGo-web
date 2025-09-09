@@ -14,18 +14,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 
-function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { orderId: string, currentStatus: OrderStatus, onStatusChange: (orderId: string, newStatus: OrderStatus) => void }) {
-    const [status, setStatus] = useState(currentStatus);
+
+function OrderStatusManager({ order, onStatusChange }: { order: Order; onStatusChange: (orderId: string, newStatus: OrderStatus) => void }) {
     const [isUpdating, setIsUpdating] = useState(false);
     const { toast } = useToast();
 
     const handleUpdate = async (newStatus: OrderStatus) => {
         setIsUpdating(true);
         try {
-            await updateOrderStatus(orderId, newStatus);
-            onStatusChange(orderId, newStatus); // Update parent state
-            setStatus(newStatus); // Update local state
+            await updateOrderStatus(order.id, newStatus);
+            onStatusChange(order.id, newStatus);
             toast({ title: "Success", description: `Order status updated to ${newStatus}.` });
         } catch (error) {
             console.error("Failed to update status", error);
@@ -35,33 +35,48 @@ function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { order
         }
     };
     
-    if (status === 'Pending Confirmation') {
+    if (order.status === 'Pending Confirmation') {
         return (
             <div className="flex gap-2 justify-center">
                 <Button size="sm" variant="default" onClick={() => handleUpdate('Awaiting Delivery Partner')} disabled={isUpdating}>
                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
-                    <span className="ml-2">Accept</span>
+                    <span className="ml-2 hidden sm:inline">Accept</span>
                 </Button>
                 <Button size="sm" variant="destructive" onClick={() => handleUpdate('Rejected')} disabled={isUpdating}>
                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <X className="h-4 w-4" />}
-                    <span className="ml-2">Reject</span>
+                    <span className="ml-2 hidden sm:inline">Reject</span>
                 </Button>
             </div>
         )
     }
 
+    // A map of available statuses to transition to, from the current status
+    const allowedTransitions: Partial<Record<OrderStatus, OrderStatus[]>> = {
+        'Awaiting Delivery Partner': ['Processing', 'Cancelled', 'Rejected'],
+        'Processing': ['Shipped', 'Cancelled'],
+        'Shipped': ['Delivered'],
+    };
+
+    const nextStatuses = allowedTransitions[order.status];
+
+    if (!nextStatuses || ['Delivered', 'Cancelled', 'Rejected'].includes(order.status)) {
+        let badgeVariant: "default" | "secondary" | "destructive" | "outline" = "outline";
+        if (order.status === 'Delivered') badgeVariant = 'default';
+        if (order.status === 'Cancelled' || order.status === 'Rejected') badgeVariant = 'destructive';
+        
+        return <Badge variant={badgeVariant}>{order.status}</Badge>;
+    }
+
     return (
-        <Select onValueChange={(newStatus: OrderStatus) => handleUpdate(newStatus)} value={status} disabled={isUpdating}>
+        <Select onValueChange={(newStatus: OrderStatus) => handleUpdate(newStatus)} defaultValue={order.status} disabled={isUpdating}>
             <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Update status" />
             </SelectTrigger>
             <SelectContent>
-                <SelectItem value="Awaiting Delivery Partner" disabled={status !== 'Awaiting Delivery Partner'}>Awaiting Delivery Partner</SelectItem>
-                <SelectItem value="Processing">Processing</SelectItem>
-                <SelectItem value="Shipped">Shipped</SelectItem>
-                <SelectItem value="Delivered">Delivered</SelectItem>
-                <SelectItem value="Cancelled">Cancelled</SelectItem>
-                 <SelectItem value="Rejected">Rejected</SelectItem>
+                 <SelectItem value={order.status} disabled>{order.status}</SelectItem>
+                 {nextStatuses.map(status => (
+                     <SelectItem key={status} value={status}>{status}</SelectItem>
+                 ))}
             </SelectContent>
         </Select>
     );
@@ -163,7 +178,7 @@ export default function AllOrdersPage() {
                                                 <TableCell className="hidden md:table-cell">{new Date(order.orderDate.seconds * 1000).toLocaleDateString()}</TableCell>
                                                 <TableCell className="hidden sm:table-cell text-right">₹{order.totalAmount.toFixed(2)}</TableCell>
                                                 <TableCell className="text-center">
-                                                    <OrderStatusSelector orderId={order.id} currentStatus={order.status} onStatusChange={handleStatusChange} />
+                                                    <OrderStatusManager order={order} onStatusChange={handleStatusChange} />
                                                 </TableCell>
                                             </TableRow>
                                         ))

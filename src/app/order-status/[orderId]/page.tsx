@@ -11,45 +11,45 @@ import { Progress } from '@/components/ui/progress';
 
 const statusInfo: Record<OrderStatus, { icon: React.ReactNode, title: string, description: string, progress: number }> = {
     'Pending Confirmation': {
-        icon: <Hourglass className="h-10 w-10 text-yellow-500" />,
-        title: "Waiting for Confirmation",
-        description: "The seller is reviewing your order. We'll let you know once it's confirmed.",
+        icon: <Hourglass className="h-10 w-10 text-yellow-500 animate-spin" />,
+        title: "Waiting for Seller Confirmation",
+        description: "Your order has been placed. We're currently waiting for the seller to review and accept it. This should only take a moment.",
         progress: 20,
     },
     'Awaiting Delivery Partner': {
         icon: <UserCheck className="h-10 w-10 text-blue-500" />,
-        title: "Seller Confirmed",
-        description: "The seller has accepted your order and we're now assigning a delivery partner.",
+        title: "Finding a Delivery Partner",
+        description: "Great news! The seller has accepted your order. We are now assigning a delivery partner to pick it up.",
         progress: 40,
     },
     'Processing': {
         icon: <Package className="h-10 w-10 text-blue-500" />,
-        title: "Order Confirmed & Processing",
-        description: "Your order is confirmed and is being prepared by the seller.",
+        title: "Order Confirmed & Being Prepared",
+        description: "Your order is confirmed! The seller is now preparing your items, and a delivery partner is on the way to the store.",
         progress: 60,
     },
     'Shipped': {
         icon: <Bike className="h-10 w-10 text-blue-500" />,
         title: "Out for Delivery",
-        description: "Our delivery partner is on their way to you with your order.",
+        description: "Your order is on the move! Our delivery partner is on their way to you right now.",
         progress: 80,
     },
     'Delivered': {
         icon: <CheckCircle className="h-10 w-10 text-green-500" />,
-        title: "Order Delivered",
-        description: "Your order has been successfully delivered. Enjoy!",
+        title: "Order Delivered!",
+        description: "Your order has been successfully delivered. We hope you enjoy it!",
         progress: 100,
     },
     'Rejected': {
         icon: <XCircle className="h-10 w-10 text-red-500" />,
         title: "Order Rejected",
-        description: "We're sorry, but the seller was unable to fulfill your order at this time.",
+        description: "We're sorry, but the seller was unable to fulfill your order at this time. Any amount paid will be refunded.",
         progress: 0,
     },
      'Cancelled': {
         icon: <XCircle className="h-10 w-10 text-red-500" />,
         title: "Order Cancelled",
-        description: "Your order has been cancelled.",
+        description: "Your order has been cancelled as requested.",
         progress: 0,
     }
 }

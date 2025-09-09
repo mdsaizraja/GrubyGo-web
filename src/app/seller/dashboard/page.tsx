@@ -4,7 +4,7 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -509,6 +509,13 @@ function ApprovedSellerDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        audioRef.current = new Audio('/notification.mp3');
+    }
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -531,15 +538,22 @@ function ApprovedSellerDashboard() {
     }
   }, [user]);
 
-  const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
-  const pendingOrders = orders.filter(order => order.status === 'Processing').length;
-  const newOrders = orders.filter(order => order.status === 'Pending Confirmation').length;
+  const newOrdersCount = orders.filter(order => order.status === 'Pending Confirmation').length;
 
+  useEffect(() => {
+      if (newOrdersCount > 0 && audioRef.current) {
+          audioRef.current.play().catch(e => console.log("Audio play failed:", e));
+      }
+  }, [newOrdersCount]);
+
+
+  const totalRevenue = orders.reduce((sum, order) => sum + (order.status === 'Delivered' ? order.totalAmount : 0), 0);
+  
   const summaryCards = [
     { title: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: <DollarSign /> },
     { title: "Total Orders", value: orders.length, icon: <ShoppingCart />, href: "/seller/orders"},
     { title: "Products Listed", value: products.length, icon: <Package />, href: "/seller/products"},
-    { title: "Pending Orders", value: newOrders, icon: <BellDot className={newOrders > 0 ? "text-destructive animate-pulse" : ""} />, href: "/seller/orders" },
+    { title: "New Orders", value: newOrdersCount, icon: <BellDot className={newOrdersCount > 0 ? "text-destructive animate-pulse" : ""} />, href: "/seller/orders" },
   ];
 
   const recentOrders = orders.slice(0, 5);

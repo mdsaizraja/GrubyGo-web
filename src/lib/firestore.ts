@@ -408,7 +408,8 @@ export const getOrderById = async (orderId: string): Promise<Order | null> => {
 export const updateOrderStatus = async (orderId: string, status: OrderStatus) => {
     const orderRef = doc(db, 'orders', orderId);
     await updateDoc(orderRef, {
-        status: status
+        status: status,
+        updatedAt: serverTimestamp(),
     });
 };
 
