@@ -4,7 +4,7 @@
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { type Product, type FoodProduct } from '@/lib/firestore';
+import { type Product, type FoodProduct, type ElectronicsProduct } from '@/lib/firestore';
 import { ShoppingCart, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useEffect, useState } from 'react';
@@ -73,7 +73,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       case 'food':
         return 'cuisine' in product ? <p className="text-xs text-muted-foreground">{product.cuisine}</p> : null;
       case 'electronics':
-        return 'brand' in product ? <p className="text-xs text-muted-foreground">{product.brand}</p> : null;
+        const typedProduct = product as ElectronicsProduct;
+        return typedProduct.brand ? <p className="text-xs text-muted-foreground">{typedProduct.brand}</p> : null;
       case 'grocery':
          return 'unitOfMeasure' in product ? <p className="text-xs text-muted-foreground">Unit: {product.unitOfMeasure}</p> : null;
       case 'pharmacy':

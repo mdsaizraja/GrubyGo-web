@@ -1,11 +1,4 @@
 
-
-
-
-
-
-
-
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -23,7 +16,6 @@ export interface SellerData {
   latitude?: number;
   longitude?: number;
   rating?: number;
-  deliveryTime?: string;
 
   // Category specific fields
   cuisineType?: string;
@@ -90,7 +82,6 @@ export interface GroceryProduct extends ProductBase {
 // Electronics Product
 export interface ElectronicsProduct extends ProductBase {
     category: 'electronics';
-    subcategory: string; // e.g., Mobile, Accessories
     brand: string;
     warrantyPeriod: string; // e.g., 1 year
 }

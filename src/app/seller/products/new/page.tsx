@@ -33,7 +33,6 @@ const grocerySchema = baseProductSchema.extend({
 });
 
 const electronicsSchema = baseProductSchema.extend({
-  subcategory: z.string().min(2, 'Subcategory is required'),
   brand: z.string().min(2, 'Brand is required'),
   warrantyPeriod: z.string().min(2, 'Warranty is required'),
 });
@@ -116,7 +115,6 @@ export default function NewProductPage() {
       stockQuantity: undefined,
       shortDescription: '',
       unitOfMeasure: '',
-      subcategory: '',
       brand: '',
       warrantyPeriod: '',
       cuisine: '',
@@ -159,7 +157,7 @@ export default function NewProductPage() {
                   productData = { ...commonData, category: 'grocery', unitOfMeasure: values.unitOfMeasure };
                   break;
               case 'electronics':
-                  productData = { ...commonData, category: 'electronics', subcategory: values.subcategory, brand: values.brand, warrantyPeriod: values.warrantyPeriod };
+                  productData = { ...commonData, category: 'electronics', brand: values.brand, warrantyPeriod: values.warrantyPeriod };
                   break;
               case 'food':
                   productData = { 
@@ -231,19 +229,6 @@ export default function NewProductPage() {
       case 'electronics':
         return (
           <>
-            <FormField
-              control={form.control}
-              name="subcategory"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Mobile, Laptop, Accessories" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
              <FormField
               control={form.control}
               name="brand"
@@ -562,5 +547,3 @@ export default function NewProductPage() {
     </div>
   );
 }
-
-    

@@ -32,7 +32,6 @@ const grocerySchema = baseProductSchema.extend({
 });
 
 const electronicsSchema = baseProductSchema.extend({
-  subcategory: z.string().min(2, 'Subcategory is required'),
   brand: z.string().min(2, 'Brand is required'),
   warrantyPeriod: z.string().min(2, 'Warranty is required'),
 });
@@ -123,7 +122,6 @@ export default function EditProductPage() {
       stockQuantity: undefined,
       shortDescription: '',
       unitOfMeasure: '',
-      subcategory: '',
       brand: '',
       warrantyPeriod: '',
       cuisine: '',
@@ -151,7 +149,6 @@ export default function EditProductPage() {
           };
 
            if ('unitOfMeasure' in product) defaults.unitOfMeasure = product.unitOfMeasure;
-           if ('subcategory' in product) defaults.subcategory = product.subcategory;
            if ('brand' in product) defaults.brand = product.brand;
            if ('warrantyPeriod' in product) defaults.warrantyPeriod = product.warrantyPeriod;
            if ('cuisine' in product) defaults.cuisine = product.cuisine;
@@ -223,19 +220,6 @@ export default function EditProductPage() {
       case 'electronics':
         return (
           <>
-            <FormField
-              control={form.control}
-              name="subcategory"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Subcategory <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Mobile, Laptop, Accessories" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
              <FormField
               control={form.control}
               name="brand"
@@ -545,5 +529,3 @@ export default function EditProductPage() {
     </div>
   );
 }
-
-    
