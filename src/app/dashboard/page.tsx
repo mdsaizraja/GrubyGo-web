@@ -54,7 +54,7 @@ const banners = [
 
 export default function CustomerDashboardPage() {
   const { user, userType, loading: authLoading } = useAuth();
-  const { pincode, address, loading: locationLoading, isServiceable, requestLocation } = useLocation();
+  const { location, pincode, address, loading: locationLoading, isServiceable, requestLocation } = useLocation();
   const router = useRouter();
 
   const plugin = useRef(
@@ -97,6 +97,23 @@ export default function CustomerDashboardPage() {
             </div>
           ) : (
             <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+                <Card className="bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-700/30">
+                    <CardHeader>
+                        <CardTitle className="text-base font-mono">DEBUG: Location Context State</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <pre className="text-xs whitespace-pre-wrap break-all bg-muted/50 p-4 rounded-md">
+                            {JSON.stringify({
+                                location,
+                                address,
+                                pincode,
+                                isServiceable,
+                                locationLoading,
+                            }, null, 2)}
+                        </pre>
+                    </CardContent>
+                </Card>
+
                 <Card className="shadow-md">
                     <CardHeader>
                         <CardTitle className="flex items-center justify-between">
