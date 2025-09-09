@@ -123,17 +123,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             // Prioritize AI for pincode, fetch address in parallel
             const pincodePromise = pincodeLookup({ latitude, longitude });
             
-            const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-            const addressPromise = fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`)
+            const addressPromise = fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
                 .then(response => {
-                    if (!response.ok) throw new Error('Failed to fetch address from Google Geocoding API.');
+                    if (!response.ok) throw new Error('Failed to fetch address from OpenStreetMap.');
                     return response.json();
                 })
                 .then(data => {
-                    if (data.status !== 'OK' || !data.results || data.results.length === 0) {
-                        throw new Error(data.error_message || 'No address found for your location.');
+                    if (!data.display_name) {
+                        throw new Error('No address found for your location.');
                     }
-                    const fetchedAddress = data.results[0].formatted_address || 'Address not found';
+                    const fetchedAddress = data.display_name;
                     setAddress(fetchedAddress);
                     localStorage.setItem('userAddress', fetchedAddress);
                 });
