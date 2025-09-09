@@ -19,37 +19,41 @@ export const useOrder = (orderId: string) => {
     }
 
     const orderRef = doc(db, 'orders', orderId);
+    let attempts = 0;
     
-    // Add a small delay before starting the listener to account for write propagation
-    const timer = setTimeout(() => {
-        const unsubscribe = onSnapshot(
-        orderRef,
-        (docSnap) => {
-            if (docSnap.exists()) {
+    const unsubscribe = onSnapshot(
+    orderRef,
+    (docSnap) => {
+        if (docSnap.exists()) {
             setOrder({ id: docSnap.id, ...docSnap.data() } as Order);
-            setError(null); // Clear previous errors if found
-            } else {
-            // Keep loading for a bit in case it's just replication delay
-             if (loading) {
-                // Don't set an error immediately
-             } else {
-                setError("Order not found.");
-                setOrder(null);
-             }
-            }
-            setLoading(false);
-        },
-        (err) => {
-            console.error("Error fetching order:", err);
-            setError("Failed to listen to order updates.");
+            setError(null);
+        } else {
+            // Order doesn't exist. It might be due to replication lag.
+            // We don't set an error immediately. We let the loading state persist.
+            setOrder(null);
+        }
+        setLoading(false);
+    },
+    (err) => {
+        console.error("Error fetching order:", err);
+        setError("Failed to listen to order updates.");
+        setLoading(false);
+    }
+    );
+
+    // After a delay, if we are still loading and have no order, we assume it's an error.
+    const timeout = setTimeout(() => {
+        if (loading && !order) {
+            setError("Could not find the order. It may not have been created correctly.");
             setLoading(false);
         }
-        );
-        return () => unsubscribe();
-    }, 500); // 500ms delay
+    }, 5000); // Wait for 5 seconds before timing out
 
-    return () => clearTimeout(timer);
-  }, [orderId, loading]);
+    return () => {
+        unsubscribe();
+        clearTimeout(timeout);
+    };
+  }, [orderId]);
 
   return { order, loading, error };
 };
