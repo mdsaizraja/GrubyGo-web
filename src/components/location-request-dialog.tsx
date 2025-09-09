@@ -16,19 +16,25 @@ import { Label } from './ui/label';
 import { MapPin, Loader2, ArrowRight } from 'lucide-react';
 import { useLocation } from '@/hooks/use-location';
 
-export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
+export default function LocationRequestDialog({ isOpen, onOpenChange }: { isOpen: boolean, onOpenChange: (open: boolean) => void }) {
   const { requestLocation, setPincode, loading, error } = useLocation();
   const [manualPincode, setManualPincode] = useState('');
 
-  const handleManualPincodeSubmit = (e: React.FormEvent) => {
+  const handleManualPincodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (manualPincode.length === 6) {
-        setPincode(manualPincode);
+        await setPincode(manualPincode);
+        onOpenChange(false); // Close dialog on success
     }
   }
 
+  const handleCurrentLocationClick = async () => {
+    await requestLocation();
+    onOpenChange(false); // Close dialog after action
+  }
+
   return (
-    <AlertDialog open={isOpen}>
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="text-center">
@@ -74,11 +80,11 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
         <AlertDialogFooter className="sm:justify-center">
             <Button
               variant="outline"
-              onClick={requestLocation}
+              onClick={handleCurrentLocationClick}
               disabled={loading}
               className="w-full"
             >
-              {loading ? (
+              {loading && !manualPincode ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <MapPin className="mr-2 h-4 w-4" />

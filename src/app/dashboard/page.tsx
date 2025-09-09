@@ -3,7 +3,7 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, ShoppingCart, UtensilsCrossed, Pill, Laptop, Frown, Info, MapPin, Edit } from 'lucide-react';
 import Header from '@/components/header';
 import CategoryCard from '@/components/category-card';
@@ -54,8 +54,9 @@ const banners = [
 
 export default function CustomerDashboardPage() {
   const { user, userType, loading: authLoading } = useAuth();
-  const { location, pincode, address, loading: locationLoading, isServiceable, requestLocation } = useLocation();
+  const { location, pincode, address, loading: locationLoading, isServiceable } = useLocation();
   const router = useRouter();
+  const [isLocationDialogOpen, setIsLocationDialogOpen] = useState(false);
 
   const plugin = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
@@ -71,6 +72,15 @@ export default function CustomerDashboardPage() {
     }
   }, [user, userType, authLoading, router]);
 
+  useEffect(() => {
+    // Open the dialog if location details are missing
+    if (!locationLoading && !pincode) {
+        setIsLocationDialogOpen(true);
+    } else {
+        setIsLocationDialogOpen(false);
+    }
+  }, [pincode, locationLoading])
+
   const loading = authLoading || locationLoading || userType !== 'customer';
 
   if (loading || !user) {
@@ -83,7 +93,7 @@ export default function CustomerDashboardPage() {
 
   return (
     <>
-      <LocationRequestDialog isOpen={!pincode && !locationLoading} />
+      <LocationRequestDialog isOpen={isLocationDialogOpen} onOpenChange={setIsLocationDialogOpen} />
       <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
         <Header />
         <main className="flex-grow">
@@ -94,6 +104,7 @@ export default function CustomerDashboardPage() {
                 <p className="text-muted-foreground mt-2 max-w-md">
                     We're sorry, but we don't currently offer delivery services in your selected area. We're working on expanding our reach!
                 </p>
+                 <Button onClick={() => setIsLocationDialogOpen(true)} className="mt-6">Change Location</Button>
             </div>
           ) : (
             <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
@@ -104,7 +115,7 @@ export default function CustomerDashboardPage() {
                                 <MapPin className="h-6 w-6 text-primary" />
                                 <span>Delivery Location</span>
                             </div>
-                            <Button variant="outline" size="sm" onClick={requestLocation}>
+                            <Button variant="outline" size="sm" onClick={() => setIsLocationDialogOpen(true)}>
                                 <Edit className="mr-2 h-4 w-4" />
                                 Change
                             </Button>
