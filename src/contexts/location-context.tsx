@@ -57,11 +57,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setIsServiceable(serviceable);
         if (!serviceable) {
             setError("Sorry, we don't deliver to this location yet.");
-            toast({
-                title: "Outside Service Area",
-                description: "We are expanding our services and hope to be in your area soon!",
-                variant: 'destructive'
-            });
         }
       } else {
         setIsServiceable(false);
@@ -74,7 +69,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       setError('Could not retrieve address information.');
       setIsServiceable(false);
     }
-  }, [toast]);
+  }, []);
 
   const requestLocation = useCallback(() => {
     setError(null);

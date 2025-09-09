@@ -62,7 +62,7 @@ export default function CategoryPage() {
                     <AlertTriangle className="h-4 w-4" />
                     <AlertTitle>Outside Service Area</AlertTitle>
                     <AlertDescription>
-                        We do not currently deliver to your selected location. You can browse products, but you won't be able to place an order.
+                        You can browse products, but you won't be able to place an order for this location.
                     </AlertDescription>
                 </Alert>
             )}

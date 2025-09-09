@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Search, User, LogOut, Settings, History, CheckCircle2, XCircle } from 'lucide-react';
+import { MapPin, Search, User, LogOut, Settings, History, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import Logo from './logo';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -34,6 +34,12 @@ export default function Header() {
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
+       {isServiceable === false && (
+         <div className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 p-2 text-center text-sm flex items-center justify-center gap-2">
+            <AlertTriangle className="h-4 w-4" />
+            <span>Service is unavailable in your current location.</span>
+          </div>
+        )}
       <div className="container mx-auto px-4 sm:px-6 py-4">
         {/* Top Bar for Logo and User Profile */}
         <div className="flex items-center justify-between mb-4">
