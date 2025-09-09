@@ -120,19 +120,21 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('userLocation', JSON.stringify(newLocation));
 
         try {
+            const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+            if (!apiKey) {
+                throw new Error("Google Maps API key is not configured.");
+            }
+
             // Prioritize AI for pincode, fetch address in parallel
             const pincodePromise = pincodeLookup({ latitude, longitude });
             
-            const addressPromise = fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
-                .then(response => {
-                    if (!response.ok) throw new Error('Failed to fetch address from OpenStreetMap.');
-                    return response.json();
-                })
+            const addressPromise = fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`)
+                .then(response => response.json())
                 .then(data => {
-                    if (!data.display_name) {
-                        throw new Error('No address found for your location.');
+                    if (data.status !== 'OK' || !data.results || data.results.length === 0) {
+                        throw new Error(data.error_message || 'No address found for your location.');
                     }
-                    const fetchedAddress = data.display_name;
+                    const fetchedAddress = data.results[0].formatted_address || 'Address not found';
                     setAddress(fetchedAddress);
                     localStorage.setItem('userAddress', fetchedAddress);
                 });
