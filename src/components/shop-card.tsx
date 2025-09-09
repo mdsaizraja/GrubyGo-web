@@ -115,8 +115,8 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                                 )}
                             </div>
                             <div className="flex flex-col items-end gap-2 shrink-0">
-                                <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md">
-                                    <Star className="h-3 w-3" />
+                                <div className="flex items-center gap-1 bg-green-700/80 px-1.5 py-0.5 rounded-md text-xs">
+                                    <Star className="h-2.5 w-2.5" />
                                     <span className="font-medium">{seller.rating || 4.2}</span>
                                 </div>
                                 <div className="flex items-center gap-1 text-xs font-medium">
