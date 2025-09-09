@@ -99,15 +99,19 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (!response.ok) throw new Error('Failed to fetch address.');
       
       const data = await response.json();
-      const newLocation: Location = { latitude, longitude };
+      
+      // Preserve existing pincode if the new fetch doesn't provide one
+      const existingPincode = location?.pincode;
+      const newPincode = data.address?.postcode || existingPincode;
+
+      const newLocation: Location = { latitude, longitude, pincode: newPincode };
       const fetchedAddress = data.display_name || 'Address not found';
 
       setAddress(fetchedAddress);
       localStorage.setItem('userAddress', fetchedAddress);
       
-      if (data.address?.postcode) {
-          newLocation.pincode = data.address.postcode;
-          await checkServiceability(data.address.postcode);
+      if (newLocation.pincode) {
+          await checkServiceability(newLocation.pincode);
       } else {
           setIsServiceable(false);
           setError("Pincode not found for this location.");
@@ -128,7 +132,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     } finally {
         setLoading(false);
     }
-  }, [checkServiceability]);
+  }, [checkServiceability, location]);
 
   const requestLocation = useCallback(() => {
     setError(null);
