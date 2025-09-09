@@ -9,11 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getSellers, updateSellerStatus, type SellerData, getDeliveryPartners, updateDeliveryPartnerStatus, type DeliveryPartnerData, getServiceableLocations, addServiceableLocation, deleteServiceableLocation, type ServiceableLocation } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 export default function AdminDashboardPage() {
   const { user, userType, loading, logout } = useAuth();
@@ -189,205 +194,214 @@ export default function AdminDashboardPage() {
           </CardHeader>
         </Card>
 
-        <Tabs defaultValue="sellers" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="sellers">Seller Applications</TabsTrigger>
-            <TabsTrigger value="delivery-partners">Delivery Partner Applications</TabsTrigger>
-            <TabsTrigger value="locations">Serviceable Areas</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="sellers">
-            <Card>
-              <CardHeader>
-                <CardTitle>Seller Applications</CardTitle>
-                <CardDescription>Review and approve or reject new seller applications.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {isLoadingSellers ? (
-                  <div className="flex justify-center items-center h-40">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Seller</TableHead>
-                          <TableHead>Shop Name</TableHead>
-                          <TableHead className="hidden md:table-cell">Category</TableHead>
-                          <TableHead className="hidden lg:table-cell">Contact</TableHead>
-                          <TableHead className="hidden lg:table-cell">Applied</TableHead>
-                          <TableHead className="text-center">Docs</TableHead>
-                          <TableHead className="text-center">Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {sellers.map((seller) => {
-                          const verification = getVerificationStatus(seller);
-                          return (
-                          <TableRow key={seller.uid}>
-                            <TableCell className="font-medium">{seller.ownerName}</TableCell>
-                            <TableCell>{seller.shopName}</TableCell>
-                            <TableCell className="hidden md:table-cell capitalize">{seller.category}</TableCell>
-                            <TableCell className="hidden lg:table-cell">{seller.email}</TableCell>
-                            <TableCell className="hidden lg:table-cell">{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant={verification.variant} className="capitalize">
-                                {verification.text}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
-                                {seller.approvalStatus}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex gap-2 justify-end flex-wrap">
-                                <Link href={`/admin/seller/${seller.uid}`} passHref>
-                                    <Button size="sm" variant="outline">
-                                        View <ExternalLink className="ml-2 h-4 w-4" />
-                                    </Button>
-                                </Link>
-                                {seller.approvalStatus === 'pending' && (
-                                    <>
-                                    <Button size="sm" onClick={() => handleUpdateSellerStatus(seller.uid, 'approved')}>Approve</Button>
-                                    <Button size="sm" variant="destructive" onClick={() => handleUpdateSellerStatus(seller.uid, 'rejected')}>Reject</Button>
-                                    </>
+        <Accordion type="single" collapsible defaultValue="sellers" className="w-full">
+            <AccordionItem value="sellers">
+                <AccordionTrigger>
+                   <h2 className="text-lg font-medium">Seller Applications</h2>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>All Seller Applications</CardTitle>
+                            <CardDescription>Review and approve or reject new seller applications.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {isLoadingSellers ? (
+                            <div className="flex justify-center items-center h-40">
+                                <Loader2 className="h-8 w-8 animate-spin" />
+                            </div>
+                            ) : (
+                            <div className="overflow-x-auto">
+                                <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                    <TableHead>Seller</TableHead>
+                                    <TableHead>Shop Name</TableHead>
+                                    <TableHead className="hidden md:table-cell">Category</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Applied</TableHead>
+                                    <TableHead className="text-center">Docs</TableHead>
+                                    <TableHead className="text-center">Status</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {sellers.map((seller) => {
+                                    const verification = getVerificationStatus(seller);
+                                    return (
+                                    <TableRow key={seller.uid}>
+                                        <TableCell className="font-medium">{seller.ownerName}</TableCell>
+                                        <TableCell>{seller.shopName}</TableCell>
+                                        <TableCell className="hidden md:table-cell capitalize">{seller.category}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{seller.email}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{seller.submittedAt ? new Date(seller.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                                        <TableCell className="text-center">
+                                        <Badge variant={verification.variant} className="capitalize">
+                                            {verification.text}
+                                        </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-center">
+                                        <Badge variant={getStatusVariant(seller.approvalStatus)} className="capitalize">
+                                            {seller.approvalStatus}
+                                        </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                        <div className="flex gap-2 justify-end flex-wrap">
+                                            <Link href={`/admin/seller/${seller.uid}`} passHref>
+                                                <Button size="sm" variant="outline">
+                                                    View <ExternalLink className="ml-2 h-4 w-4" />
+                                                </Button>
+                                            </Link>
+                                            {seller.approvalStatus === 'pending' && (
+                                                <>
+                                                <Button size="sm" onClick={() => handleUpdateSellerStatus(seller.uid, 'approved')}>Approve</Button>
+                                                <Button size="sm" variant="destructive" onClick={() => handleUpdateSellerStatus(seller.uid, 'rejected')}>Reject</Button>
+                                                </>
+                                            )}
+                                        </div>
+                                        </TableCell>
+                                    </TableRow>
+                                    )})}
+                                </TableBody>
+                                </Table>
+                            </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="delivery-partners">
+                <AccordionTrigger>
+                    <h2 className="text-lg font-medium">Delivery Partner Applications</h2>
+                </AccordionTrigger>
+                <AccordionContent>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>All Delivery Partner Applications</CardTitle>
+                            <CardDescription>Review and approve or reject new delivery partner applications.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {isLoadingDeliveryPartners ? (
+                            <div className="flex justify-center items-center h-40">
+                                <Loader2 className="h-8 w-8 animate-spin" />
+                            </div>
+                            ) : (
+                            <div className="overflow-x-auto">
+                                <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                    <TableHead>Partner Name</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Age</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Applied</TableHead>
+                                    <TableHead className="text-center">Status</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {deliveryPartners.map((partner) => (
+                                    <TableRow key={partner.uid}>
+                                        <TableCell className="font-medium">{partner.name}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{partner.age}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{partner.email}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{partner.submittedAt ? new Date(partner.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                                        <TableCell className="text-center">
+                                        <Badge variant={getStatusVariant(partner.approvalStatus)} className="capitalize">
+                                            {partner.approvalStatus}
+                                        </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                        <div className="flex gap-2 justify-end flex-wrap">
+                                            <Link href={`/admin/delivery-partner/${partner.uid}`} passHref>
+                                                <Button size="sm" variant="outline">
+                                                    View <ExternalLink className="ml-2 h-4 w-4" />
+                                                </Button>
+                                            </Link>
+                                            {partner.approvalStatus === 'pending' && (
+                                            <>
+                                                <Button size="sm" onClick={() => handleUpdatePartnerStatus(partner.uid, 'approved')}>Approve</Button>
+                                                <Button size="sm" variant="destructive" onClick={() => handleUpdatePartnerStatus(partner.uid, 'rejected')}>Reject</Button>
+                                            </>
+                                            )}
+                                        </div>
+                                        </TableCell>
+                                    </TableRow>
+                                    ))}
+                                </TableBody>
+                                </Table>
+                            </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="locations">
+                <AccordionTrigger>
+                    <h2 className="text-lg font-medium">Serviceable Areas</h2>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <Card>
+                    <CardHeader>
+                        <CardTitle>Manage Serviceable Areas</CardTitle>
+                        <CardDescription>Add or remove pincodes where your service is available.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleAddPincode} className="flex items-center gap-2 mb-6">
+                            <Input 
+                                placeholder="Enter 6-digit pincode" 
+                                value={newPincode}
+                                onChange={e => setNewPincode(e.target.value)}
+                                maxLength={6}
+                                className="max-w-xs"
+                            />
+                            <Button type="submit" disabled={isAddingPincode}>
+                                {isAddingPincode ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                                Add Pincode
+                            </Button>
+                        </form>
+                    
+                        {isLoadingLocations ? (
+                        <div className="flex justify-center items-center h-40">
+                            <Loader2 className="h-8 w-8 animate-spin" />
+                        </div>
+                        ) : (
+                        <div className="overflow-x-auto">
+                            <Table>
+                            <TableHeader>
+                                <TableRow>
+                                <TableHead>Pincode</TableHead>
+                                <TableHead className="hidden sm:table-cell">Date Added</TableHead>
+                                <TableHead className="text-right">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {locations.length > 0 ? locations.map((location) => (
+                                <TableRow key={location.id}>
+                                    <TableCell className="font-medium">{location.pincode}</TableCell>
+                                    <TableCell className="hidden sm:table-cell">{location.createdAt ? new Date(location.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button size="sm" variant="destructive" onClick={() => handleDeletePincode(location.id)}>
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Delete
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="h-24 text-center">No serviceable locations added yet.</TableCell>
+                                    </TableRow>
                                 )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        )})}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="delivery-partners">
-             <Card>
-              <CardHeader>
-                <CardTitle>Delivery Partner Applications</CardTitle>
-                <CardDescription>Review and approve or reject new delivery partner applications.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {isLoadingDeliveryPartners ? (
-                  <div className="flex justify-center items-center h-40">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Partner Name</TableHead>
-                           <TableHead className="hidden sm:table-cell">Age</TableHead>
-                          <TableHead className="hidden lg:table-cell">Contact</TableHead>
-                           <TableHead className="hidden lg:table-cell">Applied</TableHead>
-                          <TableHead className="text-center">Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {deliveryPartners.map((partner) => (
-                          <TableRow key={partner.uid}>
-                            <TableCell className="font-medium">{partner.name}</TableCell>
-                            <TableCell className="hidden sm:table-cell">{partner.age}</TableCell>
-                            <TableCell className="hidden lg:table-cell">{partner.email}</TableCell>
-                            <TableCell className="hidden lg:table-cell">{partner.submittedAt ? new Date(partner.submittedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant={getStatusVariant(partner.approvalStatus)} className="capitalize">
-                                {partner.approvalStatus}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex gap-2 justify-end flex-wrap">
-                                 <Link href={`/admin/delivery-partner/${partner.uid}`} passHref>
-                                    <Button size="sm" variant="outline">
-                                        View <ExternalLink className="ml-2 h-4 w-4" />
-                                    </Button>
-                                </Link>
-                                {partner.approvalStatus === 'pending' && (
-                                  <>
-                                    <Button size="sm" onClick={() => handleUpdatePartnerStatus(partner.uid, 'approved')}>Approve</Button>
-                                    <Button size="sm" variant="destructive" onClick={() => handleUpdatePartnerStatus(partner.uid, 'rejected')}>Reject</Button>
-                                  </>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="locations">
-            <Card>
-              <CardHeader>
-                <CardTitle>Manage Serviceable Areas</CardTitle>
-                <CardDescription>Add or remove pincodes where your service is available.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                  <form onSubmit={handleAddPincode} className="flex items-center gap-2 mb-6">
-                    <Input 
-                        placeholder="Enter 6-digit pincode" 
-                        value={newPincode}
-                        onChange={e => setNewPincode(e.target.value)}
-                        maxLength={6}
-                        className="max-w-xs"
-                    />
-                    <Button type="submit" disabled={isAddingPincode}>
-                        {isAddingPincode ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
-                        Add Pincode
-                    </Button>
-                  </form>
-              
-                {isLoadingLocations ? (
-                  <div className="flex justify-center items-center h-40">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Pincode</TableHead>
-                          <TableHead className="hidden sm:table-cell">Date Added</TableHead>
-                          <TableHead className="text-right">Action</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {locations.length > 0 ? locations.map((location) => (
-                          <TableRow key={location.id}>
-                            <TableCell className="font-medium">{location.pincode}</TableCell>
-                            <TableCell className="hidden sm:table-cell">{location.createdAt ? new Date(location.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
-                            <TableCell className="text-right">
-                                <Button size="sm" variant="destructive" onClick={() => handleDeletePincode(location.id)}>
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    Delete
-                                </Button>
-                            </TableCell>
-                          </TableRow>
-                        )) : (
-                            <TableRow>
-                                <TableCell colSpan={3} className="h-24 text-center">No serviceable locations added yet.</TableCell>
-                            </TableRow>
+                            </TableBody>
+                            </Table>
+                        </div>
                         )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+                    </CardContent>
+                    </Card>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
       </div>
     </div>
   );
