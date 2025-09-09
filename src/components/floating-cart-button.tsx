@@ -8,9 +8,11 @@ import { useCart } from '@/contexts/cart-context';
 import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function FloatingCartButton() {
   const { cartCount } = useCart();
+  const { user, userType } = useAuth();
   const pathname = usePathname();
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -22,9 +24,13 @@ export default function FloatingCartButton() {
     }
   }, [cartCount]);
 
-  const isPartnerPage = pathname.startsWith('/admin') || pathname.startsWith('/seller') || pathname.startsWith('/delivery-partner');
+  // Hide if not a logged-in customer
+  if (!user || userType !== 'customer') {
+    return null;
+  }
 
-  if (cartCount === 0 || pathname === '/cart' || pathname === '/checkout' || isPartnerPage) {
+  // Hide on cart/checkout pages, or if cart is empty
+  if (cartCount === 0 || pathname === '/cart' || pathname === '/checkout') {
     return null;
   }
 
