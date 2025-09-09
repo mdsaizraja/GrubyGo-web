@@ -249,6 +249,14 @@ function ApprovedDashboard() {
     }
   };
 
+  const handleRejectOrder = (orderId: string) => {
+    // For now, just hide it from the UI for this session.
+    // A more robust solution might involve writing to a subcollection
+    // on the order to track rejections per partner.
+    setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
+    toast({ title: "Order Rejected", description: "You have rejected this delivery." });
+  }
+
   return (
      <Card className="w-full max-w-6xl shadow-lg">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -303,10 +311,16 @@ function ApprovedDashboard() {
                                     </div>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>
-                                        {isAccepting === order.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
-                                        <span className="ml-2 hidden sm:inline">Accept</span>
-                                    </Button>
+                                    <div className="flex gap-2 justify-end">
+                                        <Button size="sm" variant="destructive" onClick={() => handleRejectOrder(order.id)} disabled={!!isAccepting}>
+                                           <X className="h-4 w-4" />
+                                            <span className="ml-2 hidden sm:inline">Reject</span>
+                                        </Button>
+                                        <Button size="sm" onClick={() => handleAcceptOrder(order.id)} disabled={!!isAccepting}>
+                                            {isAccepting === order.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4" />}
+                                            <span className="ml-2 hidden sm:inline">Accept</span>
+                                        </Button>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ))}
