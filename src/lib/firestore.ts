@@ -311,7 +311,7 @@ export const getDeliveryPartnerData = async (uid: string): Promise<DeliveryPartn
 // Get all delivery partners for the admin panel
 export const getDeliveryPartners = async (): Promise<DeliveryPartnerData[]> => {
     const partnersCol = collection(db, 'delivery-partners');
-    const partnerSnapshot = await getDocs(partnerSnapshot);
+    const partnerSnapshot = await getDocs(partnersCol);
     const partnerList = partnerSnapshot.docs.map(doc => ({
         uid: doc.id,
         ...doc.data()
