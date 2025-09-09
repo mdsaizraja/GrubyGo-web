@@ -33,8 +33,8 @@ export default function AdminDashboardPage() {
   
   const [locations, setLocations] = useState<ServiceableLocation[]>([]);
   const [isLoadingLocations, setIsLoadingLocations] = useState(true);
-  const [newAddress, setNewAddress] = useState('');
-  const [isAddingAddress, setIsAddingAddress] = useState(false);
+  const [newPincode, setNewPincode] = useState('');
+  const [isAddingPincode, setIsAddingPincode] = useState(false);
 
 
   useEffect(() => {
@@ -117,23 +117,23 @@ export default function AdminDashboardPage() {
     }
   };
   
-  const handleAddAddress = async (e: React.FormEvent) => {
+  const handleAddPincode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAddress) {
-        toast({ title: 'Invalid Address', description: 'Please enter an address.', variant: 'destructive'});
+    if (!/^\d{6}$/.test(newPincode)) {
+        toast({ title: 'Invalid Pincode', description: 'Please enter a valid 6-digit pincode.', variant: 'destructive'});
         return;
     }
-    setIsAddingAddress(true);
+    setIsAddingPincode(true);
     try {
-        await addServiceableLocation(newAddress);
-        toast({ title: 'Success', description: `Address added.` });
-        setNewAddress('');
+        await addServiceableLocation(newPincode);
+        toast({ title: 'Success', description: `Pincode ${newPincode} added.` });
+        setNewPincode('');
         fetchLocations();
     } catch (error: any) {
-        console.error('Error adding address:', error);
-        toast({ title: 'Error', description: error.message || 'Failed to add address.', variant: 'destructive' });
+        console.error('Error adding pincode:', error);
+        toast({ title: 'Error', description: error.message || 'Failed to add pincode.', variant: 'destructive' });
     } finally {
-        setIsAddingAddress(false);
+        setIsAddingPincode(false);
     }
   };
   
@@ -344,20 +344,21 @@ export default function AdminDashboardPage() {
                 <AccordionContent>
                     <Card>
                     <CardHeader>
-                        <CardTitle>Manage Serviceable Areas</CardTitle>
-                        <CardDescription>Add or remove addresses where your service is available.</CardDescription>
+                        <CardTitle>Manage Serviceable Pincodes</CardTitle>
+                        <CardDescription>Add or remove pincodes where your service is available.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handleAddAddress} className="flex items-center gap-2 mb-6">
+                        <form onSubmit={handleAddPincode} className="flex items-center gap-2 mb-6">
                             <Input 
-                                placeholder="Enter full address" 
-                                value={newAddress}
-                                onChange={e => setNewAddress(e.target.value)}
+                                placeholder="Enter 6-digit pincode" 
+                                value={newPincode}
+                                onChange={e => setNewPincode(e.target.value.replace(/\D/g, ''))}
                                 className="max-w-xs"
+                                maxLength={6}
                             />
-                            <Button type="submit" disabled={isAddingAddress}>
-                                {isAddingAddress ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
-                                Add Address
+                            <Button type="submit" disabled={isAddingPincode}>
+                                {isAddingPincode ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                                Add Pincode
                             </Button>
                         </form>
                     
@@ -370,7 +371,7 @@ export default function AdminDashboardPage() {
                             <Table>
                             <TableHeader>
                                 <TableRow>
-                                <TableHead>Address</TableHead>
+                                <TableHead>Pincode</TableHead>
                                 <TableHead className="hidden sm:table-cell">Date Added</TableHead>
                                 <TableHead className="text-right">Action</TableHead>
                                 </TableRow>
@@ -378,7 +379,7 @@ export default function AdminDashboardPage() {
                             <TableBody>
                                 {locations.length > 0 ? locations.map((location) => (
                                 <TableRow key={location.id}>
-                                    <TableCell className="font-medium">{location.address}</TableCell>
+                                    <TableCell className="font-medium">{location.pincode}</TableCell>
                                     <TableCell className="hidden sm:table-cell">{location.createdAt ? new Date(location.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                                     <TableCell className="text-right">
                                         <Button size="sm" variant="destructive" onClick={() => handleDeleteLocation(location.id)}>
@@ -389,7 +390,7 @@ export default function AdminDashboardPage() {
                                 </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={3} className="h-24 text-center">No serviceable locations added yet.</TableCell>
+                                        <TableCell colSpan={3} className="h-24 text-center">No serviceable pincodes added yet.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
@@ -407,5 +408,7 @@ export default function AdminDashboardPage() {
 }
 
 
+
+    
 
     
