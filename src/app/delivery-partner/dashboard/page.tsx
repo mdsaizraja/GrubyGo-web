@@ -212,54 +212,57 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
   const displayedNotifications = useRef(new Set<string>());
 
   useEffect(() => {
+    if (!user) return;
+
+    // Listener for orders assigned to this partner
+    const assignedOrdersQuery = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
+    const assignedUnsub = onSnapshot(assignedOrdersQuery, (snapshot) => {
+        const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+        setAssignedOrders(myOrders);
+        setIsLoading(false); // Initial load is done
+    }, (error) => {
+        console.error("Error listening to assigned orders:", error);
+        toast({ title: "Error", description: "Could not fetch your assigned deliveries.", variant: "destructive" });
+        setIsLoading(false);
+    });
+
+    return () => {
+        assignedUnsub();
+    };
+  }, [user, toast]);
+  
+  useEffect(() => {
     if (!user || partnerData.availability === 'offline') {
-      setIsLoading(false);
-      setAssignedOrders([]);
       return () => {};
     }
 
-    setIsLoading(true);
-
-    // Listener for available orders in the partner's pincode
+    // Listener for NEW available orders in the partner's pincode
+    const sixtySecondsAgo = Timestamp.now().seconds - 60;
     const availableOrdersQuery = query(
       collection(db, 'orders'),
       where('pincode', '==', partnerData.pincode),
-      where('status', '==', 'Awaiting Delivery Partner')
+      where('status', '==', 'Awaiting Delivery Partner'),
+      where('orderDate', '>', Timestamp.fromMillis(sixtySecondsAgo * 1000))
     );
     
     const availableUnsub = onSnapshot(availableOrdersQuery, (snapshot) => {
         const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
         
         const newOrder = availableOrders.find(order => 
-            !displayedNotifications.current.has(order.id) && 
-            !order.deliveryPartnerId &&
-            order.orderDate.seconds > (Timestamp.now().seconds - 60)
+            !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
         );
 
         if (newOrder && !notificationOrder) {
             setNotificationOrder(newOrder);
             displayedNotifications.current.add(newOrder.id);
         }
-        setIsLoading(false);
     }, (error) => {
         console.error("Error listening to available orders:", error);
         toast({ title: "Error", description: "Could not listen for new delivery requests.", variant: "destructive" });
-        setIsLoading(false);
-    });
-
-    // Listener for orders assigned to this partner
-    const assignedOrdersQuery = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
-    
-    const assignedUnsub = onSnapshot(assignedOrdersQuery, (snapshot) => {
-        const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-        setAssignedOrders(myOrders);
-    }, (error) => {
-        console.error("Error listening to assigned orders:", error);
     });
 
     return () => {
         availableUnsub();
-        assignedUnsub();
     };
 
   }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
@@ -468,4 +471,7 @@ export default function DeliveryPartnerDashboardPage() {
   );
 }
 
+    
+
+    
     
