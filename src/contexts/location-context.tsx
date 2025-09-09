@@ -98,6 +98,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         const newLocation: Location = { latitude, longitude };
         
         try {
+            toast({ title: 'Getting Pincode', description: 'Using AI to determine your pincode for better accuracy.'});
             const aiResult = await pincodeLookup({ latitude, longitude });
             if (aiResult.pincode && /^\d{6}$/.test(aiResult.pincode)) {
                 
