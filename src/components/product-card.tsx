@@ -4,16 +4,66 @@
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { type Product } from '@/lib/firestore';
-import { ShoppingCart } from 'lucide-react';
+import { type Product, type FoodProduct } from '@/lib/firestore';
+import { ShoppingCart, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
+import { useEffect, useState } from 'react';
 
 interface ProductCardProps {
   product: Product;
 }
 
+const isProductAvailable = (product: FoodProduct, currentTime: Date): { available: boolean; message?: string } => {
+    if (product.availabilityType === 'always') {
+        return { available: true };
+    }
+
+    if (product.availabilityType === 'range' && product.availabilityStartTime && product.availabilityEndTime) {
+        const [startHours, startMinutes] = product.availabilityStartTime.split(':').map(Number);
+        const [endHours, endMinutes] = product.availabilityEndTime.split(':').map(Number);
+
+        const startTime = new Date(currentTime);
+        startTime.setHours(startHours, startMinutes, 0, 0);
+
+        const endTime = new Date(currentTime);
+        endTime.setHours(endHours, endMinutes, 0, 0);
+
+        const isAvailable = currentTime >= startTime && currentTime <= endTime;
+        
+        if (isAvailable) {
+          return { available: true };
+        } else {
+           const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+           const message = currentTime < startTime ? `Available at ${formatTime(startTime)}` : `Available until ${formatTime(endTime)}`;
+           return { available: false, message: currentTime < startTime ? `Available at ${formatTime(startTime)}` : `Not available now` };
+        }
+    }
+
+    return { available: true }; // Default to available if config is incomplete
+};
+
+
 export default function ProductCard({ product }: ProductCardProps) {
+  const [availability, setAvailability] = useState({ available: true, message: '' });
   
+  useEffect(() => {
+    if (product.category === 'food' && product.availabilityType === 'range') {
+        const checkAvailability = () => {
+            const now = new Date();
+            const { available, message } = isProductAvailable(product as FoodProduct, now);
+            setAvailability({ available, message: message || '' });
+        };
+
+        checkAvailability();
+        const interval = setInterval(checkAvailability, 60000); // Check every minute
+        return () => clearInterval(interval);
+    } else {
+        // For non-food items or "always available" items, they are always available.
+        setAvailability({ available: true, message: '' });
+    }
+  }, [product]);
+
+
   const getProductSpecifics = () => {
     switch (product.category) {
       case 'food':
@@ -60,10 +110,20 @@ export default function ProductCard({ product }: ProductCardProps) {
          <p className="text-xl font-bold">
           ₹{product.price.toFixed(2)}
         </p>
-        <Button size="sm">
-            <ShoppingCart className="mr-2 h-4 w-4" />
-            Add
-        </Button>
+         {availability.available ? (
+            <Button size="sm">
+                <ShoppingCart className="mr-2 h-4 w-4" />
+                Add
+            </Button>
+         ) : (
+            <div className="text-right">
+                <Button size="sm" disabled>
+                    <Clock className="mr-2 h-4 w-4" />
+                    Unavailable
+                </Button>
+                {availability.message && <p className="text-xs text-muted-foreground mt-1">{availability.message}</p>}
+            </div>
+         )}
       </CardFooter>
     </Card>
   );
