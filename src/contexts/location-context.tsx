@@ -22,26 +22,6 @@ interface LocationContextType {
 
 export const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
-const getInitialState = () => {
-    if (typeof window === 'undefined') {
-        return { location: null, address: null, isServiceable: null };
-    }
-    try {
-        const storedLocation = localStorage.getItem('userLocation');
-        const storedAddress = localStorage.getItem('userAddress');
-        const storedIsServiceable = localStorage.getItem('isServiceable');
-
-        return {
-            location: storedLocation ? JSON.parse(storedLocation) : null,
-            address: storedAddress,
-            isServiceable: storedIsServiceable ? JSON.parse(storedIsServiceable) : null,
-        };
-    } catch (e) {
-        console.error("Failed to parse initial state from localStorage", e);
-        return { location: null, address: null, isServiceable: null };
-    }
-}
-
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<Location | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -49,7 +29,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
-  
+
   const checkServiceability = useCallback(async (pincode: string) => {
       try {
         const serviceable = await isLocationServiceable(pincode);
@@ -70,25 +50,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
   }, []);
 
-  useEffect(() => {
-    const loadInitialData = async () => {
-        const initialState = getInitialState();
-        if (initialState.location) {
-            setLocation(initialState.location);
-            setAddress(initialState.address);
-            if(initialState.location.pincode) {
-                await checkServiceability(initialState.location.pincode);
-            } else {
-                setIsServiceable(false);
-                setError("Pincode not found for this location.");
-            }
-        }
-        setLoading(false);
-    }
-    loadInitialData();
-  }, [checkServiceability]);
-
-
   const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
     setLoading(true);
     setError(null);
@@ -100,25 +61,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       
       const data = await response.json();
       
-      // Preserve existing pincode if the new fetch doesn't provide one
-      const existingPincode = location?.pincode;
-      const newPincode = data.address?.postcode || existingPincode;
-
+      const newPincode = data.address?.postcode;
       const newLocation: Location = { latitude, longitude, pincode: newPincode };
       const fetchedAddress = data.display_name || 'Address not found';
 
+      setLocation(newLocation);
       setAddress(fetchedAddress);
+      localStorage.setItem('userLocation', JSON.stringify(newLocation));
       localStorage.setItem('userAddress', fetchedAddress);
       
-      if (newLocation.pincode) {
-          await checkServiceability(newLocation.pincode);
+      if (newPincode) {
+          await checkServiceability(newPincode);
       } else {
           setIsServiceable(false);
           setError("Pincode not found for this location.");
+          localStorage.setItem('isServiceable', JSON.stringify(false));
       }
-       
-      setLocation(newLocation); 
-      localStorage.setItem('userLocation', JSON.stringify(newLocation));
       
     } catch (err) {
       console.error('Error fetching address:', err);
@@ -132,7 +90,38 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     } finally {
         setLoading(false);
     }
-  }, [checkServiceability, location]);
+  }, [checkServiceability]);
+
+  useEffect(() => {
+    const loadInitialData = async () => {
+        let storedLocation: Location | null = null;
+        let storedAddress: string | null = null;
+
+        try {
+            const locItem = localStorage.getItem('userLocation');
+            const addrItem = localStorage.getItem('userAddress');
+            if (locItem) storedLocation = JSON.parse(locItem);
+            if (addrItem) storedAddress = addrItem;
+        } catch (e) {
+            console.error("Failed to parse initial state from localStorage", e);
+            localStorage.clear(); // Clear potentially corrupted storage
+        }
+
+        if (storedLocation) {
+            setLocation(storedLocation);
+            setAddress(storedAddress);
+            if (storedLocation.pincode) {
+                await checkServiceability(storedLocation.pincode);
+            } else {
+                setIsServiceable(false);
+                setError("No pincode saved for your location.");
+            }
+        }
+        setLoading(false);
+    };
+
+    loadInitialData();
+  }, [checkServiceability]);
 
   const requestLocation = useCallback(() => {
     setError(null);
