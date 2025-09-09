@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, PackagePlus, Info, Hourglass, Phone, MapPin, DollarSign, ShoppingCart, Package } from 'lucide-react';
-import { saveSellerData, getSellerData, type SellerData, uploadFile } from '@/lib/firestore';
+import { saveSellerData, getSellerData, type SellerData, uploadFile, getProductsBySeller, type Product, getOrdersBySeller, type Order } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -524,22 +524,55 @@ function ShopOnboardingForm({ user, onSave }: { user: any, onSave: () => void })
 }
 
 function ApprovedSellerDashboard() {
+  const { user } = useAuth();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      const fetchData = async () => {
+        setLoading(true);
+        const [productData, orderData] = await Promise.all([
+          getProductsBySeller(user.uid),
+          getOrdersBySeller(user.uid)
+        ]);
+        setProducts(productData);
+        setOrders(orderData);
+        setLoading(false);
+      };
+      fetchData();
+    }
+  }, [user]);
+
+  const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
+  const pendingOrders = orders.filter(order => order.status === 'Processing').length;
 
   const summaryCards = [
-    { title: "Total Revenue", value: "₹1,25,430", icon: <DollarSign /> },
-    { title: "Total Orders", value: "8,210", icon: <ShoppingCart /> },
-    { title: "Products Listed", value: "150", icon: <Package /> },
-    { title: "Pending Orders", value: "32", icon: <Hourglass /> },
+    { title: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: <DollarSign /> },
+    { title: "Total Orders", value: orders.length, icon: <ShoppingCart /> },
+    { title: "Products Listed", value: products.length, icon: <Package /> },
+    { title: "Pending Orders", value: pendingOrders, icon: <Hourglass /> },
   ];
 
-  const recentOrders = [
-    { orderId: "#GRB-89345", customer: "Rohan Sharma", date: "2024-07-28", amount: "₹850", status: "Delivered" },
-    { orderId: "#GRB-89344", customer: "Priya Singh", date: "2024-07-28", amount: "₹1,200", status: "Delivered" },
-    { orderId: "#GRB-89343", customer: "Amit Patel", date: "2024-07-27", amount: "₹450", status: "Processing" },
-    { orderId: "#GRB-89342", customer: "Sneha Reddy", date: "2024-07-27", amount: "₹2,100", status: "Delivered" },
-    { orderId: "#GRB-89341", customer: "Vikram Kumar", date: "2024-07-26", amount: "₹600", status: "Cancelled" },
-  ]
+  const recentOrders = orders.slice(0, 5);
+  
+  const getStatusBadge = (status: Order['status']) => {
+    switch(status) {
+        case "Delivered": return <Badge variant="default">Delivered</Badge>;
+        case "Processing": return <Badge variant="secondary">Processing</Badge>;
+        case "Cancelled": return <Badge variant="destructive">Cancelled</Badge>;
+        default: return <Badge variant="outline">{status}</Badge>;
+    }
+  }
 
+  if (loading) {
+     return (
+        <div className="flex h-48 w-full items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+       );
+  }
 
   return (
     <div className="w-full space-y-6">
@@ -592,15 +625,21 @@ function ApprovedSellerDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentOrders.map((order) => (
+              {recentOrders.length > 0 ? recentOrders.map((order) => (
                 <TableRow key={order.orderId}>
                   <TableCell className="font-medium">{order.orderId}</TableCell>
-                  <TableCell>{order.customer}</TableCell>
-                  <TableCell className="hidden md:table-cell">{order.date}</TableCell>
-                  <TableCell className="text-right">{order.amount}</TableCell>
-                  <TableCell className="text-center">{order.status}</TableCell>
+                  <TableCell>{order.customerName}</TableCell>
+                  <TableCell className="hidden md:table-cell">{new Date(order.date.seconds * 1000).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-right">₹{order.amount.toFixed(2)}</TableCell>
+                  <TableCell className="text-center">{getStatusBadge(order.status)}</TableCell>
                 </TableRow>
-              ))}
+              )) : (
+                <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                        No recent orders found.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -700,5 +739,3 @@ export default function SellerDashboardPage() {
     </div>
   );
 }
-
-    
