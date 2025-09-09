@@ -1,4 +1,5 @@
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -161,24 +162,14 @@ export const getProductsBySeller = async (sellerUid: string): Promise<Product[]>
 
 // Get orders for a specific seller
 export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => {
-    // This is a placeholder. In a real app, you would have an 'orders' collection.
-    // To make the dashboard functional, we'll return some mock data.
-    // In a future step, you could implement a full orders system.
-    console.log(`Fetching orders for seller: ${sellerUid}`);
-    const mockOrders: Order[] = [
-        { id: '1', orderId: "#GRB-89345", customerName: "Rohan Sharma", date: Timestamp.fromDate(new Date("2024-07-28")), amount: 850, status: "Delivered", sellerUid },
-        { id: '2', orderId: "#GRB-89344", customerName: "Priya Singh", date: Timestamp.fromDate(new Date("2024-07-28")), amount: 1200, status: "Delivered", sellerUid },
-        { id: '3', orderId: "#GRB-89343", customerName: "Amit Patel", date: Timestamp.fromDate(new Date("2024-07-27")), amount: 450, status: "Processing", sellerUid },
-        { id: '4', orderId: "#GRB-89342", customerName: "Sneha Reddy", date: Timestamp.fromDate(new Date("2024-07-27")), amount: 2100, status: "Delivered", sellerUid },
-        { id: '5', orderId: "#GRB-89341", customerName: "Vikram Kumar", date: Timestamp.fromDate(new Date("2024-07-26")), amount: 600, status: "Cancelled", sellerUid },
-    ];
-    // In a real implementation, you would query Firestore like this:
-    // const ordersCollection = collection(db, 'orders');
-    // const q = query(ordersCollection, where("sellerUid", "==", sellerUid));
-    // const orderSnapshot = await getDocs(q);
-    // const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-    // return orderList;
-    return Promise.resolve(mockOrders.filter(o => o.sellerUid === sellerUid));
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("sellerUid", "==", sellerUid));
+    const orderSnapshot = await getDocs(q);
+    if (orderSnapshot.empty) {
+        return [];
+    }
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    return orderList;
 };
 
 
