@@ -108,13 +108,38 @@ export default function EditProductPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(getSchema()),
+    defaultValues: { // Set sane defaults to prevent uncontrolled to controlled error
+      productName: '',
+      price: 0,
+      stockQuantity: undefined,
+      shortDescription: '',
+      unitOfMeasure: '',
+      subcategory: '',
+      brand: '',
+      warrantyPeriod: '',
+      cuisine: '',
+      availability: [],
+      prescriptionRequired: false,
+      manufacturer: '',
+    },
   });
 
   useEffect(() => {
       if(product) {
           form.reset({
               ...product,
+              productName: product.productName ?? '',
+              price: product.price ?? 0,
               stockQuantity: product.stockQuantity ?? undefined,
+              shortDescription: product.shortDescription ?? '',
+              unitOfMeasure: 'unitOfMeasure' in product ? product.unitOfMeasure : '',
+              subcategory: 'subcategory' in product ? product.subcategory : '',
+              brand: 'brand' in product ? product.brand : '',
+              warrantyPeriod: 'warrantyPeriod' in product ? product.warrantyPeriod : '',
+              cuisine: 'cuisine' in product ? product.cuisine : '',
+              availability: 'availability' in product ? product.availability : [],
+              prescriptionRequired: 'prescriptionRequired' in product ? product.prescriptionRequired : false,
+              manufacturer: 'manufacturer' in product ? product.manufacturer : '',
           });
       }
   }, [product, form]);
