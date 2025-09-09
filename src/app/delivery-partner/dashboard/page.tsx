@@ -4,7 +4,7 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -210,7 +210,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
   const isInitialLoad = useRef(true);
   const displayedNotifications = useRef(new Set<string>());
 
-  const fetchAvailableOrders = async () => {
+  const fetchAvailableOrders = useCallback(async () => {
     if (isInitialLoad.current) {
         setIsLoading(true);
     }
@@ -219,16 +219,16 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
       
       const sixtySecondsAgo = Timestamp.now().seconds - 60;
       const validOrders = orders.filter(order => order.orderDate.seconds > sixtySecondsAgo);
-
-      if (validOrders.length > 0 && !notificationOrder) {
-        const newOrder = validOrders.find(o => !displayedNotifications.current.has(o.id));
-        if (newOrder) {
-            setNotificationOrder(newOrder);
-            displayedNotifications.current.add(newOrder.id);
-        }
+      setAvailableOrders(validOrders);
+      
+      if (validOrders.length > availableOrders.length) {
+          const newOrder = validOrders.find(o => !displayedNotifications.current.has(o.id));
+          if (newOrder) {
+              setNotificationOrder(newOrder);
+              displayedNotifications.current.add(newOrder.id);
+          }
       }
 
-      setAvailableOrders(validOrders);
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
       if (isInitialLoad.current) {
@@ -240,7 +240,7 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
         isInitialLoad.current = false;
       }
     }
-  }
+  }, [partnerData.pincode, toast, availableOrders.length]);
 
   useEffect(() => {
     if (user) {
@@ -248,14 +248,14 @@ function ApprovedDashboard({ partnerData }: { partnerData: DeliveryPartnerData }
         const interval = setInterval(fetchAvailableOrders, 15000); 
         return () => clearInterval(interval);
     }
-  }, [user]); 
+  }, [user, fetchAvailableOrders]); 
 
   const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
       if (action === 'accepted') {
           setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
       } else if (action === 'rejected' || action === 'timedOut') {
           // If rejected or timed out, just hide it from this partner for this session
-          displayedNotifications.current.add(orderId);
+          setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
       }
       setNotificationOrder(null);
   };
@@ -368,10 +368,10 @@ export default function DeliveryPartnerDashboardPage() {
   const router = useRouter();
   const [partnerData, setPartnerData] = useState<DeliveryPartnerData | null | undefined>(undefined);
 
-  const fetchPartnerStatus = async (uid: string) => {
+  const fetchPartnerStatus = useCallback(async (uid: string) => {
     const data = await getDeliveryPartnerData(uid);
     setPartnerData(data);
-  };
+  }, []);
 
   useEffect(() => {
     if (!loading) {
@@ -383,7 +383,7 @@ export default function DeliveryPartnerDashboardPage() {
         fetchPartnerStatus(user.uid);
       }
     }
-  }, [user, userType, loading, router]);
+  }, [user, userType, loading, router, fetchPartnerStatus]);
   
   const renderContent = () => {
      if (partnerData === undefined || loading) {
