@@ -157,6 +157,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setIsServiceable(false);
         setLoading(false);
         toast({ title: 'Location Error', description: `${errorMsg} Please enter your pincode manually.`, variant: 'destructive' });
+      },
+      {
+        enableHighAccuracy: true, // Request the most accurate location possible
       }
     );
   }, [toast, checkServiceability]);
