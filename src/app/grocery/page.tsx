@@ -13,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 const grocerySubcategories = [
-  { name: 'Fresh fruits & vegetables', slug: 'fresh-fruits-vegetables', icon: <Image src="https://picsum.photos/id/1080/200/200" alt="Fresh fruits & vegetables" width={100} height={100} className="rounded-full" data-ai-hint="fruits vegetables" /> },
+  { name: 'Fresh fruits & vegetables', slug: 'fresh-fruits-vegetables', icon: <Carrot className="h-10 w-10" /> },
   { name: 'Milk products', slug: 'milk-products', icon: <Milk className="h-10 w-10" /> },
   { name: 'Snacks & beverages', slug: 'snacks-beverages', icon: <Cookie className="h-10 w-10" /> },
   { name: 'Cold drinks & juices', slug: 'cold-drinks-juices', icon: <GlassWater className="h-10 w-10" /> },
