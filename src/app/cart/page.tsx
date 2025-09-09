@@ -7,8 +7,7 @@ import { useCart } from '@/contexts/cart-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
-import Header from '@/components/header';
+import { Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export default function CartPage() {
@@ -23,7 +22,6 @@ export default function CartPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
-        <Header />
         <main className="flex-grow container mx-auto px-4 sm:px-6 py-8">
             <div className="mb-6">
                 <Link href="/dashboard">
