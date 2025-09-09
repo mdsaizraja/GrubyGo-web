@@ -86,7 +86,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col group">
+    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
         <CardHeader className="p-0 border-b">
              <div className="relative aspect-square w-full">
                 <Image
