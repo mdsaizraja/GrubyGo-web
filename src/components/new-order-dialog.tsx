@@ -62,6 +62,12 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
         return null;
     }
 
+    const onDialogTimeout = () => {
+        if(order) {
+            onTimeout(order.id);
+        }
+    }
+
     return (
         <AlertDialog open={isOpen} onOpenChange={onClose}>
             <AlertDialogContent>
@@ -78,7 +84,7 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
                     <CountdownTimer 
                         key={order.id} 
                         duration={60} 
-                        onComplete={() => onTimeout(order.id)} 
+                        onComplete={onDialogTimeout} 
                         className="h-28 w-28" 
                     />
                      <div>
@@ -106,3 +112,5 @@ export default function NewOrderDialog({ order, isOpen, onClose, onAccept, onRej
         </AlertDialog>
     );
 }
+
+    

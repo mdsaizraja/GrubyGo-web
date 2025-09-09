@@ -215,19 +215,26 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
     if (!user || partnerData.availability === 'offline') {
       setIsLoading(false);
       setAssignedOrders([]);
-      return;
+      return () => {};
     }
 
-    const q = query(
+    setIsLoading(true);
+
+    // Listener for available orders in the partner's pincode
+    const availableOrdersQuery = query(
       collection(db, 'orders'),
       where('pincode', '==', partnerData.pincode),
       where('status', '==', 'Awaiting Delivery Partner')
     );
     
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const availableUnsub = onSnapshot(availableOrdersQuery, (snapshot) => {
         const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
         
-        const newOrder = availableOrders.find(order => !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId);
+        const newOrder = availableOrders.find(order => 
+            !displayedNotifications.current.has(order.id) && 
+            !order.deliveryPartnerId &&
+            order.orderDate.seconds > (Timestamp.now().seconds - 60)
+        );
 
         if (newOrder && !notificationOrder) {
             setNotificationOrder(newOrder);
@@ -240,15 +247,19 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
         setIsLoading(false);
     });
 
-    const assignedQ = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
-    const unsubscribeAssigned = onSnapshot(assignedQ, (snapshot) => {
+    // Listener for orders assigned to this partner
+    const assignedOrdersQuery = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
+    
+    const assignedUnsub = onSnapshot(assignedOrdersQuery, (snapshot) => {
         const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
         setAssignedOrders(myOrders);
+    }, (error) => {
+        console.error("Error listening to assigned orders:", error);
     });
 
     return () => {
-        unsubscribe();
-        unsubscribeAssigned();
+        availableUnsub();
+        assignedUnsub();
     };
 
   }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
@@ -261,7 +272,7 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
       onAvailabilityChange(newStatus);
   };
   
-  const handleOrderAction = (orderId: string) => {
+  const handleOrderAction = () => {
     setNotificationOrder(null);
   };
 
@@ -276,21 +287,19 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
                 try {
                     await assignDeliveryPartnerToOrder(orderId, user.uid);
                     toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-                    handleOrderAction(orderId);
+                    handleOrderAction();
                 } catch (err: any) {
                     toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
                     setNotificationOrder(null);
                 }
             }}
-            onReject={async (orderId) => {
+            onReject={async () => {
                 toast({ title: "Order Rejected", description: "You have rejected this delivery." });
-                handleOrderAction(orderId);
-                // Note: The cloud function would ideally re-assign, but for now we just close the dialog.
-                await Promise.resolve();
+                handleOrderAction();
             }}
-            onTimeout={(orderId) => {
+            onTimeout={() => {
                 toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
-                handleOrderAction(orderId);
+                handleOrderAction();
             }}
             type="delivery-partner"
         />
@@ -458,3 +467,5 @@ export default function DeliveryPartnerDashboardPage() {
     </div>
   );
 }
+
+    
