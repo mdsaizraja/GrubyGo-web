@@ -4,6 +4,7 @@
 
 
 
+
 import { db, storage } from './firebase';
 import { doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp, Timestamp, addDoc, query, where, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -20,6 +21,8 @@ export interface SellerData {
   submittedAt: Timestamp;
   latitude?: number;
   longitude?: number;
+  rating?: number;
+  deliveryTime?: string;
 
   // Category specific fields
   cuisineType?: string;

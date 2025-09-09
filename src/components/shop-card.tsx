@@ -2,17 +2,16 @@
 'use client';
 
 import { type SellerData, type Product } from '@/lib/firestore';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from './ui/card';
-import { Badge } from './ui/badge';
+import { Card } from './ui/card';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from '@/components/ui/carousel';
-import ProductCard from './product-card';
-import { MapPin, Loader2 } from 'lucide-react';
+import { MapPin, Star, Clock } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import Autoplay from "embla-carousel-autoplay";
 
 interface ShopCardProps {
     seller: SellerData;
@@ -24,58 +23,92 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
     const descriptionText = () => {
         switch (seller.category) {
             case 'food':
-                return seller.cuisineType;
+                return seller.cuisineType || 'Food';
             case 'grocery':
-                return seller.groceryTypes;
+                return seller.groceryTypes || 'Groceries';
             case 'electronics':
-                return seller.electronicsTypes;
+                return seller.electronicsTypes || 'Electronics';
+            case 'pharmacy':
+                return seller.services || 'Pharmacy';
             default:
                 return seller.category;
         }
     }
 
+    const productImages = products
+        .map(p => p.productImage)
+        .filter(Boolean); // Filter out any empty/null image URLs
+
     return (
-        <Card className="w-full overflow-hidden">
-            <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
-                    <div>
-                        <CardTitle className="text-xl">{seller.shopName}</CardTitle>
-                        <CardDescription className="capitalize">{descriptionText()}</CardDescription>
-                    </div>
-                    {distance !== undefined && (
-                         <div className="flex items-center text-sm text-muted-foreground shrink-0">
-                            <MapPin className="h-4 w-4 mr-2" />
-                            <span>{distance.toFixed(1)} km away</span>
+        <Link href={`/seller/${seller.uid}`} passHref>
+            <Card className="w-full h-80 overflow-hidden rounded-xl shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 group">
+                <div className="relative w-full h-full">
+                    {productImages.length > 0 ? (
+                        <Carousel
+                            className="w-full h-full"
+                            plugins={[
+                                Autoplay({
+                                  delay: 3000 + Math.floor(Math.random() * 1000), // Stagger autoplay
+                                  stopOnInteraction: false,
+                                }),
+                            ]}
+                            opts={{ loop: true }}
+                        >
+                            <CarouselContent>
+                                {productImages.map((src, index) => (
+                                    <CarouselItem key={index}>
+                                        <div className="relative w-full h-80">
+                                            <Image
+                                                src={src}
+                                                alt={`${seller.shopName} product ${index + 1}`}
+                                                fill
+                                                className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
+                                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                            />
+                                        </div>
+                                    </CarouselItem>
+                                ))}
+                            </CarouselContent>
+                        </Carousel>
+                    ) : (
+                         <div className="relative w-full h-80 bg-muted">
+                            <Image
+                                src={`https://picsum.photos/600/400?grayscale&blur=2&random=${seller.uid}`}
+                                alt={`${seller.shopName} placeholder`}
+                                fill
+                                className="object-cover"
+                                data-ai-hint="restaurant interior"
+                            />
                         </div>
                     )}
-                </div>
-            </CardHeader>
-            <CardContent>
-                {products.length > 0 ? (
-                <Carousel
-                    opts={{
-                    align: "start",
-                    loop: products.length > 5,
-                    }}
-                    className="w-full"
-                >
-                    <CarouselContent className="-ml-4">
-                    {products.map((product) => (
-                        <CarouselItem key={product.id} className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
-                            <ProductCard product={product} />
-                        </CarouselItem>
-                    ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="hidden sm:flex" />
-                    <CarouselNext className="hidden sm:flex" />
-                </Carousel>
-                ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                       <Loader2 className="mx-auto h-6 w-6 animate-spin mb-2" />
-                       <p>Loading products...</p>
+
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+
+                    {/* Content Overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                        <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
+                        <p className="text-sm text-white/90 capitalize truncate">{descriptionText()}</p>
+                        
+                        <div className="flex items-center justify-between mt-3 text-xs font-medium">
+                            <div className="flex items-center gap-1 bg-green-700/80 px-2 py-1 rounded-md">
+                                <Star className="h-3 w-3" />
+                                <span>{seller.rating || 4.2}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>{seller.deliveryTime || '25-30 min'}</span>
+                            </div>
+                           {distance !== undefined && (
+                                <div className="flex items-center gap-1">
+                                    <MapPin className="h-3 w-3" />
+                                    <span>{distance.toFixed(1)} km</span>
+                                </div>
+                           )}
+                        </div>
                     </div>
-                )}
-            </CardContent>
-        </Card>
+                </div>
+            </Card>
+        </Link>
     )
 }
