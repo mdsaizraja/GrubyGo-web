@@ -4,7 +4,6 @@
 import { createContext, useState, useEffect, ReactNode, useCallback, useContext } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { isLocationServiceable } from '@/lib/firestore';
-import { pincodeLookup } from '@/ai/flows/pincode-lookup';
 
 interface Location {
   latitude: number;
@@ -124,29 +123,30 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             if (!apiKey) {
                 throw new Error("Google Maps API key is not configured.");
             }
-
-            // Prioritize AI for pincode, fetch address in parallel
-            const pincodePromise = pincodeLookup({ latitude, longitude });
             
-            const addressPromise = fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status !== 'OK' || !data.results || data.results.length === 0) {
-                        throw new Error(data.error_message || 'No address found for your location.');
-                    }
-                    const fetchedAddress = data.results[0].formatted_address || 'Address not found';
-                    setAddress(fetchedAddress);
-                    localStorage.setItem('userAddress', fetchedAddress);
-                });
+            const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`);
+            const data = await response.json();
 
-            // Wait for both promises
-            const [aiResult, _] = await Promise.all([pincodePromise, addressPromise]);
+            if (data.status !== 'OK' || !data.results || data.results.length === 0) {
+                throw new Error(data.error_message || 'No address found for your location.');
+            }
+            
+            const result = data.results[0];
+            const fetchedAddress = result.formatted_address || 'Address not found';
+            setAddress(fetchedAddress);
+            localStorage.setItem('userAddress', fetchedAddress);
 
-            if (aiResult.pincode) {
-                await setPincode(aiResult.pincode);
+            const postalCodeComponent = result.address_components.find((component: any) =>
+              component.types.includes("postal_code")
+            );
+
+            const extractedPincode = postalCodeComponent ? postalCodeComponent.long_name : null;
+
+            if (extractedPincode && /^\d{6}$/.test(extractedPincode)) {
+                await setPincode(extractedPincode);
                 toast({ title: 'Location Updated', description: 'Your location has been successfully updated.' });
             } else {
-                throw new Error("AI could not determine your pincode. Please set it manually.");
+                 throw new Error("Could not determine your pincode from the address. Please set it manually.");
             }
 
         } catch (err: any) {
