@@ -27,25 +27,31 @@ type LastAction = {
     productName?: string;
 };
 
+const getInitialCart = (): CartItem[] => {
+    if (typeof window === 'undefined') {
+        return [];
+    }
+    try {
+        const storedCart = localStorage.getItem('cart');
+        if (storedCart) {
+            const parsedCart = JSON.parse(storedCart);
+            // Basic validation to ensure it's an array of cart items
+            if (Array.isArray(parsedCart) && parsedCart.every(item => item.product && typeof item.quantity === 'number')) {
+                return parsedCart;
+            }
+        }
+    } catch (error) {
+        console.error("Failed to parse cart from localStorage", error);
+    }
+    return [];
+};
+
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>(getInitialCart);
   const { toast } = useToast();
   const lastAction = useRef<LastAction>({ type: null });
 
-  useEffect(() => {
-    // Load cart from localStorage on initial render
-    try {
-      const storedCart = localStorage.getItem('cart');
-      if (storedCart) {
-        const parsedCart = JSON.parse(storedCart);
-        if (Array.isArray(parsedCart)) {
-           setCartItems(parsedCart);
-        }
-      }
-    } catch (error) {
-      console.error("Failed to parse cart from localStorage", error);
-    }
-  }, []);
 
   useEffect(() => {
     // Save cart to localStorage whenever it changes
