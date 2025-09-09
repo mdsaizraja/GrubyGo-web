@@ -24,7 +24,9 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
 
   const handleManualPincodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPincode(manualPincode);
+    if (manualPincode.length === 6) {
+        setPincode(manualPincode);
+    }
   }
 
   return (
@@ -36,35 +38,34 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
             Enable Location to Continue
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center pt-2">
-            To provide you with the best delivery experience, we need to know where you are. Please allow location access or enter your pincode.
+            To provide you with the best delivery experience, we need to know where you are. Please allow location access.
           </AlertDialogDescription>
         </AlertDialogHeader>
         
         {error && (
-            <p className="text-sm text-center text-destructive bg-destructive/10 p-3 rounded-md">{error}</p>
+            <div className="text-sm text-center text-destructive bg-destructive/10 p-3 rounded-md">
+                <p className="font-semibold">Automatic detection failed</p>
+                <p>{error}</p>
+                 <form onSubmit={handleManualPincodeSubmit} className="space-y-2 pt-3 text-left">
+                    <Label htmlFor="pincode" className="text-foreground">Enter your pincode manually:</Label>
+                    <div className="flex gap-2">
+                        <Input
+                            id="pincode"
+                            value={manualPincode}
+                            onChange={(e) => setManualPincode(e.target.value.replace(/\D/g, ''))}
+                            maxLength={6}
+                            placeholder="6-digit pincode"
+                            required
+                        />
+                        <Button type="submit" disabled={loading}>
+                            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Go"}
+                        </Button>
+                    </div>
+                </form>
+            </div>
         )}
 
-        {showManualInput ? (
-          <form onSubmit={handleManualPincodeSubmit} className="space-y-4 pt-2">
-            <div className="space-y-2">
-              <Label htmlFor="pincode">6-Digit Pincode</Label>
-              <Input
-                id="pincode"
-                value={manualPincode}
-                onChange={(e) => setManualPincode(e.target.value.replace(/\D/g, ''))}
-                maxLength={6}
-                placeholder="Enter your pincode"
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Check Serviceability
-            </Button>
-            <Button type="button" variant="link" className="w-full" onClick={requestLocation}>Try again with GPS</Button>
-          </form>
-        ) : (
-          <AlertDialogFooter className="sm:justify-center">
+        <AlertDialogFooter className="sm:justify-center mt-2">
             <Button
               onClick={requestLocation}
               disabled={loading}
@@ -75,10 +76,9 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
               ) : (
                 <MapPin className="mr-2 h-4 w-4" />
               )}
-              Allow Location Access
+              Use Current Location
             </Button>
-          </AlertDialogFooter>
-        )}
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
