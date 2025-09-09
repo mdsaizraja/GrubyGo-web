@@ -22,81 +22,92 @@ interface LocationContextType {
 
 export const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
+const getInitialState = () => {
+    if (typeof window === 'undefined') {
+        return { location: null, address: null, isServiceable: null, loading: true };
+    }
+    try {
+        const storedLocation = localStorage.getItem('userLocation');
+        const storedAddress = localStorage.getItem('userAddress');
+        const storedIsServiceable = localStorage.getItem('isServiceable');
+
+        return {
+            location: storedLocation ? JSON.parse(storedLocation) : null,
+            address: storedAddress,
+            isServiceable: storedIsServiceable ? JSON.parse(storedIsServiceable) : null,
+            loading: !storedLocation, // If no location, we are in a loading/requesting state
+        };
+    } catch (e) {
+        return { location: null, address: null, isServiceable: null, loading: true };
+    }
+}
+
 export function LocationProvider({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useState<Location | null>(null);
-  const [address, setAddress] = useState<string | null>(null);
-  const [isServiceable, setIsServiceable] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [location, setLocation] = useState<Location | null>(getInitialState().location);
+  const [address, setAddress] = useState<string | null>(getInitialState().address);
+  const [isServiceable, setIsServiceable] = useState<boolean | null>(getInitialState().isServiceable);
+  const [loading, setLoading] = useState(getInitialState().loading);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   
-  // This callback performs the actual check against Firestore
   const checkServiceability = useCallback(async (pincode: string) => {
-      setLoading(true);
-      try {
-        const serviceable = await isLocationServiceable(pincode);
-        setIsServiceable(serviceable);
-        if (!serviceable) {
-            setError("Sorry, we don't deliver to this location yet.");
-        } else {
-            setError(null);
-        }
-      } catch (e) {
-          console.error("Serviceability check failed", e);
-          setIsServiceable(false);
-          setError("Could not verify serviceability for this location.");
-      } finally {
-          setLoading(false);
+      const serviceable = await isLocationServiceable(pincode);
+      setIsServiceable(serviceable);
+      if (!serviceable) {
+          setError("Sorry, we don't deliver to this location yet.");
+      } else {
+          setError(null);
       }
+      return serviceable;
   }, []);
 
-  // This effect triggers the check whenever the location (and its pincode) changes
   useEffect(() => {
+    // Re-validate serviceability on mount if pincode exists
     if (location?.pincode) {
         checkServiceability(location.pincode);
-    } else {
-        // If we have a location but no pincode, it's not serviceable.
-        // If we have no location at all, serviceability is unknown.
-        setIsServiceable(location ? false : null);
     }
-  }, [location, checkServiceability]);
+  }, []); // Run only once on mount to re-validate stored pincode
+
+  useEffect(() => {
+      // Save to localStorage whenever these values change
+      if(location) localStorage.setItem('userLocation', JSON.stringify(location)); else localStorage.removeItem('userLocation');
+      if(address) localStorage.setItem('userAddress', address); else localStorage.removeItem('userAddress');
+      if(isServiceable !== null) localStorage.setItem('isServiceable', JSON.stringify(isServiceable)); else localStorage.removeItem('isServiceable');
+
+  }, [location, address, isServiceable]);
 
 
   const getAddressFromCoordinates = useCallback(async (latitude: number, longitude: number) => {
     setLoading(true);
-    // Reset serviceability status while fetching new address
-    setIsServiceable(null);
+    setError(null);
     try {
       const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch address.');
-      }
-      const data = await response.json();
+      if (!response.ok) throw new Error('Failed to fetch address.');
       
+      const data = await response.json();
       const newLocation: Location = { latitude, longitude };
+      
       if (data.address?.postcode) {
           newLocation.pincode = data.address.postcode;
+          await checkServiceability(data.address.postcode);
+      } else {
+          setIsServiceable(false);
+          setError("Pincode not found for this location.");
       }
        
-      if (data.display_name) {
-        setAddress(data.display_name);
-      } else {
-        setAddress('Address not found');
-      }
-      
-      // Setting location here will trigger the useEffect above to check serviceability
+      setAddress(data.display_name || 'Address not found');
       setLocation(newLocation); 
       
     } catch (err) {
       console.error('Error fetching address:', err);
       setAddress('Could not retrieve address');
       setError('Could not retrieve address information.');
-      setIsServiceable(false);
       setLocation(null);
+      setIsServiceable(false);
     } finally {
         setLoading(false);
     }
-  }, []);
+  }, [checkServiceability]);
 
   const requestLocation = useCallback(() => {
     setError(null);
@@ -113,8 +124,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        getAddressFromCoordinates(latitude, longitude);
-        toast({ title: 'Location Updated', description: 'Your location has been successfully set.' });
+        getAddressFromCoordinates(latitude, longitude).then(() => {
+            toast({ title: 'Location Updated', description: 'Your location has been successfully set.' });
+        });
       },
       (err) => {
         let errorMsg = 'An unknown error occurred.';
@@ -139,18 +151,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
     );
   }, [toast, getAddressFromCoordinates]);
-  
-  // On initial load, we don't request location automatically.
-  // The UI will prompt the user if no location is available.
-  useEffect(() => {
-    setLoading(false);
-  }, [])
 
 
   const value = {
     location,
     address,
-    loading,
+    loading: loading,
     error,
     isServiceable,
     requestLocation,
