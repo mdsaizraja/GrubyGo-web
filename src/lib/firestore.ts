@@ -110,14 +110,25 @@ export type Product = GroceryProduct | ElectronicsProduct | FoodProduct | Pharma
 
 
 // Order Interface
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  productImage: string;
+  price: number;
+  quantity: number;
+}
+
 export interface Order {
     id: string;
     orderId: string;
+    customerId: string;
     customerName: string;
-    date: Timestamp;
-    amount: number;
-    status: 'Processing' | 'Delivered' | 'Cancelled';
-    sellerUid: string;
+    items: OrderItem[];
+    totalAmount: number;
+    status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+    orderDate: Timestamp;
+    shippingAddress: string;
+    sellerUid: string; // Keep seller UID for seller-side queries
 }
 
 
@@ -223,6 +234,19 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
     }
     const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
     return orderList;
+};
+
+// Get orders for a specific customer
+export const getOrdersByCustomer = async (customerId: string): Promise<Order[]> => {
+    const ordersCollection = collection(db, 'orders');
+    const q = query(ordersCollection, where("customerId", "==", customerId));
+    const orderSnapshot = await getDocs(q);
+    if (orderSnapshot.empty) {
+        return [];
+    }
+    const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    // Sort orders by date, most recent first
+    return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
 // Update an order's status

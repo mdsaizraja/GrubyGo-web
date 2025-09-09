@@ -531,7 +531,7 @@ function ApprovedSellerDashboard() {
     }
   }, [user]);
 
-  const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
+  const totalRevenue = orders.reduce((sum, order) => sum + order.totalAmount, 0);
   const pendingOrders = orders.filter(order => order.status === 'Processing').length;
 
   const summaryCards = [
@@ -619,8 +619,8 @@ function ApprovedSellerDashboard() {
                 <TableRow key={order.orderId}>
                   <TableCell className="font-medium">{order.orderId}</TableCell>
                   <TableCell>{order.customerName}</TableCell>
-                  <TableCell className="hidden md:table-cell">{new Date(order.date.seconds * 1000).toLocaleDateString()}</TableCell>
-                  <TableCell className="text-right">₹{order.amount.toFixed(2)}</TableCell>
+                  <TableCell className="hidden md:table-cell">{new Date(order.orderDate.seconds * 1000).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-right">₹{order.totalAmount.toFixed(2)}</TableCell>
                   <TableCell className="text-center">{getStatusBadge(order.status)}</TableCell>
                 </TableRow>
               )) : (

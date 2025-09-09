@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Search, User, LogOut, Settings, ShoppingBag } from 'lucide-react';
+import { MapPin, Search, User, LogOut, Settings, ShoppingBag, History } from 'lucide-react';
 import Logo from './logo';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -17,13 +17,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
-import { useCart } from '@/contexts/cart-context';
-import { Badge } from './ui/badge';
 
 export default function Header() {
   const { user, logout } = useAuth();
   const { location, address, requestLocation } = useLocation();
-  const { cartCount } = useCart();
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
@@ -76,13 +73,17 @@ export default function Header() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </Link>
                 </DropdownMenuItem>
-                 <DropdownMenuItem>
-                  <ShoppingBag className="mr-2 h-4 w-4" />
-                  <span>Orders</span>
+                 <DropdownMenuItem asChild>
+                    <Link href="/orders">
+                      <History className="mr-2 h-4 w-4" />
+                      <span>Orders</span>
+                    </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <Settings className="mr-2 h-4 w-4" />

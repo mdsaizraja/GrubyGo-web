@@ -42,6 +42,7 @@ function OrderStatusSelector({ orderId, currentStatus, onStatusChange }: { order
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="Processing">Processing</SelectItem>
+                <SelectItem value="Shipped">Shipped</SelectItem>
                 <SelectItem value="Delivered">Delivered</SelectItem>
                 <SelectItem value="Cancelled">Cancelled</SelectItem>
             </SelectContent>
@@ -142,8 +143,8 @@ export default function AllOrdersPage() {
                                             <TableRow key={order.id}>
                                                 <TableCell className="font-medium">{order.orderId}</TableCell>
                                                 <TableCell>{order.customerName}</TableCell>
-                                                <TableCell className="hidden md:table-cell">{new Date(order.date.seconds * 1000).toLocaleDateString()}</TableCell>
-                                                <TableCell className="hidden sm:table-cell text-right">₹{order.amount.toFixed(2)}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{new Date(order.orderDate.seconds * 1000).toLocaleDateString()}</TableCell>
+                                                <TableCell className="hidden sm:table-cell text-right">₹{order.totalAmount.toFixed(2)}</TableCell>
                                                 <TableCell className="text-center">
                                                     <OrderStatusSelector orderId={order.id} currentStatus={order.status} onStatusChange={handleStatusChange} />
                                                 </TableCell>
