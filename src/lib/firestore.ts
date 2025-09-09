@@ -395,13 +395,20 @@ export const getOrdersBySeller = async (sellerUid: string): Promise<Order[]> => 
     return orderList.sort((a, b) => b.orderDate.seconds - a.orderDate.seconds);
 };
 
-// Get orders by status and pincode (for delivery partners)
-export const getOrdersByStatus = async (status: OrderStatus, pincode: string): Promise<Order[]> => {
+// Get available orders for a given pincode
+export const getAvailableOrders = async (pincode: string): Promise<Order[]> => {
     const ordersCollection = collection(db, 'orders');
-    const q = query(ordersCollection, where("status", "==", status), where("pincode", "==", pincode));
+    const q = query(
+        ordersCollection, 
+        where("pincode", "==", pincode), 
+        where("status", "==", "Awaiting Delivery Partner")
+    );
     const orderSnapshot = await getDocs(q);
+    const sixtySecondsAgo = Timestamp.now().seconds - 60;
     const orderList = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-    return orderList.sort((a, b) => a.orderDate.seconds - b.orderDate.seconds);
+    
+    // Also filter by time locally to ensure we don't show expired requests
+    return orderList.filter(order => order.orderDate.seconds > sixtySecondsAgo);
 };
 
 

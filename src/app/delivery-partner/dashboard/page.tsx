@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, User, Phone, Bike, Hourglass, Info, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, Order, updateDeliveryPartnerAvailability, assignDeliveryPartnerToOrder } from '@/lib/firestore';
+import { saveDeliveryPartnerData, getDeliveryPartnerData, uploadFile, type DeliveryPartnerData, Order, updateDeliveryPartnerAvailability, assignDeliveryPartnerToOrder, getOrdersByDeliveryPartner, getAvailableOrders } from '@/lib/firestore';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
@@ -210,56 +210,50 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
   const [notificationOrder, setNotificationOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const displayedNotifications = useRef(new Set<string>());
+  const isInitialLoad = useRef(true);
 
-  useEffect(() => {
-    if (!user) return;
 
-    setIsLoading(true);
+  const fetchAndCheckOrders = useCallback(async () => {
+    if (!user || partnerData.availability === 'offline') return;
 
-    const assignedOrdersQuery = query(collection(db, 'orders'), where("deliveryPartnerId", "==", user.uid));
-    const assignedUnsub = onSnapshot(assignedOrdersQuery, (snapshot) => {
-        const myOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+     if (isInitialLoad.current) {
+        setIsLoading(true);
+      }
+
+    try {
+        const [myOrders, availableRequests] = await Promise.all([
+            getOrdersByDeliveryPartner(user.uid),
+            getAvailableOrders(partnerData.pincode)
+        ]);
+
         setAssignedOrders(myOrders);
-        setIsLoading(false);
-    }, (error) => {
-        console.error("Error listening to assigned orders:", error);
-        toast({ title: "Error", description: "Could not fetch your assigned deliveries.", variant: "destructive" });
-        setIsLoading(false);
-    });
 
-    let availableUnsub = () => {};
-
-    if (partnerData.availability === 'online') {
-        const availableOrdersQuery = query(
-            collection(db, 'orders'),
-            where('pincode', '==', partnerData.pincode),
-            where('status', '==', 'Awaiting Delivery Partner')
-        );
+        const newOrder = availableRequests.find(order => !displayedNotifications.current.has(order.id));
         
-        availableUnsub = onSnapshot(availableOrdersQuery, (snapshot) => {
-            const availableOrders: Order[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
-            
-            const newOrder = availableOrders.find(order => 
-                !displayedNotifications.current.has(order.id) && !order.deliveryPartnerId
-            );
+        if (newOrder && !notificationOrder) {
+            setNotificationOrder(newOrder);
+            displayedNotifications.current.add(newOrder.id);
+        }
 
-            if (newOrder && !notificationOrder) { // Only show notification if one isn't already active
-                 setNotificationOrder(newOrder);
-                 displayedNotifications.current.add(newOrder.id);
-            }
-        }, (error) => {
-            console.error("Error listening to available orders:", error);
-            toast({ title: "Error", description: "Could not listen for new delivery requests.", variant: "destructive" });
-        });
+    } catch (error) {
+        console.error("Error fetching orders:", error);
+        toast({ title: "Error", description: "Could not fetch delivery data.", variant: "destructive" });
+    } finally {
+        if (isInitialLoad.current) {
+            setIsLoading(false);
+            isInitialLoad.current = false;
+        }
     }
-
-    return () => {
-        assignedUnsub();
-        availableUnsub();
-    };
-
   }, [user, partnerData.pincode, partnerData.availability, toast, notificationOrder]);
 
+
+  useEffect(() => {
+    if (user && partnerData.availability === 'online') {
+      fetchAndCheckOrders(); // Initial fetch
+      const interval = setInterval(fetchAndCheckOrders, 15000); // Poll every 15 seconds
+      return () => clearInterval(interval);
+    }
+  }, [user, partnerData.availability, fetchAndCheckOrders]);
 
   const handleAvailabilityToggle = async (isOnline: boolean) => {
       if (!user) return;
@@ -268,7 +262,10 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
       onAvailabilityChange(newStatus);
   };
   
-  const handleOrderAction = () => {
+  const handleOrderAction = (orderId: string, action: 'accepted' | 'rejected' | 'timedOut') => {
+     if (action === 'accepted') {
+        fetchAndCheckOrders(); // Refetch immediately after accepting
+    }
     setNotificationOrder(null);
   };
 
@@ -283,7 +280,7 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
                 try {
                     await assignDeliveryPartnerToOrder(orderId, user.uid);
                     toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-                    handleOrderAction();
+                    handleOrderAction(orderId, 'accepted');
                 } catch (err: any) {
                     toast({ title: "Error", description: err.message || "Could not accept the order.", variant: "destructive" });
                     setNotificationOrder(null);
@@ -291,11 +288,11 @@ function ApprovedDashboard({ partnerData, onAvailabilityChange }: { partnerData:
             }}
             onReject={async () => {
                 toast({ title: "Order Rejected", description: "You have rejected this delivery." });
-                handleOrderAction();
+                handleOrderAction(notificationOrder!.id, 'rejected');
             }}
-            onTimeout={() => {
+            onTimeout={(orderId) => {
                 toast({ title: "Order Expired", description: `Request for order ${notificationOrder?.orderId} has expired.` });
-                handleOrderAction();
+                handleOrderAction(orderId, 'timedOut');
             }}
             type="delivery-partner"
         />
@@ -463,4 +460,5 @@ export default function DeliveryPartnerDashboardPage() {
     </div>
   );
 }
+
 
