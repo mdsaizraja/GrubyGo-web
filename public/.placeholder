@@ -1,0 +1,1 @@
+This file ensures the public directory is created. You can serve static assets like images, fonts, or sound files from here. For example, a file located at public/notification.mp3 can be accessed at /notification.mp3 in your application.

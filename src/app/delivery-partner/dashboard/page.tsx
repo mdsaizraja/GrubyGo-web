@@ -195,6 +195,7 @@ function ApprovedDashboard() {
   const [isAccepting, setIsAccepting] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -203,14 +204,20 @@ function ApprovedDashboard() {
   }, []);
 
   const fetchAvailableOrders = async () => {
-    setIsLoading(true);
+    if (isInitialLoad.current) {
+        setIsLoading(true);
+    }
     try {
       const orders = await getOrdersByStatus('Awaiting Delivery Partner');
-      if (orders.length > availableOrders.length && availableOrders.length > 0 && audioRef.current) {
-          audioRef.current.play().catch(e => console.log("Audio play failed:", e));
+      
+      // Play sound only if new orders have arrived since the last check
+      if (orders.length > availableOrders.length && !isInitialLoad.current) {
+          audioRef.current?.play().catch(e => console.log("Audio play failed:", e));
       }
 
-      // Fetch seller info for new orders
+      setAvailableOrders(orders);
+
+      // Fetch seller info for any new orders
       const newSellerIds = orders
         .map(o => o.sellerUid)
         .filter(id => !sellerInfo[id]);
@@ -229,20 +236,24 @@ function ApprovedDashboard() {
           setSellerInfo(prev => ({...prev, ...newSellerInfo}));
       }
 
-      setAvailableOrders(orders);
     } catch(err) {
       console.error("Failed to fetch available orders:", err);
-      toast({ title: "Error", description: "Could not load available orders.", variant: "destructive" });
+      if (isInitialLoad.current) {
+        toast({ title: "Error", description: "Could not load available orders.", variant: "destructive" });
+      }
     } finally {
-      setIsLoading(false);
+      if (isInitialLoad.current) {
+        setIsLoading(false);
+        isInitialLoad.current = false;
+      }
     }
   }
 
   useEffect(() => {
     fetchAvailableOrders();
-    const interval = setInterval(fetchAvailableOrders, 15000); // Poll for new orders every 15 seconds
+    const interval = setInterval(fetchAvailableOrders, 10000); // Poll for new orders every 10 seconds
     return () => clearInterval(interval);
-  }, []);
+  }, []); // Run only once on mount
 
   const handleAcceptOrder = async (orderId: string) => {
     if (!user) return;
@@ -250,7 +261,8 @@ function ApprovedDashboard() {
     try {
         await assignDeliveryPartnerToOrder(orderId, user.uid);
         toast({ title: "Order Accepted", description: "You have been assigned to this delivery." });
-        fetchAvailableOrders(); // Refresh the list
+        // Immediately filter out the accepted order from the UI
+        setAvailableOrders(prev => prev.filter(o => o.id !== orderId));
     } catch (err) {
         console.error("Failed to accept order:", err);
         toast({ title: "Error", description: "Could not accept the order. It may have been taken by another partner.", variant: "destructive" });
@@ -271,7 +283,7 @@ function ApprovedDashboard() {
           </Link>
         </CardHeader>
         <CardContent>
-          {isLoading && availableOrders.length === 0 ? (
+          {isLoading ? (
              <div className="flex justify-center items-center h-40">
                 <Loader2 className="h-8 w-8 animate-spin" />
              </div>
