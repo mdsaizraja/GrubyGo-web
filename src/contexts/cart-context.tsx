@@ -115,12 +115,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const clearCart = (showToast = true) => {
-    if (cartItems.length > 0 && showToast) {
-        toast({ title: "Cart Cleared", description: "Your order has been placed successfully." });
-    }
     setCartItems([]);
-    // Reset any pending actions since the cart is now empty
-    lastAction.current = { type: null };
+    if (showToast) {
+        toast({ title: "Cart Cleared", description: "Your cart has been cleared." });
+    }
   };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);

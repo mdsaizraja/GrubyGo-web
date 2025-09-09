@@ -18,6 +18,17 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { createOrder, type CheckoutDetails } from '@/lib/firestore';
 
+function FullscreenLoader({ message }: { message: string }) {
+    return (
+        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <Loader2 className="h-10 w-10 animate-spin" />
+                <p className="text-lg text-muted-foreground">{message}</p>
+            </div>
+        </div>
+    );
+}
+
 export default function CheckoutPage() {
     const { user, loading: authLoading } = useAuth();
     const { cartItems, totalPrice, clearCart, cartCount } = useCart();
@@ -28,7 +39,7 @@ export default function CheckoutPage() {
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
     const [paymentMethod, setPaymentMethod] = useState<'cod' | 'online'>('cod');
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
     useEffect(() => {
         if (!authLoading) {
@@ -73,8 +84,7 @@ export default function CheckoutPage() {
             return;
         }
 
-        setIsSubmitting(true);
-        toast({ title: "Placing Order...", description: "Please wait." });
+        setIsPlacingOrder(true);
         
         try {
             const checkoutDetails: CheckoutDetails = {
@@ -86,14 +96,14 @@ export default function CheckoutPage() {
             
             const orderId = await createOrder(user!.uid, cartItems, checkoutDetails);
             
-            clearCart();
+            clearCart(false); // Clear cart without showing toast, as we navigate away.
             router.push(`/waiting-for-confirmation/${orderId}`);
 
         } catch (error) {
             console.error("Error placing order: ", error);
             const errorMessage = error instanceof Error ? error.message : "Could not place your order.";
             toast({ title: "Order Failed", description: errorMessage, variant: "destructive" });
-            setIsSubmitting(false);
+            setIsPlacingOrder(false);
         }
     };
     
@@ -106,6 +116,8 @@ export default function CheckoutPage() {
     }
 
     return (
+        <>
+        {isPlacingOrder && <FullscreenLoader message="Placing your order... Please wait." />}
         <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
             <main className="flex-grow container mx-auto px-4 sm:px-6 py-8">
                  <div className="mb-6">
@@ -237,13 +249,14 @@ export default function CheckoutPage() {
                                 </div>
                             </CardContent>
                         </Card>
-                        <Button type="submit" className="w-full mt-6" disabled={isSubmitting}>
-                           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        <Button type="submit" className="w-full mt-6" disabled={isPlacingOrder}>
+                           {isPlacingOrder ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                             Place Order
                         </Button>
                     </div>
                 </form>
             </main>
         </div>
+        </>
     );
 }
