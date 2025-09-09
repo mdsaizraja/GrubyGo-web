@@ -15,7 +15,7 @@ import { MapPin, Loader2 } from 'lucide-react';
 import { useLocation } from '@/hooks/use-location';
 
 export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
-  const { requestLocation, loading, error } = useLocation();
+  const { requestLocation, loading, error, isServiceable } = useLocation();
 
   return (
     <AlertDialog open={isOpen}>
@@ -30,7 +30,7 @@ export default function LocationRequestDialog({ isOpen }: { isOpen: boolean }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
-            <p className="text-sm text-center text-destructive">{error}</p>
+            <p className="text-sm text-center text-destructive bg-destructive/10 p-3 rounded-md">{error}</p>
         )}
         <AlertDialogFooter className="sm:justify-center">
           <Button

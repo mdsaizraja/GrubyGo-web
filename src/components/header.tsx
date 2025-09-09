@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Search, User, LogOut, Settings, ShoppingBag, History } from 'lucide-react';
+import { MapPin, Search, User, LogOut, Settings, ShoppingBag, History, CheckCircle2, XCircle } from 'lucide-react';
 import Logo from './logo';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -20,7 +20,17 @@ import { useLocation } from '@/hooks/use-location';
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { location, address, requestLocation } = useLocation();
+  const { location, address, requestLocation, isServiceable } = useLocation();
+
+  const renderServiceabilityStatus = () => {
+    if (isServiceable === null) return null;
+    
+    if (isServiceable) {
+        return <CheckCircle2 className="h-4 w-4 ml-1.5 text-green-500 flex-shrink-0" />;
+    } else {
+        return <XCircle className="h-4 w-4 ml-1.5 text-red-500 flex-shrink-0" />;
+    }
+  }
 
   return (
     <header className="w-full bg-background border-b border-border shadow-sm sticky top-0 z-40">
@@ -38,6 +48,7 @@ export default function Header() {
                   <div className="flex items-center text-sm text-muted-foreground hover:text-foreground">
                     <span className="truncate max-w-60">{address || 'Current Location'}</span>
                     <MapPin className="h-4 w-4 ml-1 flex-shrink-0" />
+                    {renderServiceabilityStatus()}
                   </div>
               </div>
           </div>

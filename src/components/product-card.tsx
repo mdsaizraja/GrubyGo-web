@@ -9,9 +9,11 @@ import { ShoppingCart, Clock, Minus, Plus } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useEffect, useState } from 'react';
 import { useCart } from '@/contexts/cart-context';
+import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
+  disabled?: boolean;
 }
 
 const isProductAvailable = (product: FoodProduct, currentTime: Date): { available: boolean; message?: string } => {
@@ -44,7 +46,7 @@ const isProductAvailable = (product: FoodProduct, currentTime: Date): { availabl
 };
 
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, disabled = false }: ProductCardProps) {
   const [availability, setAvailability] = useState({ available: true, message: '' });
   const { addToCart, cartItems, updateQuantity } = useCart();
   
@@ -96,7 +98,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   const renderAddToCartButton = () => {
-    if (!availability.available) {
+    if (disabled || !availability.available) {
        return (
             <div className="text-right flex flex-col items-end">
                 <Button size="xs" disabled className="shrink-0 h-8 w-8">
@@ -130,7 +132,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Card className="w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full">
+    <Card className={cn(
+        "w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg flex flex-col h-full",
+        disabled && "opacity-50 pointer-events-none bg-muted/40"
+    )}>
         <div className="border-b">
              <div className="relative aspect-square w-full">
                 <Image

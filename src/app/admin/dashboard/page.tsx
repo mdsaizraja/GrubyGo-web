@@ -4,12 +4,13 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { Loader2, ExternalLink } from 'lucide-react';
+import { Loader2, ExternalLink, PlusCircle, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getSellers, updateSellerStatus, type SellerData, getDeliveryPartners, updateDeliveryPartnerStatus, type DeliveryPartnerData } from '@/lib/firestore';
+import { getSellers, updateSellerStatus, type SellerData, getDeliveryPartners, updateDeliveryPartnerStatus, type DeliveryPartnerData, getServiceableLocations, addServiceableLocation, deleteServiceableLocation, type ServiceableLocation } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
@@ -24,6 +25,12 @@ export default function AdminDashboardPage() {
   
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerData[]>([]);
   const [isLoadingDeliveryPartners, setIsLoadingDeliveryPartners] = useState(true);
+  
+  const [locations, setLocations] = useState<ServiceableLocation[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(true);
+  const [newPincode, setNewPincode] = useState('');
+  const [isAddingPincode, setIsAddingPincode] = useState(false);
+
 
   useEffect(() => {
     if (!loading) {
@@ -39,6 +46,7 @@ export default function AdminDashboardPage() {
     if (user && userType === 'admin') {
       fetchSellers();
       fetchDeliveryPartners();
+      fetchLocations();
     }
   }, [user, userType]);
 
@@ -68,6 +76,19 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const fetchLocations = async () => {
+    setIsLoadingLocations(true);
+    try {
+        const locationData = await getServiceableLocations();
+        setLocations(locationData);
+    } catch (error) {
+        console.error('Error fetching locations:', error);
+        toast({ title: 'Error', description: 'Failed to fetch serviceable locations.', variant: 'destructive' });
+    } finally {
+        setIsLoadingLocations(false);
+    }
+  };
+
 
   const handleUpdateSellerStatus = async (uid: string, status: 'approved' | 'rejected') => {
     try {
@@ -90,6 +111,37 @@ export default function AdminDashboardPage() {
       toast({ title: 'Error', description: 'Failed to update partner status.', variant: 'destructive' });
     }
   };
+  
+  const handleAddPincode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPincode || newPincode.length !== 6 || !/^\d+$/.test(newPincode)) {
+        toast({ title: 'Invalid Pincode', description: 'Please enter a valid 6-digit pincode.', variant: 'destructive'});
+        return;
+    }
+    setIsAddingPincode(true);
+    try {
+        await addServiceableLocation(newPincode);
+        toast({ title: 'Success', description: `Pincode ${newPincode} added.` });
+        setNewPincode('');
+        fetchLocations();
+    } catch (error: any) {
+        console.error('Error adding pincode:', error);
+        toast({ title: 'Error', description: error.message || 'Failed to add pincode.', variant: 'destructive' });
+    } finally {
+        setIsAddingPincode(false);
+    }
+  };
+  
+  const handleDeletePincode = async (id: string) => {
+    try {
+        await deleteServiceableLocation(id);
+        toast({ title: 'Success', description: `Location removed.` });
+        fetchLocations();
+    } catch(error) {
+        console.error('Error deleting pincode:', error);
+        toast({ title: 'Error', description: 'Failed to remove location.', variant: 'destructive' });
+    }
+  }
   
   const getStatusVariant = (status: 'pending' | 'approved' | 'rejected'): 'secondary' | 'default' | 'destructive' => {
     switch (status) {
@@ -138,9 +190,10 @@ export default function AdminDashboardPage() {
         </Card>
 
         <Tabs defaultValue="sellers" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="sellers">Seller Applications</TabsTrigger>
             <TabsTrigger value="delivery-partners">Delivery Partner Applications</TabsTrigger>
+            <TabsTrigger value="locations">Serviceable Areas</TabsTrigger>
           </TabsList>
           
           <TabsContent value="sellers">
@@ -267,6 +320,66 @@ export default function AdminDashboardPage() {
                             </TableCell>
                           </TableRow>
                         ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="locations">
+            <Card>
+              <CardHeader>
+                <CardTitle>Manage Serviceable Areas</CardTitle>
+                <CardDescription>Add or remove pincodes where your service is available.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <form onSubmit={handleAddPincode} className="flex items-center gap-2 mb-6">
+                    <Input 
+                        placeholder="Enter 6-digit pincode" 
+                        value={newPincode}
+                        onChange={e => setNewPincode(e.target.value)}
+                        maxLength={6}
+                        className="max-w-xs"
+                    />
+                    <Button type="submit" disabled={isAddingPincode}>
+                        {isAddingPincode ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                        Add Pincode
+                    </Button>
+                  </form>
+              
+                {isLoadingLocations ? (
+                  <div className="flex justify-center items-center h-40">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Pincode</TableHead>
+                          <TableHead className="hidden sm:table-cell">Date Added</TableHead>
+                          <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {locations.length > 0 ? locations.map((location) => (
+                          <TableRow key={location.id}>
+                            <TableCell className="font-medium">{location.pincode}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{location.createdAt ? new Date(location.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                            <TableCell className="text-right">
+                                <Button size="sm" variant="destructive" onClick={() => handleDeletePincode(location.id)}>
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Delete
+                                </Button>
+                            </TableCell>
+                          </TableRow>
+                        )) : (
+                            <TableRow>
+                                <TableCell colSpan={3} className="h-24 text-center">No serviceable locations added yet.</TableCell>
+                            </TableRow>
+                        )}
                       </TableBody>
                     </Table>
                   </div>

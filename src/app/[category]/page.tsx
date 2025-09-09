@@ -4,17 +4,18 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getProductsByCategory, type Product } from '@/lib/firestore';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import Header from '@/components/header';
 import { useAuth } from '@/hooks/use-auth';
 import { useLocation } from '@/hooks/use-location';
 import ProductCard from '@/components/product-card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function CategoryPage() {
   const params = useParams();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { location, loading: locationLoading } = useLocation();
+  const { location, loading: locationLoading, isServiceable } = useLocation();
   
   const category = Array.isArray(params.category) ? params.category[0] : params.category;
 
@@ -56,12 +57,21 @@ export default function CategoryPage() {
       <Header />
       <main className="flex-grow">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+            {isServiceable === false && (
+                <Alert variant="destructive" className="mb-6">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Outside Service Area</AlertTitle>
+                    <AlertDescription>
+                        We do not currently deliver to your selected location. You can browse products, but you won't be able to place an order.
+                    </AlertDescription>
+                </Alert>
+            )}
             <h1 className="text-3xl font-bold tracking-tight mb-8 capitalize">{category}</h1>
             <div className="mt-6">
                 {products.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         {products.map(product => (
-                           <ProductCard key={product.id} product={product} />
+                           <ProductCard key={product.id} product={product} disabled={!isServiceable} />
                         ))}
                     </div>
                 ) : (

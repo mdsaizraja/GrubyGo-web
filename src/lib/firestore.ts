@@ -131,6 +131,12 @@ export interface Order {
     sellerUid: string; // Keep seller UID for seller-side queries
 }
 
+export interface ServiceableLocation {
+    id: string;
+    pincode: string;
+    createdAt: Timestamp;
+}
+
 
 // Upload a file to Firebase Storage and get the URL
 export const uploadFile = async (file: File, path: string): Promise<string> => {
@@ -346,4 +352,40 @@ export const updateDeliveryPartnerStatus = async (uid: string, status: 'approved
     await updateDoc(partnerRef, {
         approvalStatus: status
     });
+};
+
+// Add a new serviceable location (pincode)
+export const addServiceableLocation = async (pincode: string): Promise<void> => {
+    const locationsRef = collection(db, 'serviceable_locations');
+    // Check if pincode already exists
+    const q = query(locationsRef, where("pincode", "==", pincode));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+        throw new Error(`Pincode ${pincode} already exists.`);
+    }
+    await addDoc(locationsRef, {
+        pincode: pincode,
+        createdAt: serverTimestamp(),
+    });
+};
+
+// Get all serviceable locations
+export const getServiceableLocations = async (): Promise<ServiceableLocation[]> => {
+    const locationsRef = collection(db, 'serviceable_locations');
+    const snapshot = await getDocs(locationsRef);
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ServiceableLocation));
+};
+
+// Delete a serviceable location
+export const deleteServiceableLocation = async (id: string): Promise<void> => {
+    const locationRef = doc(db, 'serviceable_locations', id);
+    await deleteDoc(locationRef);
+};
+
+// Check if a given pincode is serviceable
+export const isLocationServiceable = async (pincode: string): Promise<boolean> => {
+    const locationsRef = collection(db, 'serviceable_locations');
+    const q = query(locationsRef, where("pincode", "==", pincode));
+    const snapshot = await getDocs(q);
+    return !snapshot.empty;
 };
