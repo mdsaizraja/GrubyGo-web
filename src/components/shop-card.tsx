@@ -11,7 +11,6 @@ import {
 import { MapPin, Star, Clock } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Autoplay from "embla-carousel-autoplay";
 
 interface ShopCardProps {
     seller: SellerData;
@@ -65,12 +64,6 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                     {productImages.length > 0 ? (
                         <Carousel
                             className="w-full h-full"
-                            plugins={[
-                                Autoplay({
-                                  delay: 3000 + Math.floor(Math.random() * 1000), // Stagger autoplay
-                                  stopOnInteraction: false,
-                                }),
-                            ]}
                             opts={{ loop: true }}
                         >
                             <CarouselContent>
@@ -81,7 +74,7 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                                                 src={src}
                                                 alt={`${seller.shopName} product ${index + 1}`}
                                                 fill
-                                                className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
+                                                className="object-cover duration-500 ease-in-out group-hover:scale-110"
                                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                             />
                                         </div>
@@ -95,14 +88,14 @@ export default function ShopCard({ seller, products, distance }: ShopCardProps) 
                                 src={`https://picsum.photos/600/400?grayscale&blur=2&random=${seller.uid}`}
                                 alt={`${seller.shopName} placeholder`}
                                 fill
-                                className="object-cover group-hover:scale-110 transition-transform duration-500 ease-in-out"
+                                className="object-cover group-hover:scale-110 duration-500 ease-in-out"
                                 data-ai-hint="restaurant interior"
                             />
                         </div>
                     )}
 
                     {/* Content Overlay */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white bg-black/70">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/70 text-white">
                         <div className="flex justify-between items-start">
                             <div>
                                 <h3 className="text-xl font-bold truncate">{seller.shopName}</h3>
