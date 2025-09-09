@@ -32,27 +32,15 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const checkServiceability = useCallback(async (pincodeToCheck: string | null) => {
-    if (!pincodeToCheck) {
-        setIsServiceable(false);
-        return;
-    }
-    setLoading(true);
+  const checkServiceability = useCallback(async (pincodeToCheck: string) => {
     try {
       const serviceable = await isLocationServiceable(pincodeToCheck);
       setIsServiceable(serviceable);
-      if (!serviceable) {
-        setError("Sorry, we don't deliver to this location yet.");
-      } else {
-        setError(null);
-      }
       localStorage.setItem('isServiceable', JSON.stringify(serviceable));
     } catch (e) {
       console.error("Failed to check serviceability", e);
       setIsServiceable(false);
       setError("Could not verify if this location is serviceable.");
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -65,18 +53,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             const pinItem = localStorage.getItem('userPincode');
 
             if (pinItem) {
-                const storedPincode = pinItem;
-                setPincodeState(storedPincode);
+                setPincodeState(pinItem);
                 if (locItem) setLocation(JSON.parse(locItem));
                 if (addrItem) setAddress(addrItem);
                 
-                await checkServiceability(storedPincode);
-            } else {
-                setLoading(false); // No location saved, stop loading.
+                await checkServiceability(pinItem);
             }
         } catch (e) {
             console.error("Failed to parse initial state from localStorage", e);
             localStorage.clear();
+        } finally {
             setLoading(false);
         }
     };
@@ -86,11 +72,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   
   const setPincode = useCallback(async (newPincode: string) => {
     if (/^\d{6}$/.test(newPincode)) {
+        setLoading(true);
         setPincodeState(newPincode);
         localStorage.setItem('userPincode', newPincode);
         await checkServiceability(newPincode);
         toast({ title: "Pincode Updated", description: `Serviceability checked for ${newPincode}.`});
         setError(null);
+        setLoading(false);
     } else {
         toast({ title: "Invalid Pincode", description: "Please enter a valid 6-digit pincode.", variant: "destructive"});
     }
@@ -116,15 +104,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       if (fetchedPincode) {
         await setPincode(fetchedPincode);
       } else {
-        setIsServiceable(false);
         setError("Could not determine your pincode automatically. Please enter it manually.");
       }
     } catch (err) {
       console.error('Error fetching address:', err);
       setError('Could not retrieve address information. Please try entering your pincode manually.');
-      setIsServiceable(false);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   }, [setPincode]);
 
